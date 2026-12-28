@@ -1,0 +1,28 @@
+import { ArrowUpRight, Heart, Gauge, CalendarDays } from 'lucide-react'
+import { formatPrice } from '../data/vehicles'
+
+export default function VehicleCard({ vehicle, favourite, onFavourite, onView }) {
+  return (
+    <article className="vehicle-card">
+      <div className="vehicle-image-wrap">
+        <img src={vehicle.image} alt={`${vehicle.year} ${vehicle.name}`} loading="lazy" />
+        <span className="condition-tag">{vehicle.condition}</span>
+        <button className={`favourite-btn ${favourite ? 'is-favourite' : ''}`} onClick={() => onFavourite(vehicle.id)} aria-label="Toggle favourite">
+          <Heart size={18} fill={favourite ? 'currentColor' : 'none'} />
+        </button>
+      </div>
+      <div className="vehicle-card-body">
+        <div className="vehicle-meta"><span>{vehicle.type}</span><span className="dot" /><span>{vehicle.location}</span></div>
+        <h3>{vehicle.name}</h3>
+        <div className="vehicle-specs">
+          <span><CalendarDays size={15} /> {vehicle.year}</span>
+          <span><Gauge size={15} /> {vehicle.mileage}</span>
+        </div>
+        <div className="vehicle-card-bottom">
+          <div><small>Asking price</small><strong>{formatPrice(vehicle.price)}</strong></div>
+          <button className="round-arrow" onClick={() => onView(vehicle)} aria-label={`View ${vehicle.name}`}><ArrowUpRight size={19} /></button>
+        </div>
+      </div>
+    </article>
+  )
+}
