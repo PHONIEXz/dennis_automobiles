@@ -59,17 +59,19 @@ The deployed frontend uses sample vehicles and a shared demo code. Real accounts
 - [x] Customer overview approved and merged in PR #8. Latest order, pending requests, cancellations and links to histories.
 - [x] Customer dashboard extension approved and merged in PR #9. Larger mobile text, order tracking, sample approved hold countdown, in-app notifications, profile and delivery address, downloadable confirmations and sample receipts, and dealership support.
 - [ ] Connect verified contact details, secure profile storage, owner status events and approval timestamps before launch. Issue payment receipts only after verified payment in Milestone 08.
-- [ ] Administrator review in progress. Test a separate sample dashboard for order confirmation, collection and delivery, reservation eligibility, approval and expiry, inventory status, customer history, enquiries, sourcing, inspections, support and activity logs. Keep owner access closed until authentication is ready.
+- [x] [PR #10](https://github.com/PHONIEXz/dennis_automobiles/pull/10) merged. The separate owner prototype covers the business overview, inbox, inspections, reservations, orders, handovers, inventory status, customers and activity. It uses fictional data. The customer build excludes both admin routes.
+- [x] Increased mobile reading text and controls to 18px across both builds. Checked phone layouts at 320, 360 and 390 pixels.
+- [ ] Milestone 06. Add owner inventory editing, photo management, pricing, business settings and live reporting. Financial verification and receipts depend on Milestone 08.
 - [ ] Before deploying dennis-automobiles-owner, require MFA and verify the sole owner identity server-side on every protected page and API. Deny customer sessions, test recovery and revocation, protect audit records and verify payment before release or receipts.
 - [ ] Milestones 04–07. Replace tab storage with authenticated records, enforce eligibility and availability, and connect approvals, expiry and fulfilment to customer updates.
 
 ### Remaining frontend work before Milestone 04 implementation
 
-Start with catalogue discovery. Use labelled samples to review each flow while dealership content is being verified.
+Start with catalogue discovery. The six sample listings start at ₦36.8m. Two qualify for the under-₦50m collection. Hide empty budget collections and keep the existing single filter menu. Use labelled samples to review each flow while dealership content is being verified.
 
 - [ ] Catalogue discovery. Turn the existing price filters into browseable collections under ₦10m, ₦20m and ₦50m with counts where stock permits, recent arrivals, first cars, family, executive, luxury and fuel-efficient collections. Add town where supplied, year range, fuel and transmission filters. Restore scroll position with search and filters.
 - [ ] Listing detail. Support multi-image galleries, optional video, engine, drivetrain, sourced consumption, inspection findings, known faults, service and ownership history, document status, fee breakdown and fulfilment information. Show unverified fields explicitly. Demonstrate Available, Reserved and Sold with alternatives and sourcing links.
-- [ ] Request workflow. Add consent to follow up, demonstrate duplicate-safe retry and model owner follow-up, next follow-up, status changes, suitable matches, buyer refinement and closure with sample data. Show the handoff from a proposed match to inspection. Provide a separate owner preview with sample records for this walkthrough. The deployed /admin route currently shows a owner sign-in placeholder.
+- [ ] Request workflow. Add consent to follow up, demonstrate duplicate-safe retry and model owner follow-up dates, status changes, suitable matches, buyer refinement and closure with sample data. Show the handoff from a proposed match to inspection. Provide a separate owner preview with sample records for this walkthrough. Use the local owner build for this review. Keep it off the public site.
 - [ ] Final walkthrough. Test the complete buyer and owner journeys on mobile and desktop, including shared links, keyboard use, slow image loads, loading, empty, error and retry states. Record review outcomes.
 
 Keep verified photography, listings, contact channels and local service terms tracked under Milestone 03. Persistent records, actual notifications and owner permissions remain in the backend and account milestones.
