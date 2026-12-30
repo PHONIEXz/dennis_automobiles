@@ -294,7 +294,7 @@ button { cursor: pointer; }
   .nav-mobile-cta { display: flex; margin-top: 16px; justify-content: center; }
   .hero { display: flex; flex-direction: column; padding: 0 0 42px; }
   .hero-copy { padding: 65px 25px 40px; }
-  .hero h1 { font-size: 57px; letter-spacing: -3px; }
+  .hero h1 { font-size: min(13vw, 57px); letter-spacing: -.045em; }
   .hero-lead { font-size: 13px; }
   .hero-actions { gap: 18px; flex-wrap: wrap; }
   .hero-proof { margin-top: 45px; }
@@ -394,7 +394,7 @@ button { cursor: pointer; }
 
 @media (max-width: 768px) {
   html { font-size: 100% }
-  body, body :is(p,small,label,button,summary,li,a,td,th,dt,dd,figcaption,footer,aside,em,time,.eyebrow,.inventory-count,.hero-image-caption,.internal-status) {
+  body, body :is(p,small,label,button,summary,li,a,td,th,dt,dd,figcaption,footer,aside,em:not(h1 *,h2 *,h3 *,h4 *),time,.eyebrow,.inventory-count,.hero-image-caption,.internal-status) {
     font-size: .75rem !important;
     line-height: 1.5 !important;
     overflow-wrap: anywhere;
