@@ -59,6 +59,10 @@ export function Comparison() {
   }
   const specs = [
     ['Sample price', car => formatPrice(car.price)],
+    ['Availability', car => car.availability],
+    ['Engine', car => car.illustratedVariant],
+    ['Drive', car => car.drive],
+    ['Reference consumption', car => car.consumption+' L/100 km'],
     ['Condition', car => car.condition],
     ['State', car => car.location],
     ['Model year', car => car.year],
