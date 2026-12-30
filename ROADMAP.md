@@ -1,6 +1,6 @@
 # Dennis Automobiles — project development roadmap
 
-**Next build · Milestone 3.5 — Catalogue and buyer experience.** Milestone 03 content verification continues alongside Milestone 04 backend planning. The additions below are approved scope for development.
+**In progress · Milestone 3.5 — Catalogue and buyer experience.** Milestone 03 content verification continues alongside Milestone 04 backend planning. The additions below are approved scope for development.
 
 ## Business and product
 
@@ -25,7 +25,7 @@ The client reviewed the first prototype and asked for a more colourful site. Kee
 | 01 · Foundation | Completed | Established the dealership model, requirements and frontend stack. Delivered the first responsive catalogue with search, filtering, vehicle details and an enquiry interface. Created the repository and deployed the prototype. |
 | 02 · Visual identity | Completed | Brought the Version 1 design into Version 2 for review. Integrated the transparent logo and favicon, updated navigation and footer, and tested mobile and desktop widths. Applied the logo palette and added collections with “See more”. Approved after phone review and merged into Version 2 main. |
 | 03 · Nigerian localisation | In progress | Use Nigerian English, naira prices, local telephone formats and vehicle-specific WhatsApp enquiries. Support state filters and Brand New, Foreign Used and Locally Used classifications. Add authentic vehicle photos, collection and delivery details, and optimise images for mobile data. |
-| 3.5 · Catalogue and buyer experience | Approved · Next | Build the catalogue, shareable vehicle pages, sourcing requests, comparison and inspection flows. Review the customer and staff experience on phones and desktops. |
+| 3.5 · Catalogue and buyer experience | In preview | Build the catalogue, shareable vehicle pages, sourcing requests, comparison and inspection flows. Review the customer and staff experience on phones and desktops. |
 | 04 · Backend and database | Design started | Design the REST API, test Prisma with Turso, configure persistent vehicle, customer and enquiry records, select image storage and implement server-side validation and error handling. |
 | 05 · Customer accounts | Pending | Registration, login, password hashing and recovery, session management, profiles, saved vehicles and enquiry, purchase and reservation history. |
 | 06 · Administration | Pending | Give authorised staff tools for listings, availability, pricing, customers, enquiries, reservations, sales, deliveries and analytics. Define business and technical roles, enforce access controls and record administrative activity. |
