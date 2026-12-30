@@ -5,21 +5,21 @@ export default function VehicleCard({ vehicle, favourite, onFavourite, onView })
   return (
     <article className="vehicle-card">
       <div className="vehicle-image-wrap">
-        <img src={vehicle.image} alt={`${vehicle.year} ${vehicle.name}`} loading="lazy" />
+        <img src={vehicle.image.replace('w=1400&q=85', 'w=640&q=75')} alt={`${vehicle.year} ${vehicle.name}`} loading="lazy" />
         <span className="condition-tag">{vehicle.condition}</span>
-        <button className={`favourite-btn ${favourite ? 'is-favourite' : ''}`} onClick={() => onFavourite(vehicle.id)} aria-label="Toggle favourite">
+        <button className={`favourite-btn ${favourite ? 'is-favourite' : ''}`} onClick={() => onFavourite(vehicle.id)} aria-pressed={favourite} aria-label={`Save ${vehicle.name}`}>
           <Heart size={18} fill={favourite ? 'currentColor' : 'none'} />
         </button>
       </div>
       <div className="vehicle-card-body">
         <div className="vehicle-meta"><span>{vehicle.type}</span><span className="dot" /><span>{vehicle.location}</span></div>
-        <h3>{vehicle.name}</h3>
+        <h3><button onClick={() => onView(vehicle)}>{vehicle.name}</button></h3>
         <div className="vehicle-specs">
           <span><CalendarDays size={15} /> {vehicle.year}</span>
           <span><Gauge size={15} /> {vehicle.mileage}</span>
         </div>
         <div className="vehicle-card-bottom">
-          <div><small>Asking price</small><strong>{formatPrice(vehicle.price)}</strong></div>
+          <div><small>Sample asking price</small><strong>{formatPrice(vehicle.price)}</strong></div>
           <button className="round-arrow" onClick={() => onView(vehicle)} aria-label={`View ${vehicle.name}`}><ArrowUpRight size={19} /></button>
         </div>
       </div>
