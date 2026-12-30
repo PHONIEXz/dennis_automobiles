@@ -1,14 +1,15 @@
+import { customerKey } from '../pages/Access'
 import { stock } from './catalogue'
 
 export function requests() {
-  const rows = JSON.parse(sessionStorage.getItem('demoRequests') || '[]')
+  const rows = JSON.parse(sessionStorage.getItem(customerKey('demoRequests')) || '[]')
   if (!Array.isArray(rows)) throw new Error('Invalid request history')
   return rows
 }
 
 export function storeRequest(item) {
   const rows = [item, ...requests().filter(row => row.reference !== item.reference)]
-  sessionStorage.setItem('demoRequests', JSON.stringify(rows))
+  sessionStorage.setItem(customerKey('demoRequests'), JSON.stringify(rows))
   return rows
 }
 

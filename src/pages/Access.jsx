@@ -19,6 +19,11 @@ export function customer() {
   return read(sessionKey)
 }
 
+// Older, unscoped demo records cannot be attributed to a particular buyer.
+export function customerKey(field) {
+  return field + ':' + (customer()?.email || 'guest')
+}
+
 export function signOut() {
   sessionStorage.removeItem(sessionKey)
   location.replace('/')

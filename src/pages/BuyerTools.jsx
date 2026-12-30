@@ -1,9 +1,10 @@
+import { customerKey } from '../pages/Access'
 import { useEffect, useState } from 'react'
 import { vehicles, formatPrice } from '../data/vehicles'
 
 function readList(key) {
   try {
-    const list = JSON.parse(sessionStorage.getItem(key) || '[]')
+    const list = JSON.parse(sessionStorage.getItem(customerKey(key)) || '[]')
     return Array.isArray(list) ? list : []
   } catch {
     return []
@@ -12,7 +13,7 @@ function readList(key) {
 
 function writeList(key, items) {
   try {
-    sessionStorage.setItem(key, JSON.stringify(items))
+    sessionStorage.setItem(customerKey(key), JSON.stringify(items))
     return true
   } catch {
     return false
