@@ -1,0 +1,9 @@
+.activity-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:16px}
+.activity-card {display:flex;flex-direction:column;gap:10px;padding:20px;background:#e7f7ef;border:1px solid #cee6dc;border-radius:18px;color:#163b32}
+.activity-card + .activity-card {background:#edf4fa;border-color:#dae6ed}
+.activity-card header {display:flex;align-items:center;gap:7px;font-weight:750;flex-wrap:wrap}
+.activity-card strong {margin-left:auto;background:#ffffffbf;border-radius:20px;padding:6px 10px;font-size:13px}
+.activity-card img {width:100%;height:145px;object-fit:cover;border-radius:12px}
+.activity-card h3,.activity-card p {margin:0;line-height:1.45}
+.activity-card small {color:#42605b}
+.activity-card a {margin-top:auto;padding-top:10px;align-self:start}
