@@ -201,13 +201,13 @@ The public landing page and internal page layouts have been reviewed. Use cool g
 - [x] Local Prisma 6.19.2 and libSQL adapter checks passed on Node 24. Verified migration and repeat deployment, schema alignment, create and read after reconnect, invalid references, duplicate rejection, rollback and inspection linkage. Both local test cases passed.
 - [x] Rehearsed the hosted probe locally. Four local checks passed. The failure-path test simulates two committed drafts and verifies cleanup removes both while preserving unrelated inventory.
 - [x] Configure [Turso sandbox compatibility](https://github.com/PHONIEXz/dennis_automobiles/actions/workflows/turso.yml) for manual runs on main. The repository secret TEST_TURSO_TOKEN is scoped to the test step. See the [run instructions](backend/README.md#hosted-sandbox).
-- [ ] Verify hosted Turso in Actions. The [first main run](https://github.com/PHONIEXz/dennis_automobiles/actions/runs/52827908834) was still awaiting a runner at review. No test steps had started. Check the [latest run](https://github.com/PHONIEXz/dennis_automobiles/actions/workflows/turso.yml) for a result with the updated cleanup. Require successful migration or schema checks, read-back across clients, duplicate rejection, rollback and cleanup. Assess concurrency, backups and costs before selecting production storage.
+- [ ] Hosted Turso is unverified. The original queued job was cancelled. The [replacement run](https://github.com/PHONIEXz/dennis_automobiles/actions/runs/52829640630) was awaiting a runner during the API review. Verify schema, persistence, duplicate rejection, rollback and cleanup before hosted integration.
+- [x] [Local inventory REST API](backend/README.md#local-inventory-api). Nine repeatable sample listings, six public previews, protected listing and detail reads, combined filters, whole-naira ranges, sorting and stable pagination. Server-side local bearer grants distinguish customers and the owner. Owner status changes reject stale writes.
+- [x] Local HTTP regression checks cover field limits, access denial, expiry, unpublished inventory, price boundaries, paging, invalid queries, media and availability transitions.
 
 ### Next backend work
 
-Start the vehicle inventory REST API against disposable local libSQL while hosted verification remains open. Test public teaser field limits, rejection of unauthenticated requests, exclusion of draft and archived listings, stable pagination and exact whole-naira price filters. Keep hosted credentials and private inventory out of the Vite build. Validate the same queries against the sandbox before connecting a hosted preview.
-
-- [ ] Deliver an authenticated customer inventory API with search, condition, state, body type, maximum price, sorting and pagination. Expose only teaser fields through a separate public endpoint. Keep full records out of public bundles. Enforce session and role checks on the server.
+- [ ] Replace local test grants with authenticated sessions and owner MFA before exposing protected routes. Validate inventory queries against the sandbox and replace static sample imports with API calls before loading real inventory into the public site.
 - [ ] Add enquiry submission with server-side validation and clear feedback. Verify persistence and error handling on the preview deployment. Owner viewing and editing of private enquiries will require server-side access controls as part of the administrator milestone.
 
 ## Milestone 3.5 · Merged buyer tools
