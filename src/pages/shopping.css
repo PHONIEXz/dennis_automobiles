@@ -1,7 +1,7 @@
 .shop { min-height: 100vh; background: linear-gradient(145deg, #F1F8F4, #EAF4F8); }
 .shop-nav, .shop-row, .shop-intro { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
 .shop-nav { border-bottom:1px solid var(--line); background:#E5F4EB; padding:16px max(14px, (100% - 1140px)/2); font-size:14px; }
-.shop-nav img { width:clamp(94px,18vw,145px); }
+.shop-nav img { width:clamp(94px,18vw,145px);height:auto; }
 .shop-nav a { display:flex; align-items:center; gap:6px; }
 .shop-nav a:first-child { margin-right:auto; }
 .shop main { width:min(1140px,92%); margin:auto; padding:28px 0 64px; }
@@ -71,4 +71,23 @@
 @media(max-width: 650px) {
   .inspection form { grid-template-columns: minmax(0, 1fr); }
   .comparison select { font-size: 14px; padding: 5px; }
+}
+
+.shop .catalogue-groups {grid-column:1/-1;min-width:0;display:flex;flex-wrap:wrap;gap:7px}
+.catalogue-groups legend {font-weight:700;margin-bottom:8px}
+.shop .catalogue-groups button {display:flex;align-items:center;gap:7px;color:#174b42;background:#e0f2ed;border:1px solid #bfded5}
+.shop .catalogue-groups button b {border-radius:20px;background:#ffffffcc;padding:1px 7px;color:#153a34}
+.shop .catalogue-groups button[aria-pressed=true] {background:#17664c;color:white}
+.shop .catalogue-groups p {flex-basis:100%;margin:0;color:#36574e}
+.shop .filter-panel label {min-width:0;display:grid;gap:4px;font-weight:600}
+.shop .filter-panel select {width:100%;font-weight:400}
+.shop .filter-panel:not([hidden]) {grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr))}
+.shop .filter-panel>button {grid-column:span 1;align-self:end}
+.shop .filter-line button {position:relative}
+.shop .filter-panel .result-actions {grid-column:1/-1;display:flex;gap:8px}
+.shop .result-actions button {flex:1}
+@media(max-width:550px){
+ .shop .filter-panel:not([hidden]) {grid-template-columns:repeat(2,minmax(0,1fr));padding:10px;gap:8px}
+ .shop .filter-panel select {padding:6px}
+ .shop .catalogue-groups button {padding:6px}
 }
