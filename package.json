@@ -6,6 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "build:owner": "vite build --config owner/vite.config.js",
+    "dev:owner": "vite --config owner/vite.config.js",
     "preview": "vite preview"
   },
   "dependencies": {

@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
 import { ClipboardList, CalendarClock, Truck, Inbox, CarFront, Search } from 'lucide-react'
-import { vehicles, formatPrice } from '../data/vehicles'
-import './staff.css'
+import { vehicles, formatPrice } from '../src/data/vehicles'
+import './owner.css'
+import logo from '../public/dennis-logo.webp'
 
-const key = 'staff-samples-v1'
+const key = 'owner-samples-v1'
 const day = 86400000
 const date = value => new Date(value).toLocaleString('en-NG',{timeZone:'Africa/Lagos',dateStyle:'medium',timeStyle:'short'}) + ' WAT'
 const seed = [
@@ -35,7 +36,7 @@ function actions(row) {
   return row.status==='New' ? [[{Inspections:'Confirm appointment',Requests:'Start sourcing',Enquiries:'Start follow-up',Support:'Investigate'}[row.type],stage]] : [['Close case','Closed']]
 }
 
-export default function StaffDemo() {
+export default function OwnerDashboard() {
   const [data,setData] = useState(()=>{
     try {return JSON.parse(sessionStorage.getItem(key)) || initial} catch {return initial}
   })
@@ -83,13 +84,20 @@ export default function StaffDemo() {
   const log=data.log.filter(l=>matches(l.event))
   const count=({Customers:names,Inventory:stock,Activity:log}[tab] || results).length
   return <main className="staff" style={{'--accent':accent,'--tint':tint}}>
-    <header className="staff-brand"><img src="/dennis-logo.webp" alt="Dennis Automobiles"/>
+    <header className="staff-brand"><img src={logo} alt="Dennis Automobiles"/>
       <select aria-label="Records" value={records.includes(tab)?tab:''} onChange={e=>change(e.target.value)}>
         <option disabled value="">Records</option>{records.map(name=><option key={name}>{name}</option>)}
       </select>
     </header>
-    <h1>Dealership dashboard</h1>
-    <p>Staff demo · Sample changes stay in this tab.</p>
+    <h1>Owner dashboard</h1>
+    <p>Owner preview · Sample changes stay in this tab.</p>
+    <details className="summary">
+      <summary>Business overview</summary>
+      <p>{vehicles.length} listings · {new Set(rows.map(r=>r.name)).size} customers · {open.length} open cases</p>
+      <p>Open order value · {formatPrice(open.filter(r=>r.type==='Orders').reduce((sum,r)=>sum+lookup(r.id).price,0))}</p>
+      <p>Completed handovers · {rows.filter(r=>['Delivered','Collected'].includes(r.status)).length}</p>
+      <p>Sample figures only. Payments are unverified.</p>
+    </details>
     <nav className="staff-steps" aria-label="Workflow">
       {groups.map(([name,Icon,ink,bg],i)=>
         <button key={name} style={{'--ink':ink,'--bg':bg}} aria-pressed={name===tab} onClick={()=>change(name)}>

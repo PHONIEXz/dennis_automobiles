@@ -1,9 +1,8 @@
-import StaffDemo from "./pages/StaffDemo"
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App.jsx'
 import './styles.css'
-import { AdminPage, CustomerPage } from './pages/InternalPages.jsx'
+import { CustomerPage } from './pages/InternalPages.jsx'
 
 import { OrderPage, ComparePage, Catalogue, Listing, VehicleRequest } from './pages/Shopping.jsx'
 
@@ -17,7 +16,7 @@ const pages = {
   '/catalogue': ['Vehicle catalogue', Catalogue],
   '/request-vehicle': ['Request a Vehicle', VehicleRequest],
   '/vehicles': ['Vehicle details', Listing],
- '/customer': ['Customer area', CustomerPage], '/admin': ['Dealership administration', AdminPage] }
+ '/customer': ['Customer area', CustomerPage] }
 const [title, Page] = pages[path.startsWith('/vehicles/') ? '/vehicles' : path] ?? ['', App]
 const signedIn = customer()
 const authPage = path === '/login' || path === '/signup'
@@ -37,8 +36,7 @@ else if (title) document.title = `${title} | Dennis Automobiles`
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-        {path === '/admin-preview' ? <StaffDemo /> : path === '/admin' ? <main className="access"><section><h1>Staff access</h1><p>Staff sign-in is awaiting setup.</p><a href="/">Return home</a></section></main>
-      : needsAccess ? <Access signup={path === '/signup'} destination={destination} />
+    {needsAccess ? <Access signup={path === '/signup'} destination={destination} />
       : <Page />}
   </React.StrictMode>,
 )

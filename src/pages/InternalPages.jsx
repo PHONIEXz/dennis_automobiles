@@ -5,7 +5,7 @@ import { Reservations } from '../components/Reservation'
 import { Orders } from '../components/Order'
 import { Recent, Inspections } from './BuyerTools'
 import { useState } from 'react'
-import { ArrowLeft, ArrowUpRight, CalendarDays, CarFront, Heart, Inbox, Truck } from 'lucide-react'
+import { ArrowLeft, ArrowUpRight, Heart } from 'lucide-react'
 import VehicleCard from '../components/VehicleCard'
 import VehicleModal from '../components/VehicleModal'
 import EnquiryModal from '../components/EnquiryModal'
@@ -16,11 +16,6 @@ import './internal.css'
 const exampleEnquiries = [
   { vehicleId: 2, title: 'Viewing request', note: 'Wants to inspect the vehicle in Oyo.', status: 'Awaiting reply' },
   { vehicleId: 4, title: 'Delivery quote', note: 'Asked for a quote to Abeokuta, Ogun.', status: 'Replied' },
-]
-
-const exampleFulfilment = [
-  { vehicleId: 1, title: 'Reservation request', note: 'Check returning-customer eligibility before approving a hold of up to 30 days.', status: 'Needs review' },
-  { vehicleId: 5, title: 'Garage collection', note: 'Confirm the collection location and appointment with the buyer.', status: 'To schedule' },
 ]
 
 function PageFrame({ title, description, notice, children }) {
@@ -158,59 +153,3 @@ export function CustomerPage() {
   )
 }
 
-export function AdminPage() {
-  const [section, setSection] = useState('Inventory')
-  const [query, setQuery] = useState('')
-  const listingResults = vehicles.filter(vehicle =>
-    `${vehicle.name} ${vehicle.location} ${vehicle.condition}`.toLowerCase().includes(query.trim().toLowerCase())
-  )
-
-  return (
-    <PageFrame
-      title="Dealership administration"
-      description="Review stock, customer enquiries and upcoming handovers."
-      notice="Read-only design preview with sample records. Staff access and live operations will be connected to the backend."
-    >
-      <div className="internal-metrics">
-        {[
-          ['Sample listings', vehicles.length, CarFront],
-          ['Awaiting reply', exampleEnquiries.filter(record => record.status === 'Awaiting reply').length, Inbox],
-          ['Reservations to review', exampleFulfilment.filter(record => record.status === 'Needs review').length, CalendarDays],
-          ['Handovers to schedule', exampleFulfilment.filter(record => record.status === 'To schedule').length, Truck],
-        ].map(([label, count, Icon]) => (
-          <div key={label}><Icon size={20} /><strong>{count}</strong><span>{label}</span></div>
-        ))}
-      </div>
-      <SectionSelector options={['Inventory', 'Requests', 'Inspections', 'Enquiries', 'Reservations and fulfilment']} value={section} onChange={setSection} />
-      <section className="internal-panel">
-        <div className="internal-panel-heading">
-          <h2>{section}</h2>
-          {section === 'Inventory' && (
-            <label className="internal-search">
-              Search inventory
-              <input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder="Model, state or condition" />
-            </label>
-          )}
-        </div>
-        {section === 'Inventory' && (
-          <ul className="internal-records" aria-label="Sample inventory">
-            {listingResults.map(vehicle => (
-              <li key={vehicle.id}>
-                <div>
-                  <h3>{vehicle.year} {vehicle.name}</h3>
-                  <p>{vehicle.location} · {vehicle.condition}</p>
-                </div>
-                <strong>{formatPrice(vehicle.price)}</strong>
-              </li>
-            ))}
-            {!listingResults.length && <li>No vehicles match your search.</li>}
-          </ul>
-        )}
-        {section === 'Inspections' && <Inspections />}
-        {section === 'Requests' && <Requests />}
-        {section === 'Enquiries' && <RecordList records={exampleEnquiries} />}
-        {section === 'Reservations and fulfilment' && <RecordList records={exampleFulfilment} />}
-      </section>
-    </PageFrame>
-  )
-}
