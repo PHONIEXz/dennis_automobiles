@@ -1,3 +1,4 @@
+import { customer, Featured, MemberWelcome } from './pages/Access'
 import { useMemo, useState } from 'react'
 import { ArrowDown, ArrowRight, ArrowUpRight, ShieldCheck, MapPin, CarFront, Headset, Search, SlidersHorizontal, CheckCircle2 } from 'lucide-react'
 import Header from './components/Header'
@@ -20,13 +21,14 @@ const buyerQuestions = [
 const collections = ['All vehicles', 'Brand New', 'Foreign Used', 'Locally Used']
 
 export default function App() {
+  const member = customer()
   const [menuOpen, setMenuOpen] = useState(false)
   const [search, setSearch] = useState('')
   const [condition, setCondition] = useState('All vehicles')
   const [type, setType] = useState('All types')
   const [location, setLocation] = useState('')
   const [budget, setBudget] = useState('')
-  const [expanded, setExpanded] = useState(false)
+  const [expanded, setExpanded] = useState(true)
   const [sort, setSort] = useState('featured')
   const [favourites, toggleFavourite] = useSavedVehicles()
   const [selected, setSelected] = useState(null)
@@ -66,19 +68,22 @@ export default function App() {
     setExpanded(false)
   }
 
-  const openEnquiry = vehicle => { setSelected(null); setEnquiryVehicle(vehicle || null); setEnquiry(true) }
+  const openEnquiry = vehicle => {
+    if (!member) return window.location.assign('/login?next=/request-vehicle')
+ setSelected(null); setEnquiryVehicle(vehicle || null); setEnquiry(true) }
 
   return (
     <>
-      <Header menuOpen={menuOpen} setMenuOpen={setMenuOpen} onEnquire={() => openEnquiry()} />
+      <Header menuOpen={menuOpen} setMenuOpen={setMenuOpen} member={member} />
       <main>
+        {member ? <MemberWelcome name={member.name} /> : <>
         <section className="hero" id="home">
           <div className="hero-copy">
             <div className="eyebrow hero-eyebrow"><span /> A BETTER WAY TO FIND YOUR NEXT CAR</div>
             <h1>Good cars.<br /><em>Clear choices.</em></h1>
             <p className="hero-lead">Browse brand-new and used vehicles in Lagos, Oyo and Ogun. Search by model or filter by state and budget.</p>
             <div className="hero-actions">
-              <a className="primary-btn" href="/catalogue">Explore vehicles <ArrowUpRight size={17} /></a>
+              <a className="primary-btn" href="#inventory">Explore vehicles <ArrowUpRight size={17} /></a>
               <a className="text-link" href="#about">Discover our approach <ArrowRight size={16} /></a>
             </div>
             <div className="hero-proof">
@@ -100,7 +105,8 @@ export default function App() {
           <div><span className="trust-number">03</span><strong>Personal assistance</strong><small>Support when you need it</small></div>
         </section>
 
-        <section className="inventory section-pad" id="inventory">
+        </>}
+        {member ? <section className="inventory section-pad" id="inventory">
           <div className="section-heading">
             <div><div className="eyebrow">VEHICLE COLLECTIONS</div><h2>Find your kind<br />of <em>drive.</em></h2></div>
             <p>Compare asking prices in naira and filter by condition, body type or state.</p>
@@ -167,6 +173,7 @@ export default function App() {
           <div className="inventory-note">Vehicle listings shown are sample content for the initial build. Prices, specifications and availability must be verified and replaced with dealership-approved information.</div>
         </section>
 
+        : <Featured />}
         <section className="about-section" id="about">
           <div className="about-image"><img src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=960&q=75" loading="lazy" alt="Sleek vehicle detail" /><span>THE DETAILS MATTER.</span></div>
           <div className="about-copy">
@@ -218,7 +225,7 @@ export default function App() {
       <footer className="site-footer">
         <div className="footer-top">
           <a className="brand footer-brand" href="#home"><img className="brand-logo" src="/dennis-logo.webp" alt="Dennis Automobiles home" /></a>
-          <a className="text-link" href="/customer">Customer area <ArrowUpRight size={15} /></a>
+          <a className="text-link" href="/customer">{member ? 'View Dashboard' : 'Customer login'} <ArrowUpRight size={15} /></a>
           <button className="primary-btn" onClick={() => openEnquiry()}>Make an enquiry <ArrowUpRight size={16} /></button>
         </div>
         <div className="footer-bottom" id="contact"><span>© {new Date().getFullYear()} Dennis Automobiles. All rights reserved.</span><span>Serving Oyo · Lagos · Ogun</span></div>

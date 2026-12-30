@@ -1,9 +1,10 @@
-import { Menu, X, ArrowUpRight } from 'lucide-react'
+import { signOut } from '../pages/Access'
+import { Menu, X } from 'lucide-react'
 
-export default function Header({ menuOpen, setMenuOpen, onEnquire }) {
+export default function Header({ menuOpen, setMenuOpen, member }) {
   return (
     <header className="site-header">
-      <a className="brand" href="#home" aria-label="Dennis Automobiles home">
+      <a className="brand" href="/" aria-label="Dennis Automobiles home">
         <img
           src="/dennis-logo.webp"
           alt="Dennis Automobiles"
@@ -12,7 +13,7 @@ export default function Header({ menuOpen, setMenuOpen, onEnquire }) {
       </a>
 
       <nav className={menuOpen ? 'nav nav-open' : 'nav'}>
-        <a href="/catalogue" onClick={() => setMenuOpen(false)}>
+        <a href={member ? '/catalogue' : '#inventory'} onClick={() => setMenuOpen(false)}>
           Our vehicles
         </a>
         <a href="#about" onClick={() => setMenuOpen(false)}>
@@ -24,20 +25,16 @@ export default function Header({ menuOpen, setMenuOpen, onEnquire }) {
 
         <a href="#buyer-guide" onClick={() => setMenuOpen(false)}>Buying and delivery</a>
 
-        <button
-          className="nav-mobile-cta"
-          onClick={() => {
-            setMenuOpen(false)
-            onEnquire()
-          }}
-        >
-          Make an enquiry
-        </button>
       </nav>
-
-      <button className="header-cta" onClick={onEnquire}>
-        Make an enquiry <ArrowUpRight size={16} />
-      </button>
+      <div className="access-links">
+        {member ? <>
+          <a href="/customer">View Dashboard</a>
+          <button onClick={signOut}>Log out</button>
+        </> : <>
+          <a href="/login">Log in</a>
+          <a className="primary-btn" href="/signup">Sign up</a>
+        </>}
+      </div>
 
       <button
         className="menu-toggle"
