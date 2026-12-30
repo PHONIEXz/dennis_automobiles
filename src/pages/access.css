@@ -27,3 +27,82 @@
   .site-header .menu-toggle { display:grid; }
   .site-header .brand-logo { width:92px; }
 }
+
+.account-page {
+  min-height: 100dvh;
+  background: linear-gradient(125deg, #edf8f2, #f4f9fb);
+  padding: 0 5vw 32px;
+}
+.account-page header, .account-layout { max-width: 1180px; margin: auto; }
+.account-page header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 0;
+}
+.account-page header img { width: 122px; }
+.account-page header a {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  font-weight: 600;
+  min-height: 44px;
+}
+.account-layout {
+  display: grid;
+  grid-template-columns: 1.1fr 1fr;
+  align-items: center;
+  gap: 5vw;
+}
+.account-photo {
+  background: #d6e6df url('/showroom.webp') center 60% / cover;
+  border-radius: 22px;
+  min-height: clamp(520px, 76vh, 760px);
+  align-self: stretch;
+}
+.account-layout section { width: min(100%, 410px); margin: 36px auto; min-width: 0; }
+.account-layout h1 { font: 800 clamp(28px, 3.4vw, 40px)/1.14 Manrope, sans-serif; letter-spacing: -.045em; }
+.account-layout p { margin: 12px 0 26px; color: #506259; line-height: 1.55; }
+.account-layout label { display: block; font-size: 14px; font-weight: 700; margin-top: 18px; }
+.account-layout label span {
+  display: flex;
+  align-items: center;
+  padding: 0 15px;
+  gap: 12px;
+  background: #fbfefd;
+  border: 1px solid #bdd2c8;
+  border-radius: 11px;
+  margin-top: 7px;
+}
+.account-layout label svg { color: #547366; width: 18px; flex-shrink: 0; }
+.account-layout input { min-width: 0; width: 100%; height: 50px; outline: none; font-size: 16px; font-weight: 400; }
+.account-layout span:focus-within { border-color: var(--green); box-shadow: 0 0 0 3px #14663a1a; }
+.account-layout small { display: block; color: #506259; margin: 8px 0 22px; font-size: 13px; }
+.account-layout [role=alert] { color: #922631; font-size: 14px; margin: 10px 0; }
+.account-layout button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  background: var(--green);
+  color: white;
+  font-weight: 700;
+  border-radius: 11px;
+  width: 100%;
+  min-height: 52px;
+}
+.account-layout button:hover { background: #104e30; }
+.account-layout footer { text-align: center; font-size: 14px; margin-top: 22px; }
+.account-layout footer a { font-weight: 800; color: var(--green); margin-left: 4px; }
+@media(max-width: 840px) {
+  .account-page { padding-inline: 6vw; }
+  .account-page header, .account-layout { max-width: 510px; }
+  .account-page header { padding: 12px 0; }
+  .account-page header img { width: 105px; }
+  .account-layout { display: block; }
+  .account-photo { min-height: 0; aspect-ratio: 2.45; border-radius: 14px; background-position: center 64%; }
+  .account-layout section { margin: 24px auto 0; width: 100%; }
+  .account-layout p { font-size: 15px; margin: 8px 0 18px; }
+  .account-layout label { margin-top: 14px; }
+}

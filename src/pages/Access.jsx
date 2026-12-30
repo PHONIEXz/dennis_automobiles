@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowUpRight } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, Mail, UserRound, KeyRound } from 'lucide-react'
 import { vehicles } from '../data/vehicles'
 import './access.css'
 
@@ -45,21 +45,33 @@ export function Access({ signup = false, destination = '/home' }) {
       setError('Enable browser storage to try this preview.')
     }
   }
-  return <main className="access">
-    <section>
+  return <main className="account-page">
+    <header>
       <a href="/"><img src="/dennis-logo.webp" alt="Dennis Automobiles home" /></a>
-      <h1>{signup ? 'Create your account' : 'Welcome back'}</h1>
-      <p>Browse the full catalogue, save cars and request inspections in Lagos, Oyo and Ogun.</p>
-      <aside>Preview only · Use sample details and code <strong>246810</strong>. This tab keeps your demo profile.</aside>
-      <form onSubmit={submit}>
-        {signup && <label>First name<input name="name" maxLength={35} placeholder="Tomi" required /></label>}
-        <label>Email address<input name="email" type="email" defaultValue={signup ? '' : account.email} placeholder="tomi@example.com" required /></label>
-        <label>Demo code<input name="code" inputMode="numeric" maxLength={6} required placeholder="246810" /></label>
-        {error && <p role="alert">{error}</p>}
-        <button className="primary-btn">{signup ? 'Sign up' : 'Log in'} <ArrowUpRight size={16} /></button>
-      </form>
-      <p>{signup ? 'Already registered?' : 'New to Dennis Automobiles?'} <a href={other}>{signup ? 'Log in' : 'Sign up'}</a></p>
-    </section>
+      <a href="/"><ArrowLeft size={16} /> Back to home</a>
+    </header>
+    <div className="account-layout">
+      <div className="account-photo" aria-hidden="true" />
+      <section aria-labelledby="account-heading">
+        <h1 id="account-heading">{signup ? 'Create your account' : 'Welcome back'}</h1>
+        <p>{signup ? 'Explore the full catalogue, save cars and book inspections.' : 'Log in to see your saved cars and upcoming inspections.'}</p>
+        <form onSubmit={submit} onChange={() => setError('')}>
+          {signup && <label>First name
+            <span><UserRound /><input name="name" maxLength={35} placeholder="Tomi" required /></span>
+          </label>}
+          <label>Email address
+            <span><Mail /><input name="email" type="email" defaultValue={signup ? '' : account.email} placeholder="tomi@example.com" required /></span>
+          </label>
+          <label>Demo code
+            <span><KeyRound /><input name="code" inputMode="numeric" maxLength={6} required placeholder="6-digit code" aria-describedby="demo-note" /></span>
+          </label>
+          <small id="demo-note">For this preview, use sample details and code <strong>246810</strong>.</small>
+          {error && <p role="alert">{error}</p>}
+          <button>{signup ? 'Create account' : 'Log in'} <ArrowRight size={18} /></button>
+        </form>
+        <footer>{signup ? 'Already have an account?' : 'New to Dennis Automobiles?'} <a href={other}>{signup ? 'Log in' : 'Sign up'}</a></footer>
+      </section>
+    </div>
   </main>
 }
 
