@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { ArrowDown, ArrowRight, ArrowUpRight, ShieldCheck, MapPin, CarFront, Headset, Search, SlidersHorizontal, CheckCircle2, Instagram, Facebook, Linkedin } from 'lucide-react'
+import { ArrowDown, ArrowRight, ArrowUpRight, ShieldCheck, MapPin, CarFront, Headset, Search, SlidersHorizontal, CheckCircle2 } from 'lucide-react'
 import Header from './components/Header'
 import VehicleCard from './components/VehicleCard'
 import VehicleModal from './components/VehicleModal'
@@ -127,11 +127,11 @@ export default function App() {
       </main>
       <footer className="site-footer">
         <div className="footer-top">
-          <a className="brand footer-brand" href="#home"><span className="brand-mark">D<span>.</span></span><span className="brand-name">DENNIS <b>AUTOMOBILES</b></span></a>
+          <a className="brand footer-brand" href="#home"><img className="brand-logo" src="/dennis-automobiles-logo.png" alt="Dennis Automobiles home" /></a>
           <p>A considered way to find your next vehicle.</p>
-          <div className="social-links"><a href="#contact" aria-label="Instagram"><Instagram/></a><a href="#contact" aria-label="Facebook"><Facebook/></a><a href="#contact" aria-label="LinkedIn"><Linkedin/></a></div>
+          <button className="primary-btn" onClick={() => openEnquiry()}>Make an enquiry <ArrowUpRight size={16} /></button>
         </div>
-        <div className="footer-bottom" id="contact"><span>© {new Date().getFullYear()} Dennis Automobiles. All rights reserved.</span><span>Serving Oyo · Lagos · Ogun</span><span>Contact details to be confirmed</span></div>
+        <div className="footer-bottom" id="contact"><span>© {new Date().getFullYear()} Dennis Automobiles. All rights reserved.</span><span>Serving Oyo · Lagos · Ogun</span></div>
       </footer>
       <VehicleModal vehicle={selected} onClose={() => setSelected(null)} onEnquire={openEnquiry} />
       <EnquiryModal open={enquiry} onClose={() => {setEnquiry(false);setEnquiryVehicle(null)}} vehicle={enquiryVehicle} />
