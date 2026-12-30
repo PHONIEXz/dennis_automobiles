@@ -4,7 +4,7 @@
 
 ## Business and product
 
-Dennis Automobiles manages its own inventory and customer transactions. Customers in Lagos, Oyo and Ogun will be able to discover vehicles, enquire, purchase and arrange garage collection or home delivery. Nationwide expansion is a longer-term goal. Public browsing will be open to everyone. Accounts will support personalised services, and eligible returning customers may request reservations.
+Dennis Automobiles manages its own inventory and customer transactions. Customers in Lagos, Oyo and Ogun will be able to discover vehicles, enquire, purchase and arrange garage collection or home delivery. Nationwide expansion is a longer-term goal. Visitors see a limited preview. Customers sign in for the full catalogue and personalised services, and eligible returning customers may request reservations.
 
 ## Design and technology
 
@@ -41,6 +41,14 @@ The client reviewed the first prototype and asked for a more colourful site. Kee
 - [x] Dedicated catalogue, state and naira budget filters, local search terms, shareable vehicle pages, WhatsApp sharing and saved vehicles.
 - [x] Sample sourcing request with prefilled preferences, review, editing and a local reference.
 - [x] Two-vehicle comparison, price difference, recent history and inspection request and cancellation in the current tab.
+
+### Revised customer access journey
+
+The current deployment uses public sample data. Implement this revised journey before expanding the catalogue with real dealership records.
+
+- [ ] Milestone 3.5 · Preview the dealership, service areas and a small selection of cars on the public landing page. Route “View more cars” and vehicle selections through sign-up or sign-in. Preserve the intended vehicle or destination across authentication.
+- [ ] Milestone 3.5 · Design the detailed customer homepage with full inventory, search, collections and a prominent “View dashboard” link. Let customers choose a car, see details, compare, save, enquire, request sourcing and book an inspection. Keep staff tools separate.
+- [ ] Milestones 04–05 · Enforce customer access on all full inventory, detail and booking routes and APIs, including shared links. Verify guest, signed-in, expired-session and sign-out behaviour. Staff routes require separate authorisation. Rate-limit inspection requests and prevent duplicate submissions. Retain the returning-customer eligibility rule for reservations.
 
 **Remaining frontend work before Milestone 04 implementation**
 
@@ -94,7 +102,7 @@ Use sample records for the first walkthrough. Test a successful search, a search
 | Stage | Work to connect |
 |---|---|
 | 04 · Backend | Persist listings, media, vehicle requests, inspection appointments and follow-up history. Validate inputs, protect contact details and test duplicate submissions. Evaluate Prisma with Turso and compare PostgreSQL for concurrent reservations, reporting and operating cost. |
-| 05 · Customer area | Profile, saved and recently viewed vehicles, comparison, enquiries, sourcing progress, inspections, reservations, purchase history, delivery tracking, notifications, account security and support. Keep public browsing open. |
+| 05 · Customer area | Profile, saved and recently viewed vehicles, comparison, enquiries, sourcing progress, inspections, reservations, purchase history, delivery tracking, notifications, account security and support. Require a customer session for full browsing. |
 | 06 · Staff area | Business owners oversee revenue, approvals and staff. Sales administrators handle inventory, customers, sourcing, inspections and reservations. Technical administrators manage configuration, security and maintenance. Enforce permissions on the server and log administrative actions. |
 | 06 · Reporting | Track available stock and its value, monthly sales and revenue, most viewed listings, requested brands, outstanding enquiries and sourcing requests, scheduled inspections, expiring holds, pending deliveries and customer growth. |
 | 07 · Fulfilment | Connect approved reservations, collection scheduling and delivery tracking. Retain the 30-day maximum for eligible returning customers. |
@@ -142,15 +150,15 @@ Consider nationwide delivery, automated customer communication, personalised rec
 
 ## Internal page design preview
 
-The public landing page remains the entry point for browsing. The customer area previews saved vehicles, enquiries and reservations. The administration area previews inventory search, enquiry queues, reservations and fulfilment. Both use sample records. Shortlists are stored in the current browser; account-backed history, server-side staff access and live management belong to Milestones 05–07.
+The public landing page introduces the dealership and a limited selection. The customer area previews saved vehicles, enquiries and reservations. The administration area previews inventory search, enquiry queues, reservations and fulfilment. Both use sample records. Shortlists are stored in the current browser; account-backed history, server-side staff access and live management belong to Milestones 05–07.
 
 ## Milestone 04 · First backend delivery
 
 The public landing page and internal page layouts have been reviewed. Use cool green, blue, silver and charcoal for the main interface. Keep cream out of page backgrounds, banners and dashboard cards. Carry forward verified dealership content and contacts as they become available.
 
 1. Prove the proposed Prisma and Turso setup with a disposable database. Apply a migration, create and read a sample vehicle, and verify that a failed write leaves no partial records. Document the local and hosted connection settings before choosing the production database.
-2. Store vehicle records with separate listing status, condition and state fields. Use whole naira amounts and a stable public listing ID. Store enquiry records separately with an optional vehicle reference and contact details supplied by the sender.
-3. Deliver a public inventory API with search, condition, state, body type, maximum price, sorting and pagination. Expose published listings and their public fields. Retain the current filtering behaviour when the landing page switches to the API.
+2. Store vehicle records with separate listing status, condition and state fields. Use whole naira amounts and a stable listing ID. Store enquiry records separately with an optional vehicle reference and contact details supplied by the sender.
+3. Deliver an authenticated customer inventory API with search, condition, state, body type, maximum price, sorting and pagination. Expose only teaser fields through a separate public endpoint. Keep full records out of public bundles. Enforce session and role checks on the server.
 4. Add enquiry submission with server-side validation and clear feedback. Verify persistence and error handling on the preview deployment. Staff viewing and editing of private enquiries will require server-side access controls as part of the administrator milestone.
 
 ## Milestone 3.5 · Merged buyer tools
