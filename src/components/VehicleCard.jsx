@@ -1,3 +1,4 @@
+import Order from './Order'
 import { ArrowUpRight, Heart, Gauge, CalendarDays } from 'lucide-react'
 import { formatPrice } from '../data/vehicles'
 
@@ -22,6 +23,7 @@ export default function VehicleCard({ vehicle, favourite, onFavourite, onView })
           <div><small>Sample asking price</small><strong>{formatPrice(vehicle.price)}</strong></div>
           <button className="round-arrow" onClick={() => onView(vehicle)} aria-label={`View ${vehicle.name}`}><ArrowUpRight size={19} /></button>
         </div>
+        <Order car={vehicle} />
       </div>
     </article>
   )
