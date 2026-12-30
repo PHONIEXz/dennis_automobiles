@@ -1,0 +1,26 @@
+.service-nav {display:flex;gap:10px;flex-wrap:wrap}
+.service-nav button,.service-form,.service-detail {background:#e2f3ed;color:#174638;border:1px solid #badccd;border-radius:15px;padding:12px}
+.service-nav button {display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer;font-weight:700;flex:1}
+.service-nav button[aria-pressed=true] {background:#165842;color:white}
+.service-nav svg {width:20px}
+.service-form {display:grid;gap:14px;padding:clamp(14px,3vw,28px);margin:18px 0;grid-template-columns:minmax(0,1fr)}
+.service-form label {display:grid;gap:6px;font-weight:650}
+.service-form :is(input,select,textarea) {border:1px solid #92bcaf;border-radius:10px;padding:12px;width:100%;min-width:0;background:#f7fbff;color:#142c25;font:inherit}
+.service-detail {width:100%}
+.service-detail summary {cursor:pointer;font-weight:750}
+.service-detail ol {padding-left:24px;margin:12px 0}
+.service-detail ol li {display:list-item;border:0;padding:5px 0}
+.service-detail a.text-link {display:block;padding:10px 0}
+.internal-page .internal-main :is(p,small,button,a,label,span,li,summary,strong,input,textarea,select),.internal-page .internal-header a,body .service-detail :is(a,li,summary),body .internal-records p,body .order-dialog :is(p,label,button,select,a),body form :is(input,select,textarea) {font-size:1rem;line-height:1.5;overflow-wrap:anywhere}
+.internal-page .internal-main h1 {overflow-wrap:anywhere}
+.internal-page .internal-options {display:flex;flex-wrap:wrap;gap:8px}
+.internal-page .internal-options button {min-height:44px;padding:9px 12px}
+.internal-page .internal-panel[hidden] {display:none}
+@media(max-width:600px){
+.internal-page .internal-panel-heading {align-items:start;flex-direction:column;gap:10px}
+.internal-page .internal-options {display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.internal-page .internal-options button {white-space:normal;padding:8px 3px}
+.service-nav button:first-child {flex-basis:100%}
+}
+body .account-page .account-layout :is(label,small,footer,button,p,a,[role=alert]),body .shop-panel :is(p,small,a,button,label),body .shop .shop-panel .internal-records p,body .member-welcome :is(a,small,p),body .vehicle-card :is(p,small,button,a,.text-link) {font-size:1rem;line-height:1.5}
+body .vehicle-card :is(a,button) {white-space:normal}

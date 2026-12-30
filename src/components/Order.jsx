@@ -1,3 +1,4 @@
+import { Tracking, profile } from '../pages/Services'
 import Reservation from './Reservation'
 import { useRef, useState } from 'react'
 import { formatPrice, vehicles } from '../data/vehicles'
@@ -30,7 +31,7 @@ export function Orders() {
           <h3>{car ? car.year + ' ' + car.name : 'Previous listing'}</h3>
           <p>{order.reference} · {formatPrice(order.price)} · {order.method} {order.state}</p>
         </div>
-        <span className="internal-status">Demo only</span>
+        <Tracking order={order} />
       </li>
     })}
   </ul>
@@ -91,7 +92,7 @@ export default function Order({ car }) {
         </label>
         {method === 'Home delivery' && <>
           <label>Delivery state
-            <select name="state" defaultValue={car.location}>
+            <select name="state" defaultValue={profile().state || car.location}>
               <option>Lagos</option><option>Oyo</option><option>Ogun</option>
             </select>
           </label>

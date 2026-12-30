@@ -42,6 +42,7 @@ export function OrderPage() {
   return <Shell>
     <section className="shop-panel">
       <h1>My orders</h1>
+      <a href="/customer">← Customer dashboard</a>
       <p>Demo orders saved in this tab</p>
       <Orders />
       <a href="/catalogue">Browse vehicles →</a>
