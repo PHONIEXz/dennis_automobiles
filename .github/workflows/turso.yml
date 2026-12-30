@@ -7,12 +7,12 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: turso-sandbox
+  group: turso-sandbox-arm
   cancel-in-progress: false
 jobs:
   compatibility:
     if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/milestone-4/hosted-turso'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
     timeout-minutes: 10
     defaults:
       run:
