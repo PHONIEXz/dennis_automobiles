@@ -1,3 +1,4 @@
+import { Services, Countdown, Profile, Support, profile } from './Services'
 import Overview from './Overview'
 import { customer } from './Access'
 import { Reservations } from '../components/Reservation'
@@ -98,6 +99,7 @@ function RecordList({ records }) {
 }
 
 export function CustomerPage() {
+  const [name,setName] = useState(() => profile().name || customer().name)
   const [section, setSection] = useState(() => {
     const tab = new URLSearchParams(location.search).get('section')
     if (tab === 'reservations') return 'Reservations'
@@ -112,16 +114,19 @@ export function CustomerPage() {
 
   return (
     <PageFrame
-      title={`Welcome, ${customer().name}`}
+      title={`Welcome, ${name}`}
       description="Check your latest order, manage reservation requests and revisit saved vehicles."
       notice="Demo orders and requests stay in this tab. No payment or vehicle hold is made. Enquiries are examples."
     >
+      <Services section={section} change={setSection} />
       <SectionSelector options={['Overview', 'Orders', 'Reservations', 'Saved vehicles', 'Recently viewed', 'Requests', 'Inspections', 'Enquiries']} value={section} onChange={setSection} />
-      <section className="internal-panel">
+      <section className="internal-panel" hidden={section === "Notifications"}>
         <div className="internal-panel-heading">
           <h2>{section}</h2>
           <a className="text-link" href="/catalogue">Browse vehicles <ArrowUpRight size={16} /></a>
         </div>
+        {section === 'Profile' && <Profile onSave={setName} />}
+        {section === 'Support' && <Support />}
         {section === 'Overview' && <Overview />}
         {section === 'Orders' && <><a className="text-link" href="/orders">Open orders page →</a><Orders /></>}
         {section === 'Recently viewed' && <Recent />}
@@ -142,7 +147,7 @@ export function CustomerPage() {
         {section === 'Inspections' && <Inspections />}
         {section === 'Requests' && <Requests />}
         {section === 'Enquiries' && <RecordList records={exampleEnquiries.slice(0, 1)} />}
-        {section === 'Reservations' && <Reservations />}
+        {section === 'Reservations' && <><Reservations /><Countdown /></>}
       </section>
       <VehicleModal vehicle={selected} onClose={() => setSelected(null)} onEnquire={vehicle => {
         setSelected(null)
