@@ -366,11 +366,12 @@ button { cursor: pointer; }
 }
 .inventory-more button { min-height: 44px; }
 
-.buyer-guide { background: var(--sun); }
+.buyer-guide { background: linear-gradient(135deg, var(--mint), var(--ice)); }
 .buyer-questions details {
   padding: 0 18px;
-  border: 1px solid #CFBE7E;
-  background: #FFF6D5;
+  border: 1px solid var(--line);
+  border-inline-start: 3px solid var(--green);
+  background: var(--surface);
   margin-bottom: 10px;
 }
 .buyer-questions summary {

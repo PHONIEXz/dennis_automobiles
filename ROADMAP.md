@@ -1,6 +1,6 @@
 # Dennis Automobiles — project development roadmap
 
-**Current milestone: 03 · Nigerian localisation.**
+**Current milestone: 04 · Backend and database design.** Localisation content and contact verification continue in parallel.
 
 ## Business and product
 
@@ -25,7 +25,7 @@ The client reviewed the first prototype and asked for a more colourful site. Kee
 | 01 · Foundation | Completed | Established the dealership model, requirements and frontend stack. Delivered the first responsive catalogue with search, filtering, vehicle details and an enquiry interface. Created the repository and deployed the prototype. |
 | 02 · Visual identity | Completed | Brought the Version 1 design into Version 2 for review. Integrated the transparent logo and favicon, updated navigation and footer, and tested mobile and desktop widths. Applied the logo palette and added collections with “See more”. Approved after phone review and merged into Version 2 main. |
 | 03 · Nigerian localisation | In progress | Use Nigerian English, naira prices, local telephone formats and vehicle-specific WhatsApp enquiries. Support state filters and Brand New, Foreign Used and Locally Used classifications. Add authentic vehicle photos, collection and delivery details, and optimise images for mobile data. |
-| 04 · Backend and database | Pending | Design the REST API, test Prisma with Turso, configure persistent vehicle, customer and enquiry records, select image storage and implement server-side validation and error handling. |
+| 04 · Backend and database | Design started | Design the REST API, test Prisma with Turso, configure persistent vehicle, customer and enquiry records, select image storage and implement server-side validation and error handling. |
 | 05 · Customer accounts | Pending | Registration, login, password hashing and recovery, session management, profiles, saved vehicles and enquiry, purchase and reservation history. |
 | 06 · Administration | Pending | Give authorised staff tools for listings, availability, pricing, customers, enquiries, reservations, sales, deliveries and analytics. Define business and technical roles, enforce access controls and record administrative activity. |
 | 07 · Reservations and fulfilment | Pending | Verify prior dealership use and eligibility. Staff approve or reject requests. Enforce a maximum 30-day reservation, expire holds and update availability. Support garage collection, home delivery, order tracking and notifications. |
@@ -73,3 +73,12 @@ Consider nationwide delivery, inventory analytics, automated customer communicat
 ## Internal page design preview
 
 The public landing page remains the entry point for browsing. The customer area previews saved vehicles, enquiries and reservations. The administration area previews inventory search, enquiry queues, reservations and fulfilment. Both use sample records. Shortlists are stored in the current browser; account-backed history, server-side staff access and live management belong to Milestones 05–07.
+
+## Milestone 04 · First backend delivery
+
+The public landing page and internal page layouts have been reviewed. The buying guide now uses cool green and blue surfaces. Carry forward verified dealership content and contacts as they become available.
+
+1. Prove the proposed Prisma and Turso setup with a disposable database. Apply a migration, create and read a sample vehicle, and verify that a failed write leaves no partial records. Document the local and hosted connection settings before choosing the production database.
+2. Store vehicle records with separate listing status, condition and state fields. Use whole naira amounts and a stable public listing ID. Store enquiry records separately with an optional vehicle reference and contact details supplied by the sender.
+3. Deliver a public inventory API with search, condition, state, body type, maximum price, sorting and pagination. Expose published listings and their public fields. Retain the current filtering behaviour when the landing page switches to the API.
+4. Add enquiry submission with server-side validation and clear feedback. Verify persistence and error handling on the preview deployment. Staff viewing and editing of private enquiries will require server-side access controls as part of the administrator milestone.
