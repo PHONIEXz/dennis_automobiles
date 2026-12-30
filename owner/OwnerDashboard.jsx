@@ -72,6 +72,7 @@ export default function OwnerDashboard() {
   function update(row,status,appointment) {
     const time=Date.now()
     const updated={...row,status}
+    if(status==='Closed') delete updated.appointment
     if(status==='Approved') updated.until=time+row.days*day
     if(appointment) {
       updated.appointment=Date.parse(appointment+':00+01:00')
@@ -128,7 +129,7 @@ export default function OwnerDashboard() {
     <details className="summary" open>
 
       <summary>Today · {today(now)} WAT</summary>
-      <p>{due.length} inspections today · {expiring.length} holds ending within 24 hours</p>
+      <p>{due.length} appointments and follow-ups today · {expiring.length} holds ending within 24 hours</p>
       {[...due,...expiring].map(r=><button key={r.ref} onClick={()=>{change(queue(r));setQuery(r.ref)}}>{r.ref} · {date(r.appointment||r.until)}</button>)}
       <p>{cars.filter(v=>!v.removed&&!v.hidden).length} visible listings · {new Set(rows.map(r=>r.name)).size} customers · {open.length} open cases</p>
       <p>Open order value · {formatPrice(open.filter(r=>r.type==='Orders').reduce((sum,r)=>sum+original(r.id).price,0))}</p>
@@ -177,7 +178,31 @@ export default function OwnerDashboard() {
           <h3>{original(r.id).year} {original(r.id).name}</h3><p>{r.name}{['Orders','Handovers'].includes(tab) && ' · '+formatPrice(original(r.id).price)}</p><p>{r.note}</p>
           {r.days && <p>{r.days} days {r.status==='Approved' && '· Expires '+date(r.until)}</p>}
           {r.appointment && <p>{date(r.appointment)}</p>}
-          {r.type==='Inspections' && r.status==='New' ?
+          {r.type==='Requests' && r.status!=='Closed' ?
+            <div>
+              <p>WhatsApp follow-up agreed · Flexible year · Automatic</p>
+              <form onSubmit={e=>{e.preventDefault(); update(r,r.status==='New'?'Sourcing':r.status,e.currentTarget.slotTime.value)}}>
+                <label>Next follow-up (WAT)<input type="datetime-local" name="slotTime" required/></label>
+                <button>{r.status==='New'?'Start sourcing':'Reschedule follow-up'}</button>
+              </form>
+              {r.status==='Sourcing' && <form onSubmit={e=>{
+                e.preventDefault()
+                const match=cars.find(v=>String(v.id)===e.currentTarget.proposal.value)
+                update({...r,proposal:match.name},'Match shared')
+              }}>
+                <label>Available new SUVs in Lagos under ₦160m<select required name="proposal">
+                  <option value="">Select a match</option>
+                  {cars.filter(v=>!v.hidden && !v.removed && !lock(v) && v.status==='Available'
+                    && v.condition==='Brand New' && v.location==='Lagos' && v.type==='SUV' && v.price<160000000 && v.transmission==='Automatic')
+                    .map(v=><option key={v.id} value={v.id}>{v.name} · {formatPrice(v.price)}</option>)}
+                </select></label>
+                <button>Share sample match</button>
+              </form>}
+              {r.proposal && <p>Proposed · {r.proposal}</p>}
+              {r.status==='Match shared' && <button onClick={()=>update({...r,proposal:null},'Sourcing')}>Resume search</button>}
+              <button onClick={()=>update(r,'Closed')}>Close case</button>
+            </div> :
+          r.type==='Inspections' && r.status==='New' ?
             <form onSubmit={e=>{e.preventDefault();update(r,'Scheduled',e.currentTarget.slotTime.value)}}>
               <label>Appointment (WAT)<input type="datetime-local" name="slotTime" required/></label><button>Confirm appointment</button>
             </form> :

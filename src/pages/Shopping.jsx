@@ -1,3 +1,4 @@
+import { requests, storeRequest } from '../data/sourcing'
 import { Alternatives, Estimate, Report, RunningCosts, Tour } from '../components/ListingInfo'
 import ShopNav from '../components/ShopNav'
 import CarViews, { VehicleChecks } from '../components/CarViews'
@@ -207,13 +208,24 @@ export function VehicleRequest() {
   const year = initial.from && initial.from===initial.to ? initial.from :
     initial.from && initial.to ? initial.from+'–'+initial.to : initial.from ? 'From '+initial.from : initial.to ? 'Up to '+initial.to : ''
   const model = [initial.make, initial.model, initial.q, initial.type].filter(Boolean).join(' ')
+  const refine = params.get('refine')
+  const [previous] = useState(() => {
+    try { return refine && requests().find(row=>row.reference===refine && row.status!=='Closed') }
+    catch { return null }
+  })
+  const [reference] = useState(()=>previous?.reference || 'DA-' + crypto.randomUUID().slice(0,8).toUpperCase())
+  const [simulate, setSimulate] = useState(false)
+  if (refine && !previous) return <Shell>Request unavailable. <a href="/customer?section=requests">View my requests</a></Shell>
   function save() {
     try {
-      const requests = JSON.parse(sessionStorage.getItem('demoRequests') || '[]')
-      const reference = 'DA-' + crypto.randomUUID().slice(0, 8).toUpperCase()
       const { contact, ...preferences } = draft
-      sessionStorage.setItem('demoRequests', JSON.stringify([{ ...preferences, reference }, ...requests]))
+      storeRequest({ ...preferences, reference, status:'Received', consent:true })
+      if (simulate) {
+        setSimulate(false)
+        return setError('Demo connection interrupted after saving. Retry with the same reference to confirm.')
+      }
       setReceipt(reference)
+      setDraft(null)
     } catch {
       setError('Browser storage is unavailable. Enable site storage and try again.')
     }
@@ -221,36 +233,42 @@ export function VehicleRequest() {
   return <Shell>
     <a href={'/catalogue?' + query(initial)}>← Catalogue</a>
     <section className="shop-panel request">
-      <h1>Request a Vehicle</h1>
+      <h1>{previous ? 'Refine request · '+reference : 'Request a Vehicle'}</h1>
       {receipt ? <div role="status">
         <h2>Demo request saved · {receipt}</h2>
-        <p>Only this browser tab has the request. Contact details were excluded. The dealership has not received it.</p>
-        <a href="/customer?section=requests">View my requests →</a>
+        <p>Only this browser tab has the request. Contact details were excluded. The dealership has not received it. Open your requests to simulate follow-up, review possible matches and book an inspection.</p>
+        <a href="/customer?section=requests">Track my requests →</a>
       </div> : <>
         <p>Preview a sourcing request for a car you want. Use sample contact details. This demo saves preferences in this tab only.</p>
         <form hidden={Boolean(draft)} onSubmit={event => {
           event.preventDefault()
+          setError('')
           setDraft(Object.fromEntries(new FormData(event.currentTarget)))
         }}>
-          <label>Vehicle or body type<input required name="vehicle" pattern=".*\S.*" defaultValue={model} placeholder="Toyota Corolla or family SUV" /></label>
-          <label>Preferred year or range<input name="year" defaultValue={year} placeholder="2015–2018 or flexible" /></label>
-          <label>Maximum budget (₦)<input name="budget" required type="number" inputMode="numeric" min="1" max="999999999999" defaultValue={budget} placeholder="12000000" /></label>
-          <label>Condition<select name="condition" defaultValue={initial.condition}><option>Flexible</option>{conditions.map(c => <option key={c}>{c}</option>)}</select></label>
-          <label>State<select name="state" required defaultValue={initial.state}><option value="">Choose state</option>{states.map(s => <option key={s}>{s}</option>)}</select></label>
-          <label>Town or area<input name="town" defaultValue={initial.town} placeholder="e.g. Ibadan" /></label>
-          <label>When do you need it?<select name="timing"><option>Flexible</option><option>Within a month</option><option>In 1–3 months</option></select></label>
-          <label>Must-haves and preferences<textarea name="preferences" defaultValue={[initial.collection,initial.fuel,initial.transmission].filter(Boolean).join(', ')} placeholder="Automatic, flexible on colour" /></label>
-          <label>Preferred contact<select name="channel"><option>WhatsApp</option><option>Phone call</option></select></label>
+          <label>Vehicle or body type<input required name="vehicle" pattern=".*\S.*" defaultValue={previous?.vehicle ?? model} placeholder="Toyota Corolla or family SUV" /></label>
+          <label>Preferred year or range<input name="year" defaultValue={previous?.year ?? year} placeholder="2015–2018 or flexible" /></label>
+          <label>Maximum budget (₦)<input name="budget" required type="number" inputMode="numeric" min="1" max="999999999999" defaultValue={previous?.budget ?? budget} placeholder="12000000" /></label>
+          <label>Condition<select name="condition" defaultValue={previous?.condition ?? initial.condition}><option>Flexible</option>{conditions.map(c => <option key={c}>{c}</option>)}</select></label>
+          <label>State<select name="state" required defaultValue={previous?.state ?? initial.state}><option value="">Choose state</option>{states.map(s => <option key={s}>{s}</option>)}</select></label>
+          <label>Town or area<input name="town" defaultValue={previous?.town ?? initial.town} placeholder="e.g. Ibadan" /></label>
+          <label>When do you need it?<select name="timing" defaultValue={previous?.timing}><option>Flexible</option><option>Within a month</option><option>In 1–3 months</option></select></label>
+          <label>Must-haves and preferences<textarea name="preferences" defaultValue={previous?.preferences ?? [initial.collection,initial.fuel,initial.transmission].filter(Boolean).join(', ')} placeholder="Automatic, flexible on colour" /></label>
+          <label>Preferred contact<select name="channel" defaultValue={previous?.channel}><option>WhatsApp</option><option>Phone call</option></select></label>
           <label>Nigerian mobile number<input name="contact" type="tel" required pattern="(0|[+]234)[789][0-9]{9}" placeholder="08012345678" title="Use 08012345678 or +2348012345678" /></label>
+          <label>Where are you flexible?<select name="flexibility" defaultValue={previous?.flexibility}>
+            <option>Exact requirements</option><option>Open to other years</option><option>Open to other states</option><option>Open to similar models</option>
+          </select></label>
+          <label className="follow-consent"><input type="checkbox" name="consent" required/>I agree to follow-up about this request through my chosen contact method.</label>
           <button className="primary-btn">Review request</button>
         </form>
         {draft && <div>
           <h2>Review your request</h2>
           <p>{draft.vehicle} · {draft.year || 'Any year'} · {draft.condition}</p>
           <p>{formatPrice(Number(draft.budget))} · {[draft.town, draft.state, draft.timing].filter(Boolean).join(' · ')}</p>
-          <p>{draft.preferences}</p><p>{draft.channel} · {draft.contact}</p>
+          <p>{draft.preferences}</p><p>{draft.flexibility} · Follow-up agreed</p><p>{draft.channel} · {draft.contact}</p>
           <p>This request carries no payment or reservation commitment.</p>
-          <div className="shop-row"><button onClick={() => setDraft(null)}>Edit</button><button className="primary-btn" onClick={save}>Save demo request</button></div>
+          {!error && <label className="follow-consent"><input type="checkbox" checked={simulate} onChange={e=>setSimulate(e.target.checked)}/>Test a lost confirmation on the first save</label>}
+          <div className="shop-row"><button onClick={() => setDraft(null)}>Edit</button><button className="primary-btn" onClick={save}>{error ? "Retry save" : "Save demo request"}</button></div>
           {error && <p role="alert">{error}</p>}
         </div>}
       </>}

@@ -1,3 +1,4 @@
+import Requests from './Requests'
 import ShopNav from '../components/ShopNav'
 import { Services, Countdown, Profile, Support, profile } from './Services'
 import Overview from './Overview'
@@ -11,7 +12,7 @@ import VehicleCard from '../components/VehicleCard'
 import VehicleModal from '../components/VehicleModal'
 import EnquiryModal from '../components/EnquiryModal'
 import { useSavedVehicles } from '../data/savedVehicles'
-import { formatPrice, vehicles } from '../data/vehicles'
+import { vehicles } from '../data/vehicles'
 import './internal.css'
 
 const exampleEnquiries = [
@@ -45,31 +46,6 @@ function SectionSelector({ options, value, onChange }) {
       ))}
     </div>
   )
-}
-
-function Requests() {
-  let requests
-  try {
-    requests = JSON.parse(sessionStorage.getItem('demoRequests') || '[]')
-  } catch {
-    return <p>Storage unavailable in this browser.</p>
-  }
-  return <>
-    <p>Demo requests in this tab only</p>
-    <a className="text-link" href="/request-vehicle">Request a Vehicle</a>
-    {requests.length === 0 && <p>No requests yet.</p>}
-    <ul className="internal-records">
-      {requests.map(request => <li key={request.reference}>
-        <div>
-          <h3>{request.vehicle} · {request.year || 'Any year'}</h3>
-          <p>{request.reference} · {request.condition} · {formatPrice(Number(request.budget))}</p>
-          <p>{[request.town, request.state, request.timing, request.channel].filter(Boolean).join(' · ')}</p>
-          <p>{request.preferences}</p>
-        </div>
-        <span className="internal-status">Demo</span>
-      </li>)}
-    </ul>
-  </>
 }
 
 function RecordList({ records }) {

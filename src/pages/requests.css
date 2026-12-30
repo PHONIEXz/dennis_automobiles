@@ -1,0 +1,20 @@
+.sourcing article,.sourcing section,.request .follow-consent {
+  background:#edf7f4; border:1px solid #c5e2db; border-radius:18px; padding:clamp(12px,3vw,24px);
+  margin:16px 0; overflow-wrap:anywhere;
+}
+.sourcing section {background:#f4f8ff; border-color:#d0dfef}
+.sourcing header,.sourcing footer,.request .follow-consent {
+  display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px;
+}
+.sourcing header span,.sourcing button {
+  padding:10px 14px; background:#09674e; color:white; border:0; border-radius:12px; font-weight:700;
+}
+.sourcing p {margin:12px 0; line-height:1.55}
+.sourcing footer {margin-top:18px; border-top:1px solid #b9d7d1; padding-top:14px}
+.sourcing footer button {background:transparent;color:#8b3232}
+.sourcing a {color:#155c95; font-weight:750}
+.sourcing img {display:block; width:min(100%,340px); border-radius:12px; margin-bottom:16px}
+.sourcing input,.sourcing select {min-width:0;width:100%;padding:10px;border-radius:8px;border:1px solid #abc3d1}
+.request label.follow-consent {grid-column:1/-1;display:flex;flex-wrap:nowrap;justify-content:flex-start}
+.request .follow-consent input {width:20px;height:20px;flex:none;accent-color:#09674e}
+.request [role=alert] {color:#932b38}

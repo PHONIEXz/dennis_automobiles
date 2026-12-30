@@ -103,7 +103,7 @@ function today() {
   return new Intl.DateTimeFormat('sv-SE', { timeZone: 'Africa/Lagos' }).format(new Date())
 }
 
-export function Inspection({ car }) {
+export function Inspection({ car, sourcingRef }) {
   const [message, setMessage] = useState('')
   function submit(event) {
     event.preventDefault()
@@ -113,7 +113,7 @@ export function Inspection({ car }) {
     if (records.some(item => item.vehicle === car.id && item.date === data.date && item.time === data.time)) {
       return setMessage('You already have a request for this time. Check your inspections to review it.')
     }
-    const record = { ...data, vehicle: car.id, reference: crypto.randomUUID().slice(0, 8).toUpperCase() }
+    const record = { ...data, sourcingRef, vehicle: car.id, reference: crypto.randomUUID().slice(0, 8).toUpperCase() }
     if (!writeList('inspections', [record, ...records])) return setMessage('Enable browser storage to save this demo.')
     setMessage('Demo request saved · ' + record.reference + ' · Awaiting confirmation')
   }
@@ -145,7 +145,7 @@ export function Inspections() {
     <ul className="internal-records">
       {records.map(item => {
         const car = vehicles.find(vehicle => vehicle.id === item.vehicle)
-        return <li key={item.reference}>
+        return <li key={item.reference}>{item.sourcingRef && <small>From {item.sourcingRef}</small>}
           <div>
             <a href={'/vehicles/' + item.vehicle}>{car?.name} · {item.reference}</a>
             <p>{item.date} · {item.time} (WAT) · {item.area}, {car?.location} · {item.channel}</p>
