@@ -7,10 +7,11 @@ import VehicleCard from './components/VehicleCard'
 import VehicleModal from './components/VehicleModal'
 import EnquiryModal from './components/EnquiryModal'
 import { useSavedVehicles } from './data/savedVehicles'
-import { formatPrice, vehicles } from './data/vehicles'
+import { stock as vehicles } from './data/catalogue'
+import { formatPrice } from './data/vehicles'
 
 const states = ['Lagos', 'Oyo', 'Ogun']
-const budgetLimits = [40_000_000, 50_000_000, 100_000_000, 150_000_000]
+const budgetLimits = [10_000_000, 20_000_000, 40_000_000, 50_000_000, 100_000_000, 150_000_000]
 
 const buyerQuestions = [
   ['What is the difference between the vehicle conditions?', 'Brand New means the vehicle is listed as new. Foreign Used (Tokunbo) means it was previously used abroad. Locally Used (Nigerian Used) means it was previously used in Nigeria. Ask for the mileage, ownership and service history before deciding.'],
@@ -43,7 +44,7 @@ export default function App() {
         'Foreign Used': 'Tokunbo',
         'Locally Used': 'Nigerian Used',
       }
-      const searchable = `${v.year} ${v.name} ${v.location} ${v.type} ${v.condition} ${aliases[v.condition] ?? ''} ${v.transmission} ${v.fuel}`.toLowerCase()
+      const searchable = `${v.year} ${v.name} ${v.location} ${v.town || ''} ${v.type} ${v.condition} ${aliases[v.condition] ?? ''} ${v.transmission} ${v.fuel}`.toLowerCase()
       const matchesSearch = terms.every(term => searchable.includes(term))
       const matchesCondition = condition === 'All vehicles' || v.condition === condition
       const matchesType = type === 'All types' || v.type === type
@@ -58,6 +59,11 @@ export default function App() {
   }, [search, condition, type, location, budget, sort])
 
   const previewSize = condition === 'All vehicles' ? 3 : 2
+  const browseParams = new URLSearchParams({
+    q: search, state: location, budget, type: type === 'All types' ? '' : type,
+    condition: condition === 'All vehicles' ? '' : condition,
+    sort: {'price-low':'Lowest price','price-high':'Highest price',newest:'Newest model'}[sort] || ''
+  })
   const visibleVehicles = expanded ? filtered : filtered.slice(0, previewSize)
 
   function resetFilters() {
@@ -132,6 +138,7 @@ export default function App() {
               <select value={sort} onChange={e => { setSort(e.target.value); setExpanded(false) }} aria-label="Sort vehicles">
                 <option value="featured">Featured</option><option value="newest">Newest first</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option>
               </select>
+              <a className="text-link" href={'/catalogue?browse=1&' + browseParams}>Collections &amp; advanced filters →</a>
           </Filters>
           <div className="inventory-count" role="status">Showing {visibleVehicles.length} of {filtered.length} vehicles</div>
           {filtered.length ? <div className="vehicle-grid" id="vehicle-results">
@@ -151,7 +158,7 @@ export default function App() {
             </div>
           )}
           <div className="shop-row">
-            <a className="primary-btn" href="/catalogue">Full catalogue</a>
+            <a className="primary-btn" href={'/catalogue?' + browseParams}>Full catalogue</a>
             <a className="text-link" href={'/request-vehicle?' + new URLSearchParams({
               q: search, state: location, budget, type: type === 'All types' ? '' : type,
               condition: condition === 'All vehicles' ? '' : condition

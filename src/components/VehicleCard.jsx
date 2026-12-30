@@ -13,7 +13,7 @@ export default function VehicleCard({ vehicle, favourite, onFavourite, onView })
         </button>
       </div>
       <div className="vehicle-card-body">
-        <div className="vehicle-meta"><span>{vehicle.type}</span><span className="dot" /><span>{vehicle.location}</span></div>
+        <div className="vehicle-meta"><span>{vehicle.type}</span><span className="dot" /><span>{vehicle.town ? vehicle.town+', ' : ''}{vehicle.location}</span></div>
         <h3><button onClick={() => onView(vehicle)}>{vehicle.name}</button></h3>
         <div className="vehicle-specs">
           <span><CalendarDays size={15} /> {vehicle.year}</span>

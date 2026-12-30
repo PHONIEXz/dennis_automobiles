@@ -1,8 +1,8 @@
 import { useId, useState } from 'react'
 import { Search, SlidersHorizontal } from 'lucide-react'
 
-export default function Filters({ value, onSearch, count, reset, children }) {
-  const [open, setOpen] = useState(false)
+export default function Filters({ value, onSearch, count, initiallyOpen = false, resultCount, reset, children }) {
+  const [open, setOpen] = useState(initiallyOpen)
   const id = useId()
   return <div className="filter-bar" onKeyDown={event => {
     if (event.key === 'Escape' && open) {
@@ -18,8 +18,10 @@ export default function Filters({ value, onSearch, count, reset, children }) {
     </div>
     <div id={id} hidden={!open} className="filter-panel">
       {children}
+      <div className="result-actions" style={resultCount==null?{display:"contents"}:undefined}>
       <button onClick={reset}>Reset filters</button>
-      <button onClick={() => setOpen(false)}>Show results</button>
+      <button onClick={() => setOpen(false)}>{resultCount==null?'Show results':'Show results ('+resultCount+')'}</button>
+      </div>
     </div>
   </div>
 }

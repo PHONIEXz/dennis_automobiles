@@ -67,9 +67,10 @@ The deployed frontend uses sample vehicles and a shared demo code. Real accounts
 
 ### Remaining frontend work before Milestone 04 implementation
 
-Start with catalogue discovery. The six sample listings start at ₦36.8m. Two qualify for the under-₦50m collection. Hide empty budget collections and keep the existing single filter menu. Use labelled samples to review each flow while dealership content is being verified.
+Next, complete individual listing details. The six sample listings start at ₦36.8m. Two qualify for the under-₦50m collection. Hide empty budget collections and keep the existing single filter menu. Use labelled samples to review each flow while dealership content is being verified.
 
-- [ ] Catalogue discovery. Turn the existing price filters into browseable collections under ₦10m, ₦20m and ₦50m with counts where stock permits, recent arrivals, first cars, family, executive, luxury and fuel-efficient collections. Add town where supplied, year range, fuel and transmission filters. Restore scroll position with search and filters.
+- [x] Catalogue discovery frontend. Counted collections, combined make, model, state, town, year range, budget, body, condition, fuel and transmission filters. Preserve searches and scroll position. Pass preferences to vehicle requests. Tested at 320, 390 and 1280 pixels.
+- [ ] Milestone 03 content verification. Confirm sample towns and curated groups with the owner, including actual arrival dates and fuel economy evidence. Current samples are all petrol automatics.
 - [ ] Listing detail. Support multi-image galleries, optional video, engine, drivetrain, sourced consumption, inspection findings, known faults, service and ownership history, document status, fee breakdown and fulfilment information. Show unverified fields explicitly. Demonstrate Available, Reserved and Sold with alternatives and sourcing links.
 - [ ] Request workflow. Add consent to follow up, demonstrate duplicate-safe retry and model owner follow-up dates, status changes, suitable matches, buyer refinement and closure with sample data. Show the handoff from a proposed match to inspection. Provide a separate owner preview with sample records for this walkthrough. Use the local owner build for this review. Keep it off the public site.
 - [ ] Final walkthrough. Test the complete buyer and owner journeys on mobile and desktop, including shared links, keyboard use, slow image loads, loading, empty, error and retry states. Record review outcomes.

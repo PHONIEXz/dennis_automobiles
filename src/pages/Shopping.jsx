@@ -1,8 +1,9 @@
+import { stock, unique, years, collections, matches } from '../data/catalogue'
 import Filters from '../components/Filters'
 import { Orders } from '../components/Order'
 import Order from '../components/Order'
 import { Comparison, Recent, Inspection, useRecent } from './BuyerTools'
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useLayoutEffect } from 'react'
 import { ArrowUpRight, Heart, Search } from 'lucide-react'
 import { vehicles, formatPrice } from '../data/vehicles'
 import { useSavedVehicles } from '../data/savedVehicles'
@@ -13,16 +14,17 @@ import './shopping.css'
 const states = ['Lagos', 'Oyo', 'Ogun']
 const conditions = ['Brand New', 'Foreign Used', 'Locally Used']
 const budgets = [10, 20, 40, 50, 100, 150].map(n => n * 1000000)
-const makes = [...new Set(vehicles.map(car => car.name.startsWith('Range Rover') ? 'Range Rover' : car.name.split(' ')[0]))]
+const makes = unique(stock.map(car=>car.make))
 const params = new URLSearchParams(location.search)
-const fields = ['q', 'make', 'state', 'budget', 'condition', 'type', 'year', 'sort']
+const fields = ['q', 'make', 'state', 'budget', 'condition', 'type', 'from', 'to', 'sort', 'town', 'model', 'fuel', 'transmission', 'collection']
 const initial = Object.fromEntries(fields.map(key => [key, params.get(key) || '']))
+if (params.get('year')) initial.from = initial.to = params.get('year')
 const query = filters => new URLSearchParams(Object.entries(filters).filter(([, value]) => value)).toString()
 
 function Shell({ children }) {
   return <div className="shop">
     <header className="shop-nav">
-      <a href="/"><img src="/dennis-logo.webp" alt="Dennis Automobiles home" /></a>
+      <a href="/"><img width="640" height="320" src="/dennis-logo.webp" alt="Dennis Automobiles home" /></a>
       <a href="/catalogue">Catalogue</a>
       <a href="/orders">Orders</a>
       <a href="/customer?section=saved"><Heart size={17} /> Saved</a>
@@ -31,11 +33,11 @@ function Shell({ children }) {
   </div>
 }
 
-function Choices({ label, value, options, change }) {
-  return <select aria-label={label} value={value} onChange={e => change(e.target.value)}>
+function Choices({ title, label, value, options, change }) {
+  return <label>{title}<select aria-label={label} value={value} onChange={e => change(e.target.value)}>
     <option value="">{label}</option>
     {options.map(item => <option key={item} value={item}>{typeof item === 'number' && item > 10000 ? 'Up to ' + formatPrice(item) : item}</option>)}
-  </select>
+  </select></label>
 }
 
 export function OrderPage() {
@@ -62,18 +64,46 @@ export function Catalogue() {
     setFilters(next)
     history.replaceState(null, '', '/catalogue?' + query(next))
   }
-  const change = key => value => update({ ...filters, [key]: value })
-  const results = vehicles.filter(car => {
-    const alias = car.condition === 'Foreign Used' ? 'tokunbo' : car.condition === 'Locally Used' ? 'nigerian used' : ''
-    const text = [car.name, car.year, car.location, car.condition, car.type, car.fuel, car.transmission, alias].join(' ').toLowerCase()
-    return filters.q.toLowerCase().trim().split(/\s+/).every(term => text.includes(term))
-      && (!filters.make || car.name.startsWith(filters.make))
-      && (!filters.state || filters.state === car.location)
-      && (!filters.type || filters.type === car.type)
-      && (!filters.year || Number(filters.year) === car.year)
-      && (!filters.condition || filters.condition === car.condition)
-      && (!filters.budget || car.price <= Number(filters.budget))
-  })
+  useLayoutEffect(() => {
+    const y = history.state?.catalogueY ?? params.get('returnY')
+    if (y != null && Number.isFinite(+y)) {
+      history.replaceState({catalogueY:+y}, '', '/catalogue' + (suffix ? '?' + suffix : ''))
+      window.scrollTo({top:+y,behavior:'instant'})
+    }
+  }, [])
+  function view(car) {
+    const y = Math.round(window.scrollY)
+    history.replaceState({catalogueY:y}, '')
+    const search = new URLSearchParams(suffix)
+    search.set('returnY',y)
+    location.assign('/vehicles/' + car.id + '?' + search)
+  }
+  const change = key => value => {
+    const next = {...filters,[key]:value}
+    if (key==='make') next.model=''
+    if (key==='state') next.town=''
+    if (next.from && next.to && +next.from>+next.to) next[key==='from'?'to':'from']=''
+    update(next)
+  }
+  const base = stock.filter(car=>matches(car,filters))
+  const selected = collections.find(group=>group.name===filters.collection)
+  const results = selected ? base.filter(selected.includes) : base
+  const towns = unique(stock.filter(car=>!filters.state || car.location===filters.state).map(car=>car.town))
+  const models = unique(stock.filter(car=>!filters.make || car.make===filters.make).map(car=>car.model))
+  const choices = [
+    ['make','Make','All makes',makes],
+    ['model','Model','All models',models],
+    ['state','State','All states',states],
+    ['town','Town or area','All towns',towns],
+    ['from','From year','Earliest',years],
+    ['to','To year','Latest',[...years].reverse()],
+    ['budget','Maximum price','Any budget',budgets],
+    ['condition','Condition','Any condition',conditions],
+    ['type','Body type','Body type',unique(stock.map(car=>car.type))],
+    ['fuel','Fuel','Any fuel',unique([...stock.map(car=>car.fuel),'Diesel','Hybrid','Electric'])],
+    ['transmission','Transmission','Any transmission',unique([...stock.map(car=>car.transmission),'Manual'])],
+    ['sort','Sort by','Featured',['Lowest price','Highest price','Newest model']]
+  ]
   if (filters.sort === 'Lowest price') results.sort((a, b) => a.price - b.price)
   if (filters.sort === 'Highest price') results.sort((a, b) => b.price - a.price)
   if (filters.sort === 'Newest model') results.sort((a, b) => b.year - a.year)
@@ -87,23 +117,27 @@ export function Catalogue() {
       <a href="/compare">Compare vehicles ↗</a>
       <a href="#recent">Recently viewed ↓</a>
     </div>
-    <Filters value={filters.q} onSearch={change('q')}
+    <Filters initiallyOpen={params.get("browse")==="1"} resultCount={results.length} value={filters.q} onSearch={change('q')}
       count={fields.filter(key => key !== 'q' && filters[key]).length}
       reset={() => update({ ...Object.fromEntries(fields.map(key => [key, ''])), q: filters.q })}>
-      <Choices label="All makes" options={makes} value={filters.make} change={change('make')} />
-      <Choices label="All states" options={states} value={filters.state} change={change('state')} />
-      <Choices label="Any budget" options={budgets} value={filters.budget} change={change('budget')} />
-      <Choices label="Any condition" options={conditions} value={filters.condition} change={change('condition')} />
-      <Choices label="Body type" options={['SUV', 'Sedan']} value={filters.type} change={change('type')} />
-      <Choices label="Model year" options={[...new Set(vehicles.map(car => car.year))].sort().reverse()} value={filters.year} change={change('year')} />
-      <Choices label="Featured" options={['Lowest price', 'Highest price', 'Newest model']} value={filters.sort} change={change('sort')} />
+      <fieldset className="catalogue-groups">
+        <legend>Browse collections</legend>
+        <button aria-pressed={!selected} onClick={()=>change('collection')('')}>All cars <b>{base.length}</b></button>
+        {collections.map(group=><button key={group.name} aria-pressed={selected===group}
+          onClick={()=>change('collection')(selected===group?'':group.name)}>
+          {group.name} <b>{base.filter(group.includes).length}</b>
+        </button>)}
+        <p>Sample selections and locations. Confirm fuel economy and availability with the dealership.</p>
+      </fieldset>
+      {choices.map(([key,title,label,options])=>
+        <Choices key={key} title={title} label={label} options={options} value={filters[key]} change={change(key)} />)}
     </Filters>
-    <div className="shop-row"><span role="status">{results.length} sample {results.length === 1 ? 'listing' : 'listings'}</span>
+    <div className="shop-row"><span role="status">{selected && selected.name + " · "}{results.length} sample {results.length === 1 ? 'listing' : 'listings'}</span>
       <button onClick={() => update(Object.fromEntries(fields.map(key => [key, ''])))}>Clear filters</button>
     </div>
     <div className="vehicle-grid">{results.map(car =>
       <VehicleCard key={car.id} vehicle={car} favourite={saved.includes(car.id)} onFavourite={toggle}
-        onView={() => location.assign('/vehicles/' + car.id + '?' + suffix)} />
+        onView={() => view(car)} />
     )}</div>
     <div className="shop-panel">
       <h2>{results.length ? 'Looking for something else?' : 'No vehicles match your search'}</h2>
@@ -126,14 +160,14 @@ export function Listing() {
   const share = [car.year, car.name, car.location, formatPrice(car.price), 'Sample listing', location.origin + '/vehicles/' + car.id].join(' · ')
   const preferences = { q: car.name, year: car.year, state: car.location, condition: car.condition, type: car.type }
   return <Shell>
-    <a href={'/catalogue?' + query(initial)}>← Back to catalogue</a>
+    <a href={'/catalogue?' + query({...initial, returnY:params.get('returnY')})}>← Back to catalogue</a>
     <article className="shop-detail">
       <div>
         <img src={car.image} alt="Illustrative vehicle photograph" />
         <p>Sample listing · Illustrative photograph</p>
       </div>
       <div>
-        <p>{car.location} State · {car.condition}</p>
+        <p>{stock.find(v=>v.id===car.id)?.town} · {car.location} State · {car.condition}</p>
         <h1>{car.year} {car.name}</h1>
         <strong className="shop-price">{formatPrice(car.price)}</strong>
         <p>{car.description}</p>
@@ -163,7 +197,11 @@ export function VehicleRequest() {
   const [draft, setDraft] = useState(null)
   const [receipt, setReceipt] = useState('')
   const [error, setError] = useState('')
-  const model = [initial.make, initial.q, initial.type].filter(Boolean).join(' ')
+  const limit = collections.find(group=>group.name===initial.collection)?.limit
+  const budget = limit ? Math.min(limit-1, Number(initial.budget)||Infinity) : initial.budget
+  const year = initial.from && initial.from===initial.to ? initial.from :
+    initial.from && initial.to ? initial.from+'–'+initial.to : initial.from ? 'From '+initial.from : initial.to ? 'Up to '+initial.to : ''
+  const model = [initial.make, initial.model, initial.q, initial.type].filter(Boolean).join(' ')
   function save() {
     try {
       const requests = JSON.parse(sessionStorage.getItem('demoRequests') || '[]')
@@ -190,13 +228,13 @@ export function VehicleRequest() {
           setDraft(Object.fromEntries(new FormData(event.currentTarget)))
         }}>
           <label>Vehicle or body type<input required name="vehicle" pattern=".*\S.*" defaultValue={model} placeholder="Toyota Corolla or family SUV" /></label>
-          <label>Preferred year or range<input name="year" defaultValue={initial.year} placeholder="2015–2018 or flexible" /></label>
-          <label>Maximum budget (₦)<input name="budget" required type="number" inputMode="numeric" min="1" max="999999999999" defaultValue={initial.budget} placeholder="12000000" /></label>
+          <label>Preferred year or range<input name="year" defaultValue={year} placeholder="2015–2018 or flexible" /></label>
+          <label>Maximum budget (₦)<input name="budget" required type="number" inputMode="numeric" min="1" max="999999999999" defaultValue={budget} placeholder="12000000" /></label>
           <label>Condition<select name="condition" defaultValue={initial.condition}><option>Flexible</option>{conditions.map(c => <option key={c}>{c}</option>)}</select></label>
           <label>State<select name="state" required defaultValue={initial.state}><option value="">Choose state</option>{states.map(s => <option key={s}>{s}</option>)}</select></label>
-          <label>Town or area<input name="town" placeholder="e.g. Ibadan" /></label>
+          <label>Town or area<input name="town" defaultValue={initial.town} placeholder="e.g. Ibadan" /></label>
           <label>When do you need it?<select name="timing"><option>Flexible</option><option>Within a month</option><option>In 1–3 months</option></select></label>
-          <label>Must-haves and preferences<textarea name="preferences" placeholder="Automatic, flexible on colour" /></label>
+          <label>Must-haves and preferences<textarea name="preferences" defaultValue={[initial.collection,initial.fuel,initial.transmission].filter(Boolean).join(', ')} placeholder="Automatic, flexible on colour" /></label>
           <label>Preferred contact<select name="channel"><option>WhatsApp</option><option>Phone call</option></select></label>
           <label>Nigerian mobile number<input name="contact" type="tel" required pattern="(0|[+]234)[789][0-9]{9}" placeholder="08012345678" title="Use 08012345678 or +2348012345678" /></label>
           <button className="primary-btn">Review request</button>
