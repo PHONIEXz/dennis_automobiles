@@ -30,7 +30,7 @@ button { cursor: pointer; }
 
 /* HEADER */
 .site-header {
-  height: 86px;
+  height: 98px;
   padding: 0 7%;
   display: flex;
   align-items: center;
@@ -284,11 +284,11 @@ button { cursor: pointer; }
 }
 
 @media(max-width:700px) {
-  .site-header { height: 68px; padding: 0 20px; }
+  .site-header { height: 82px; padding: 0 20px; }
   .brand-logo { width: 145px; height: 55px; }
   .header-cta { display: none; }
   .menu-toggle { display: grid; place-items: center; border: 0; background: none; padding: 7px; color: var(--charcoal); }
-  .nav { display: none; position: absolute; top: 68px; left: 0; right: 0; background: var(--paper); padding: 22px 25px 27px; border-bottom: 1px solid var(--line); align-items: stretch; gap: 0; }
+  .nav { display: none; position: absolute; top: 100%; left: 0; right: 0; background: var(--paper); padding: 22px 25px 27px; border-bottom: 1px solid var(--line); align-items: stretch; gap: 0; }
   .nav.nav-open { display: flex; flex-direction: column; }
   .nav a { padding: 14px 0; border-bottom: 1px solid var(--line); }
   .nav-mobile-cta { display: flex; margin-top: 16px; justify-content: center; }

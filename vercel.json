@@ -1,6 +1,24 @@
 {
   "rewrites": [
-    { "source": "/customer", "destination": "/index.html" },
-    { "source": "/admin", "destination": "/index.html" }
+    {
+      "source": "/customer",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/admin",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/catalogue",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/vehicles/:id",
+      "destination": "/index.html"
+    },
+    {
+      "source": "/request-vehicle",
+      "destination": "/index.html"
+    }
   ]
 }

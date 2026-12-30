@@ -12,7 +12,7 @@ export default function Header({ menuOpen, setMenuOpen, onEnquire }) {
       </a>
 
       <nav className={menuOpen ? 'nav nav-open' : 'nav'}>
-        <a href="#inventory" onClick={() => setMenuOpen(false)}>
+        <a href="/catalogue" onClick={() => setMenuOpen(false)}>
           Our vehicles
         </a>
         <a href="#about" onClick={() => setMenuOpen(false)}>

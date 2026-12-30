@@ -78,7 +78,7 @@ export default function App() {
             <h1>Good cars.<br /><em>Clear choices.</em></h1>
             <p className="hero-lead">Browse brand-new and used vehicles in Lagos, Oyo and Ogun. Search by model or filter by state and budget.</p>
             <div className="hero-actions">
-              <a className="primary-btn" href="#inventory">Explore vehicles <ArrowUpRight size={17} /></a>
+              <a className="primary-btn" href="/catalogue">Explore vehicles <ArrowUpRight size={17} /></a>
               <a className="text-link" href="#about">Discover our approach <ArrowRight size={16} /></a>
             </div>
             <div className="hero-proof">
@@ -142,7 +142,7 @@ export default function App() {
             </div>
           </div>
           {filtered.length ? <div className="vehicle-grid" id="vehicle-results">
-            {visibleVehicles.map(vehicle => <VehicleCard key={vehicle.id} vehicle={vehicle} favourite={favourites.includes(vehicle.id)} onFavourite={toggleFavourite} onView={setSelected} />)}
+            {visibleVehicles.map(vehicle => <VehicleCard key={vehicle.id} vehicle={vehicle} favourite={favourites.includes(vehicle.id)} onFavourite={toggleFavourite} onView={car => window.location.assign('/vehicles/' + car.id)} />)}
           </div> : <div className="empty-state"><SlidersHorizontal size={26} /><h3>No matching vehicles</h3><p>Try changing your search or filters.</p><button className="text-link" onClick={resetFilters}>Clear filters <ArrowRight size={16}/></button></div>}
           {filtered.length > previewSize && (
             <div className="inventory-more">
@@ -157,6 +157,13 @@ export default function App() {
               </button>
             </div>
           )}
+          <div className="shop-row">
+            <a className="primary-btn" href="/catalogue">Full catalogue</a>
+            <a className="text-link" href={'/request-vehicle?' + new URLSearchParams({
+              q: search, state: location, budget, type: type === 'All types' ? '' : type,
+              condition: condition === 'All vehicles' ? '' : condition
+            })}>Request a Vehicle <ArrowUpRight size={16} /></a>
+          </div>
           <div className="inventory-note">Vehicle listings shown are sample content for the initial build. Prices, specifications and availability must be verified and replaced with dealership-approved information.</div>
         </section>
 

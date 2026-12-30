@@ -50,6 +50,31 @@ function SectionSelector({ options, value, onChange }) {
   )
 }
 
+function Requests() {
+  let requests
+  try {
+    requests = JSON.parse(sessionStorage.getItem('demoRequests') || '[]')
+  } catch {
+    return <p>Storage unavailable in this browser.</p>
+  }
+  return <>
+    <p>Demo requests in this tab only</p>
+    <a className="text-link" href="/request-vehicle">Request a Vehicle</a>
+    {requests.length === 0 && <p>No requests yet.</p>}
+    <ul className="internal-records">
+      {requests.map(request => <li key={request.reference}>
+        <div>
+          <h3>{request.vehicle} · {request.year || 'Any year'}</h3>
+          <p>{request.reference} · {request.condition} · {formatPrice(Number(request.budget))}</p>
+          <p>{[request.town, request.state, request.timing, request.channel].filter(Boolean).join(' · ')}</p>
+          <p>{request.preferences}</p>
+        </div>
+        <span className="internal-status">Demo</span>
+      </li>)}
+    </ul>
+  </>
+}
+
 function RecordList({ records }) {
   return (
     <ul className="internal-records">
@@ -68,7 +93,7 @@ function RecordList({ records }) {
 }
 
 export function CustomerPage() {
-  const [section, setSection] = useState('Saved vehicles')
+  const [section, setSection] = useState(new URLSearchParams(location.search).get('section') === 'requests' ? 'Requests' : 'Saved vehicles')
   const [saved, toggleSaved] = useSavedVehicles()
   const [selected, setSelected] = useState(null)
   const [enquiry, setEnquiry] = useState(null)
@@ -80,11 +105,11 @@ export function CustomerPage() {
       description="Keep your shortlist in one place and see how enquiries and reservations will appear."
       notice="Saved vehicles stay in this browser. Enquiry and reservation records shown here are examples."
     >
-      <SectionSelector options={['Saved vehicles', 'Enquiries', 'Reservations']} value={section} onChange={setSection} />
+      <SectionSelector options={['Saved vehicles', 'Requests', 'Enquiries', 'Reservations']} value={section} onChange={setSection} />
       <section className="internal-panel">
         <div className="internal-panel-heading">
           <h2>{section}</h2>
-          <a className="text-link" href="/#inventory">Browse vehicles <ArrowUpRight size={16} /></a>
+          <a className="text-link" href="/catalogue">Browse vehicles <ArrowUpRight size={16} /></a>
         </div>
         {section === 'Saved vehicles' && (shortlist.length ? (
           <div className="vehicle-grid">
@@ -97,9 +122,10 @@ export function CustomerPage() {
             <Heart size={26} />
             <h3>Your shortlist is empty</h3>
             <p>Tap the heart on a vehicle to save it here.</p>
-            <a className="primary-btn" href="/#inventory">Find a vehicle <ArrowUpRight size={16} /></a>
+            <a className="primary-btn" href="/catalogue">Find a vehicle <ArrowUpRight size={16} /></a>
           </div>
         ))}
+        {section === 'Requests' && <Requests />}
         {section === 'Enquiries' && <RecordList records={exampleEnquiries.slice(0, 1)} />}
         {section === 'Reservations' && (
           <>
@@ -140,7 +166,7 @@ export function AdminPage() {
           <div key={label}><Icon size={20} /><strong>{count}</strong><span>{label}</span></div>
         ))}
       </div>
-      <SectionSelector options={['Inventory', 'Enquiries', 'Reservations and fulfilment']} value={section} onChange={setSection} />
+      <SectionSelector options={['Inventory', 'Requests', 'Enquiries', 'Reservations and fulfilment']} value={section} onChange={setSection} />
       <section className="internal-panel">
         <div className="internal-panel-heading">
           <h2>{section}</h2>
@@ -165,6 +191,7 @@ export function AdminPage() {
             {!listingResults.length && <li>No vehicles match your search.</li>}
           </ul>
         )}
+        {section === 'Requests' && <Requests />}
         {section === 'Enquiries' && <RecordList records={exampleEnquiries} />}
         {section === 'Reservations and fulfilment' && <RecordList records={exampleFulfilment} />}
       </section>
