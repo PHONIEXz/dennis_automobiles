@@ -1,0 +1,37 @@
+name: Turso sandbox compatibility
+on:
+  workflow_dispatch:
+  push:
+    branches: [milestone-4/hosted-turso]
+    paths: [.github/workflows/turso.yml, backend/**]
+permissions:
+  contents: read
+concurrency:
+  group: turso-sandbox
+  cancel-in-progress: false
+jobs:
+  compatibility:
+    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/milestone-4/hosted-turso'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci
+      - run: npm run generate
+      - name: Verify hosted persistence and rollback
+        env:
+          TEST_TURSO_TOKEN: ${{ secrets.TEST_TURSO_TOKEN }}
+          TEST_TURSO_URL: libsql://dennis-automobiles-test-phoniexz.aws-us-east-2.turso.io
+          RUN_TURSO_TEST: 'yes'
+          INIT_TURSO_TEST: 'yes'
+        run: |
+          test -n "$TEST_TURSO_TOKEN" || { echo "::error::Missing TEST_TURSO_TOKEN"; exit 1; }
+          node --test test/hosted.test.js
