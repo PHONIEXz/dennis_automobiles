@@ -1,16 +1,19 @@
 import { useMemo, useState } from 'react'
-import { ArrowDown, ArrowRight, ArrowUpRight, ShieldCheck, MapPin, CarFront, Headset, Search, SlidersHorizontal, CheckCircle2, Instagram, Facebook, Linkedin } from 'lucide-react'
+import { ArrowDown, ArrowRight, ArrowUpRight, ShieldCheck, MapPin, CarFront, Headset, Search, SlidersHorizontal, CheckCircle2 } from 'lucide-react'
 import Header from './components/Header'
 import VehicleCard from './components/VehicleCard'
 import VehicleModal from './components/VehicleModal'
 import EnquiryModal from './components/EnquiryModal'
 import { vehicles } from './data/vehicles'
 
+const collections = ['All vehicles', 'Brand New', 'Foreign Used', 'Locally Used']
+
 export default function App() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [search, setSearch] = useState('')
   const [condition, setCondition] = useState('All vehicles')
   const [type, setType] = useState('All types')
+  const [expanded, setExpanded] = useState(false)
   const [sort, setSort] = useState('featured')
   const [favourites, setFavourites] = useState([])
   const [selected, setSelected] = useState(null)
@@ -29,6 +32,16 @@ export default function App() {
     if (sort === 'newest') result = [...result].sort((a,b) => b.year-a.year)
     return result
   }, [search, condition, type, sort])
+
+  const previewSize = condition === 'All vehicles' ? 3 : 2
+  const visibleVehicles = expanded ? filtered : filtered.slice(0, previewSize)
+
+  function resetFilters() {
+    setSearch('')
+    setCondition('All vehicles')
+    setType('All types')
+    setExpanded(false)
+  }
 
   const openEnquiry = vehicle => { setSelected(null); setEnquiryVehicle(vehicle || null); setEnquiry(true) }
   const toggleFavourite = id => setFavourites(current => current.includes(id) ? current.filter(x => x !== id) : [...current, id])
@@ -67,27 +80,53 @@ export default function App() {
 
         <section className="inventory section-pad" id="inventory">
           <div className="section-heading">
-            <div><div className="eyebrow">THE COLLECTION</div><h2>Find your kind<br />of <em>drive.</em></h2></div>
+            <div><div className="eyebrow">VEHICLE COLLECTIONS</div><h2>Find your kind<br />of <em>drive.</em></h2></div>
             <p>From everyday comfort to something extraordinary, explore vehicles selected to meet different needs and different journeys.</p>
           </div>
+          <div className="collection-options" role="group" aria-label="Vehicle collections">
+            {collections.map(collection => (
+              <button
+                key={collection}
+                type="button"
+                className="collection-option"
+                aria-pressed={condition === collection}
+                onClick={() => {
+                  setCondition(collection)
+                  setExpanded(false)
+                }}
+              >
+                {collection}
+              </button>
+            ))}
+          </div>
           <div className="inventory-toolbar">
-            <div className="inventory-count"><span>{String(filtered.length).padStart(2, '0')}</span> vehicles available in this collection</div>
+            <div className="inventory-count" role="status">Showing <span>{visibleVehicles.length}</span> of {filtered.length} {filtered.length === 1 ? 'vehicle' : 'vehicles'}</div>
             <div className="filter-controls">
-              <div className="search-box"><Search size={16} /><input value={search} onChange={e => setSearch(e.target.value)} placeholder="Search vehicles" aria-label="Search vehicles" /></div>
-              <select value={condition} onChange={e => setCondition(e.target.value)} aria-label="Filter by condition">
-                <option>All vehicles</option><option>Brand New</option><option>Foreign Used</option><option>Locally Used</option>
-              </select>
-              <select value={type} onChange={e => setType(e.target.value)} aria-label="Filter by vehicle type">
+              <div className="search-box"><Search size={16} /><input value={search} onChange={e => { setSearch(e.target.value); setExpanded(false) }} placeholder="Search vehicles" aria-label="Search vehicles" /></div>
+              <select value={type} onChange={e => { setType(e.target.value); setExpanded(false) }} aria-label="Filter by vehicle type">
                 <option>All types</option><option>SUV</option><option>Sedan</option>
               </select>
-              <select value={sort} onChange={e => setSort(e.target.value)} aria-label="Sort vehicles">
+              <select value={sort} onChange={e => { setSort(e.target.value); setExpanded(false) }} aria-label="Sort vehicles">
                 <option value="featured">Featured</option><option value="newest">Newest first</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option>
               </select>
             </div>
           </div>
-          {filtered.length ? <div className="vehicle-grid">
-            {filtered.map(vehicle => <VehicleCard key={vehicle.id} vehicle={vehicle} favourite={favourites.includes(vehicle.id)} onFavourite={toggleFavourite} onView={setSelected} />)}
-          </div> : <div className="empty-state"><SlidersHorizontal size={26} /><h3>No matching vehicles</h3><p>Try changing your search or filters.</p><button className="text-link" onClick={() => {setSearch('');setCondition('All vehicles');setType('All types')}}>Clear filters <ArrowRight size={16}/></button></div>}
+          {filtered.length ? <div className="vehicle-grid" id="vehicle-results">
+            {visibleVehicles.map(vehicle => <VehicleCard key={vehicle.id} vehicle={vehicle} favourite={favourites.includes(vehicle.id)} onFavourite={toggleFavourite} onView={setSelected} />)}
+          </div> : <div className="empty-state"><SlidersHorizontal size={26} /><h3>No matching vehicles</h3><p>Try changing your search or filters.</p><button className="text-link" onClick={resetFilters}>Clear filters <ArrowRight size={16}/></button></div>}
+          {filtered.length > previewSize && (
+            <div className="inventory-more">
+              <button
+                type="button"
+                className="primary-btn"
+                aria-expanded={expanded}
+                aria-controls="vehicle-results"
+                onClick={() => setExpanded(current => !current)}
+              >
+                {expanded ? 'See fewer vehicles' : 'See more vehicles'} {expanded ? null : <ArrowDown size={17} />}
+              </button>
+            </div>
+          )}
           <div className="inventory-note">Vehicle listings shown are sample content for the initial build. Prices, specifications and availability must be verified and replaced with dealership-approved information.</div>
         </section>
 
@@ -127,11 +166,11 @@ export default function App() {
       </main>
       <footer className="site-footer">
         <div className="footer-top">
-          <a className="brand footer-brand" href="#home"><span className="brand-mark">D<span>.</span></span><span className="brand-name">DENNIS <b>AUTOMOBILES</b></span></a>
+          <a className="brand footer-brand" href="#home"><img className="brand-logo" src="/dennis-logo.webp" alt="Dennis Automobiles home" /></a>
           <p>A considered way to find your next vehicle.</p>
-          <div className="social-links"><a href="#contact" aria-label="Instagram"><Instagram/></a><a href="#contact" aria-label="Facebook"><Facebook/></a><a href="#contact" aria-label="LinkedIn"><Linkedin/></a></div>
+          <button className="primary-btn" onClick={() => openEnquiry()}>Make an enquiry <ArrowUpRight size={16} /></button>
         </div>
-        <div className="footer-bottom" id="contact"><span>© {new Date().getFullYear()} Dennis Automobiles. All rights reserved.</span><span>Serving Oyo · Lagos · Ogun</span><span>Contact details to be confirmed</span></div>
+        <div className="footer-bottom" id="contact"><span>© {new Date().getFullYear()} Dennis Automobiles. All rights reserved.</span><span>Serving Oyo · Lagos · Ogun</span></div>
       </footer>
       <VehicleModal vehicle={selected} onClose={() => setSelected(null)} onEnquire={openEnquiry} />
       <EnquiryModal open={enquiry} onClose={() => {setEnquiry(false);setEnquiryVehicle(null)}} vehicle={enquiryVehicle} />

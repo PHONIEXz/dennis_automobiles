@@ -55,15 +55,6 @@ Preview the production build:
 npm run preview
 ```
 
-## Suggested next milestone
+## Design direction and milestones
 
-1. Confirm brand assets and real contact details with the client.
-2. Replace sample inventory with approved vehicle data and images.
-3. Add a backend API and database schema.
-4. Implement secure customer accounts and dealership admin authentication.
-5. Implement dealership-reviewed reservation requests.
-6. Add validation, tests, privacy/terms content, and deployment configuration.
-
-## Design direction
-
-Current approved direction: premium minimalism with `#FAFAFA` white, `#F2F2F2` light grey, `#222222` charcoal, and `#777777` muted grey. No gold accent.
+The client reviewed the initial draft and requested more colour. Use the logo as the palette reference. See the [project roadmap](ROADMAP.md) for progress, decisions and launch checks.
