@@ -25,36 +25,39 @@ async function prepare(config, initialise) {
   }
 }
 
-async function probe(config) {
+async function withProbeRecords(config, check) {
+  const ids = [crypto.randomUUID(), crypto.randomUUID()]
   const db = connect(config)
   const reader = connect(config)
-  const id = crypto.randomUUID()
-  const data = { id, make:'Sample', model:'Probe', year:2020, condition:'BRAND_NEW',
-    state:'LAGOS', town:'Lekki', bodyType:'SUV', priceNaira:10000000n }
-  const where = { id }
-  let inserted = false
   try {
+    await check(db, reader, ids)
+  } finally {
+    try {
+      // Include both IDs even if a write succeeded but its acknowledgement was lost.
+      const where = {id:{in:ids}}
+      await db.vehicle.deleteMany({where})
+      assert.equal(await reader.vehicle.count({where}),0)
+    } finally {
+      await Promise.all([db.$disconnect(),reader.$disconnect()])
+    }
+  }
+}
+
+async function probe(config) {
+  await withProbeRecords(config, async (db, reader, [id, secondId]) => {
+    const data = { id, make:'Sample', model:'Probe', year:2020, condition:'BRAND_NEW',
+      state:'LAGOS', town:'Lekki', bodyType:'SUV', priceNaira:10000000n }
+    const where = { id }
     await db.vehicle.create({data})
-    inserted = true
     const saved = await reader.vehicle.findUniqueOrThrow({where})
     assert.equal(saved.priceNaira,data.priceNaira)
     assert.equal(saved.status,'DRAFT')
-    const secondId = crypto.randomUUID()
     await assert.rejects(db.$transaction(async tx => {
       await tx.vehicle.create({data:{...data,id:secondId}})
       await tx.vehicle.create({data})
     }), {code:'P2002'})
     assert.equal(await reader.vehicle.findUnique({where:{id:secondId}}),null)
-  } finally {
-    try {
-      if (inserted) {
-        await db.vehicle.delete({where})
-        assert.equal(await reader.vehicle.findUnique({where}),null)
-      }
-    } finally {
-      await Promise.all([db.$disconnect(),reader.$disconnect()])
-    }
-  }
+  })
 }
 
 test('rehearse sandbox migration, repeat run, persistence and cleanup locally', async t => {
@@ -64,6 +67,26 @@ test('rehearse sandbox migration, repeat run, persistence and cleanup locally', 
   await prepare(config,true)
   await prepare(config,true)
   await probe(config)
+})
+
+test('failed checks remove both probe drafts and preserve unrelated vehicles', async t => {
+  const dir = await mkdtemp(join(tmpdir(),'dennis-cleanup-'))
+  t.after(()=>rm(dir,{recursive:true,force:true}))
+  const config = settings({DATABASE_URL:'file:'+join(dir,'test.db')})
+  await prepare(config,true)
+  const db = connect(config)
+  try {
+    const data = {make:'Sample', model:'Cleanup', year:2020, condition:'BRAND_NEW',
+      state:'LAGOS', town:'Lekki', bodyType:'SUV', priceNaira:10000000n}
+    const original = await db.vehicle.create({data})
+    await assert.rejects(withProbeRecords(config, async (writer, _reader, ids) => {
+      for (const id of ids) await writer.vehicle.create({data:{...data,id}})
+      throw new Error('Simulated failure after both writes')
+    }), /Simulated failure after both writes/)
+    assert.deepEqual(await db.vehicle.findMany({select:{id:true}}), [{id:original.id}])
+  } finally {
+    await db.$disconnect()
+  }
 })
 
 test('hosted Turso persistence, duplicate rejection and rollback', {skip: process.env.RUN_TURSO_TEST !== 'yes'}, async () => {

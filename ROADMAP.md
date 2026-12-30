@@ -199,11 +199,13 @@ The public landing page and internal page layouts have been reviewed. Use cool g
 - [x] Independent Express service with configuration validation, health and readiness checks. Customer and owner demos remain separate.
 - [x] Initial Prisma schema and migration for customers, listings, media, enquiries, sourcing requests, follow-up events, proposals and inspections. Separate listing status, condition and state. Whole-naira prices and optional enquiry links.
 - [x] Local Prisma 6.19.2 and libSQL adapter checks passed on Node 24. Verified migration and repeat deployment, schema alignment, create and read after reconnect, invalid references, duplicate rejection, rollback and inspection linkage. Both local test cases passed.
-- [x] Rehearsed the hosted probe locally. Three local checks passed, including initialisation, repeat schema checks, persistence across clients, duplicate rejection, rollback and draft cleanup.
+- [x] Rehearsed the hosted probe locally. Four local checks passed. The failure-path test simulates two committed drafts and verifies cleanup removes both while preserving unrelated inventory.
 - [x] Configure [Turso sandbox compatibility](https://github.com/PHONIEXz/dennis_automobiles/actions/workflows/turso.yml) for manual runs on main. The repository secret TEST_TURSO_TOKEN is scoped to the test step. See the [run instructions](backend/README.md#hosted-sandbox).
-- [ ] Verify the hosted result in Actions. Require successful migration or schema checks, read-back across clients, duplicate rejection, rollback and cleanup. Assess concurrency, backups and costs before selecting production storage.
+- [ ] Verify hosted Turso in Actions. The [first main run](https://github.com/PHONIEXz/dennis_automobiles/actions/runs/52827908834) was still awaiting a runner at review. No test steps had started. Check the [latest run](https://github.com/PHONIEXz/dennis_automobiles/actions/workflows/turso.yml) for a result with the updated cleanup. Require successful migration or schema checks, read-back across clients, duplicate rejection, rollback and cleanup. Assess concurrency, backups and costs before selecting production storage.
 
 ### Next backend work
+
+Start the vehicle inventory REST API against disposable local libSQL while hosted verification remains open. Test public teaser field limits, rejection of unauthenticated requests, exclusion of draft and archived listings, stable pagination and exact whole-naira price filters. Keep hosted credentials and private inventory out of the Vite build. Validate the same queries against the sandbox before connecting a hosted preview.
 
 - [ ] Deliver an authenticated customer inventory API with search, condition, state, body type, maximum price, sorting and pagination. Expose only teaser fields through a separate public endpoint. Keep full records out of public bundles. Enforce session and role checks on the server.
 - [ ] Add enquiry submission with server-side validation and clear feedback. Verify persistence and error handling on the preview deployment. Owner viewing and editing of private enquiries will require server-side access controls as part of the administrator milestone.
