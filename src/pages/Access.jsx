@@ -79,7 +79,7 @@ export function Access({ signup = false, destination = '/home' }) {
 export function Featured() {
   return <section id="inventory" className="section-pad guest-cars">
     <h2>Featured vehicles</h2>
-    <p>Sample listings · Sign up or log in for full details and prices.</p>
+    <p>Sample listings · AI illustrations · Sign up or log in for full details and prices.</p>
     <div className="vehicle-grid">
       {vehicles.filter(car => car.featured).slice(0, 3).map(car =>
         <a key={car.id} className="vehicle-card" href={'/login?next=/vehicles/' + car.id}>
