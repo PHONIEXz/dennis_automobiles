@@ -1,9 +1,5 @@
 .shop { min-height: 100vh; background: linear-gradient(145deg, #F1F8F4, #EAF4F8); }
-.shop-nav, .shop-row, .shop-intro { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
-.shop-nav { border-bottom:1px solid var(--line); background:#E5F4EB; padding:16px max(14px, (100% - 1140px)/2); font-size:14px; }
-.shop-nav img { width:clamp(94px,18vw,145px);height:auto; }
-.shop-nav a { display:flex; align-items:center; gap:6px; }
-.shop-nav a:first-child { margin-right:auto; }
+.shop-row, .shop-intro { display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
 .shop main { width:min(1140px,92%); margin:auto; padding:28px 0 64px; }
 .shop a:not(.primary-btn,.light-btn), .shop-row button:not(.primary-btn) { color:var(--green); font-weight:700; }
 .shop-intro { padding:clamp(22px,4vw,52px); background:linear-gradient(112deg,#EAF6EF,#E5F2F7); color:var(--charcoal); border-radius:18px; }
@@ -31,7 +27,6 @@
 @media(max-width:800px) {
   .shop-filters { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
   .shop-detail, .request form:not([hidden]) { grid-template-columns:minmax(0,1fr); }
-  .shop-nav { gap:10px; }
   .shop-filters select { font-size:14px; padding:6px; }
 }
 
@@ -91,3 +86,43 @@
  .shop .filter-panel select {padding:6px}
  .shop .catalogue-groups button {padding:6px}
 }
+
+.catalogue-page {
+  --buyer-width:calc(100% - 2 * clamp(14px,3vw,60px));
+  background:linear-gradient(115deg,#d0eee0,#d3e8f7) fixed;
+}
+.catalogue-page main {width:var(--buyer-width);padding-top:0}
+.catalogue-page .shop-intro {
+  background:linear-gradient(110deg,#a8dfcb,#bedfe9);
+  border:1px solid #98cbbe;padding:clamp(18px,2vw,36px);
+}
+.catalogue-page .shop-intro p {color:#21594a;margin:0 0 6px}
+.catalogue-page .shop-intro h1 {margin:0;letter-spacing:-.04em}
+.catalogue-page .shop-intro .light-btn {background:#16634e;color:white;border-color:transparent}
+.catalogue-page .shop-row {margin:10px 0}
+.catalogue-page .shop-row a {display:flex;align-items:center;gap:5px;min-height:40px}
+.catalogue-page .vehicle-grid {grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(18px,2vw,36px)}
+.catalogue-page .vehicle-card {
+  display:flex;flex-direction:column;background:#eaf7f1;
+  border:1px solid #b4d3c9;box-shadow:0 6px 20px #173d3910;border-radius:18px;
+}
+.catalogue-page .vehicle-card-body {display:flex;flex-direction:column;flex:1;padding:clamp(14px,1.5vw,26px)}
+.catalogue-page .vehicle-card h3 button {text-align:left;font-size:inherit!important;line-height:1.2!important}
+.catalogue-page .vehicle-card .vehicle-specs {margin-top:auto}
+.catalogue-page .vehicle-image-wrap {height:auto;aspect-ratio:1.62}
+.catalogue-page .vehicle-card .reserve-button {background:#d6ebe4;margin-bottom:0}
+.catalogue-page .shop-panel {background:#e6f3fa}
+@media(max-width:979px){.catalogue-page .vehicle-grid {grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){
+ .catalogue-page .vehicle-grid {grid-template-columns:minmax(0,1fr)}
+ .catalogue-page .shop-intro {display:grid;grid-template-columns:minmax(0,1fr);gap:14px}
+ .catalogue-page .shop-intro .light-btn {justify-content:center;width:100%}
+ .catalogue-page .shop-row {gap:6px;margin:6px 0}
+ .catalogue-page .vehicle-card-bottom div strong {font-size:18px!important}
+}
+.catalogue-page .filter-bar {margin:0}
+.catalogue-page .vehicle-card-bottom strong {font-size:19px;font-family:inherit}
+.catalogue-page .vehicle-card-bottom small {font-size:12px}
+.catalogue-page .vehicle-card h3 {font:750 clamp(18px,1.4vw,23px)/1.25 "DM Sans",sans-serif}
+.catalogue-page .vehicle-image-wrap {aspect-ratio:1.52}
+.catalogue-page .vehicle-card .vehicle-meta,.catalogue-page .vehicle-card .vehicle-specs {font-size:13px}

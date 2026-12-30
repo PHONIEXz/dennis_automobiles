@@ -1,3 +1,4 @@
+import ShopNav from '../components/ShopNav'
 import { Services, Countdown, Profile, Support, profile } from './Services'
 import Overview from './Overview'
 import { customer } from './Access'
@@ -5,7 +6,7 @@ import { Reservations } from '../components/Reservation'
 import { Orders } from '../components/Order'
 import { Recent, Inspections } from './BuyerTools'
 import { useState } from 'react'
-import { ArrowLeft, ArrowUpRight, Heart } from 'lucide-react'
+import { ArrowUpRight, Heart } from 'lucide-react'
 import VehicleCard from '../components/VehicleCard'
 import VehicleModal from '../components/VehicleModal'
 import EnquiryModal from '../components/EnquiryModal'
@@ -18,15 +19,10 @@ const exampleEnquiries = [
   { vehicleId: 4, title: 'Delivery quote', note: 'Asked for a quote to Abeokuta, Ogun.', status: 'Replied' },
 ]
 
-function PageFrame({ title, description, notice, children }) {
+function PageFrame({ savedTab, title, description, notice, children }) {
   return (
     <div className="internal-page">
-      <header className="internal-header">
-        <a className="brand" href="/" aria-label="Dennis Automobiles home">
-          <img className="brand-logo" src="/dennis-logo.webp" alt="Dennis Automobiles" />
-        </a>
-        <a className="internal-home" href="/"><ArrowLeft size={15} /> Dealership</a>
-      </header>
+      <ShopNav saved={savedTab} />
       <main className="internal-main">
         <div className="internal-intro">
           <h1>{title}</h1>
@@ -108,7 +104,7 @@ export function CustomerPage() {
   const shortlist = vehicles.filter(vehicle => saved.includes(vehicle.id))
 
   return (
-    <PageFrame
+    <PageFrame savedTab={section==='Saved vehicles'}
       title={`Welcome, ${name}`}
       description="Check your latest order, manage reservation requests and revisit saved vehicles."
       notice="Demo orders and requests stay in this tab. No payment or vehicle hold is made. Enquiries are examples."
