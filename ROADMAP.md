@@ -1,6 +1,6 @@
 # Dennis Automobiles — project development roadmap
 
-**Current milestone: 04 · Backend and database design.** Localisation content and contact verification continue in parallel.
+**Next build · Milestone 3.5 — Catalogue and buyer experience.** Milestone 03 content verification continues alongside Milestone 04 backend planning. The additions below are approved scope for development.
 
 ## Business and product
 
@@ -25,6 +25,7 @@ The client reviewed the first prototype and asked for a more colourful site. Kee
 | 01 · Foundation | Completed | Established the dealership model, requirements and frontend stack. Delivered the first responsive catalogue with search, filtering, vehicle details and an enquiry interface. Created the repository and deployed the prototype. |
 | 02 · Visual identity | Completed | Brought the Version 1 design into Version 2 for review. Integrated the transparent logo and favicon, updated navigation and footer, and tested mobile and desktop widths. Applied the logo palette and added collections with “See more”. Approved after phone review and merged into Version 2 main. |
 | 03 · Nigerian localisation | In progress | Use Nigerian English, naira prices, local telephone formats and vehicle-specific WhatsApp enquiries. Support state filters and Brand New, Foreign Used and Locally Used classifications. Add authentic vehicle photos, collection and delivery details, and optimise images for mobile data. |
+| 3.5 · Catalogue and buyer experience | Approved · Next | Build the catalogue, shareable vehicle pages, sourcing requests, comparison and inspection flows. Review the customer and staff experience on phones and desktops. |
 | 04 · Backend and database | Design started | Design the REST API, test Prisma with Turso, configure persistent vehicle, customer and enquiry records, select image storage and implement server-side validation and error handling. |
 | 05 · Customer accounts | Pending | Registration, login, password hashing and recovery, session management, profiles, saved vehicles and enquiry, purchase and reservation history. |
 | 06 · Administration | Pending | Give authorised staff tools for listings, availability, pricing, customers, enquiries, reservations, sales, deliveries and analytics. Define business and technical roles, enforce access controls and record administrative activity. |
@@ -32,6 +33,58 @@ The client reviewed the first prototype and asked for a more colourful site. Kee
 | 08 · Payments | Deferred | Once core operations are tested, select a provider and establish policies. Implement deposits, full payments, verification, transaction records, receipts and refunds. Test payment security and processing. |
 | 09 · Security and quality | Pending | Review account, API, database and admin security. Validate inputs, apply rate limits, assess vulnerabilities, test backups and monitor errors. Check accessibility, performance, mobile and cross-browser behaviour and SEO. Prepare privacy and terms documents and review applicable Nigerian data protection requirements. |
 | 10 · Production launch | Pending | Register and configure the domain. Deploy the production database and backend, upload verified inventory, configure administrators, train the owner and complete acceptance testing. Obtain client approval, launch, monitor and maintain the service. |
+
+## Milestone 3.5 · Catalogue and buyer experience
+
+### 1. Help Nigerian buyers find a vehicle
+
+Keep the homepage as the public entry point. Give the full catalogue its own page and preserve search, filters and position when buyers return from a vehicle page.
+
+- Offer collections under ₦10 million, ₦20 million and ₦50 million where stock permits. Show how many available listings match each budget.
+- Browse by manufacturer, recent arrivals, affordable first cars, family vehicles, executive and luxury models, and fuel-efficient vehicles. Agree on the selection criteria with the dealership.
+- Let buyers choose Lagos, Oyo or Ogun and narrow by town where supplied. Combine location with make, model, year range, budget, body type, condition, fuel and transmission.
+- Use Nigerian English, naira, local phone formats and authentic local photography. Keep Brand New, Foreign Used (Tokunbo) and Locally Used (Nigerian Used) searchable. Optimise images for mobile data and load video on demand.
+
+### 2. Give every vehicle a shareable page
+
+| Buyer question | Information and actions |
+|---|---|
+| What is the exact vehicle? | Make, model, year, trim, body type, condition, mileage and location. |
+| What will it cost to run? | Engine capacity, fuel type, transmission, drivetrain and estimated fuel consumption with units and source when available. |
+| What has been checked? | Ownership and service history, customs and registration status, inspection date, findings and known faults. Mark unconfirmed details clearly. |
+| Can I see it? | Gallery with exterior, interior, dashboard and engine photos, a walkaround video where available and an inspection booking request. |
+| What will I pay? | Naira asking price, itemised extra charges, collection location and delivery options. Explain which costs require a quote. |
+| Is it available? | Show Available, Reserved or Sold. Offer relevant alternatives and a sourcing request when unavailable. |
+
+Prioritise side-by-side comparison, recently viewed vehicles, saving favourites and WhatsApp sharing of the exact listing. Include direct enquiries and inspection scheduling with a preferred date, location and contact channel. Show when an appointment is awaiting dealership confirmation.
+
+### 3. Request a Vehicle — priority workflow
+
+A buyer looking for a 2015 Toyota Corolla with a ₦12 million budget should be able to continue even if there are no matching cars.
+
+1. Place **Request a Vehicle** on the catalogue, empty results and unavailable listings. Carry over the buyer’s filters and allow changes.
+2. Ask for make and model or body type, preferred years and condition, maximum naira budget, state or town, must-have features, timing and preferred contact method. Let buyers indicate where they are flexible.
+3. Let the buyer review the request, provide contact details and consent to follow-up. After successful storage, return a reference and explain what happens next. Preserve entered details on failure and prevent duplicates on retry.
+4. Route the request to the sales team. Assign a staff member, record the next follow-up and track progress through received, sourcing, match proposed and closed. Record the outcome, including cases where no match is found.
+5. Share suitable listings with the buyer and let them request an inspection or refine their requirements. A sourcing request carries no reservation or payment commitment. The returning-customer rule applies to reservations.
+
+### 4. Review before connecting live services
+
+Use sample records for the first walkthrough. Test a successful search, a search with no matches, a sourcing request, a comparison, a shared link and an inspection request on phone and desktop. Check loading, empty, error and retry states, keyboard navigation and image loading on slow connections. Review customer and administrator screens together.
+
+## Delivery after the frontend review
+
+| Stage | Work to connect |
+|---|---|
+| 04 · Backend | Persist listings, media, vehicle requests, inspection appointments and follow-up history. Validate inputs, protect contact details and test duplicate submissions. Evaluate Prisma with Turso and compare PostgreSQL for concurrent reservations, reporting and operating cost. |
+| 05 · Customer area | Profile, saved and recently viewed vehicles, comparison, enquiries, sourcing progress, inspections, reservations, purchase history, delivery tracking, notifications, account security and support. Keep public browsing open. |
+| 06 · Staff area | Business owners oversee revenue, approvals and staff. Sales administrators handle inventory, customers, sourcing, inspections and reservations. Technical administrators manage configuration, security and maintenance. Enforce permissions on the server and log administrative actions. |
+| 06 · Reporting | Track available stock and its value, monthly sales and revenue, most viewed listings, requested brands, outstanding enquiries and sourcing requests, scheduled inspections, expiring holds, pending deliveries and customer growth. |
+| 07 · Fulfilment | Connect approved reservations, collection scheduling and delivery tracking. Retain the 30-day maximum for eligible returning customers. |
+
+**Medium priority** — Add opt-in price-drop alerts, trade-in requests and a delivery cost estimator once the dealership confirms its policies and rates.
+
+**Future** — Add a financing calculator when the business can provide loan terms, rates and fees. Payment integration remains deferred until the core workflows are tested.
 
 ## Current delivery and immediate priorities
 
@@ -62,13 +115,13 @@ The owner’s overall estimate is 25%. Individual workstream percentages describ
 
 ## Open decisions and operating principles
 
-Confirm database architecture, backend hosting, image storage, payment provider and operating costs. Agree on returning-customer eligibility details, cancellation rules, delivery charges and service policies. Obtain verified inventory, register the domain and set the launch date.
+Confirm sourcing responsibilities, inspection procedures, trade-in policy, staff ownership of daily updates and the annual hosting and maintenance budget. Confirm database architecture, backend hosting, image storage, payment provider and operating costs. Agree on returning-customer eligibility details, cancellation rules, delivery charges and service policies. Obtain verified inventory, register the domain and set the launch date.
 
 Keep implementation simple, mobile-first, accessible and maintainable. Design for security, privacy and Nigerian market needs. Keep frontend and backend responsibilities clear, preserve milestones in version control and test before production deployment.
 
 ## Longer-term opportunities
 
-Consider nationwide delivery, inventory analytics, automated customer communication, personalised recommendations, vehicle comparisons, financing partnerships and a dedicated mobile app as dealership demand grows.
+Consider nationwide delivery, automated customer communication, personalised recommendations, financing partnerships and a dedicated mobile app as dealership demand grows.
 
 ## Internal page design preview
 
