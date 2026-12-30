@@ -1,8 +1,7 @@
 import { useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, Maximize2, ShieldQuestion, X } from 'lucide-react'
+import { viewNames as angles } from '../data/vehicles'
 import './views.css'
-
-const angles = ['Front','Side','Rear']
 
 export default function CarViews({car}) {
   const [index,setIndex] = useState(0)
@@ -30,9 +29,14 @@ export default function CarViews({car}) {
     </button>
     <div className="view-picker">{angles.map((angle,i)=>
       <button key={angle} aria-pressed={i===index} onClick={()=>setIndex(i)}>
-        <img src={car.views[i]} alt="" />{angle}
+        <img src={car.views[i]} loading="lazy" alt="" />{angle}
       </button>)}</div>
-    <p aria-live="polite">{angles[index]} · {index+1} of 3 · AI illustrations. Actual trim, colour and condition may differ.</p>
+    <p aria-live="polite">{angles[index]} · {index+1} of {angles.length} · AI illustration</p>
+    <div className="view-example">
+      <strong>{car.year} {car.name}</strong>
+      <p>Example configuration · {car.illustratedVariant}</p>
+      <p>Trim, controls and engine details may differ. Ask for photos of the actual vehicle before purchase.</p>
+    </div>
     <dialog ref={dialog} aria-label="Enlarged vehicle views">
       <button className="view-close" aria-label="Close gallery" onClick={()=>dialog.current.close()}><X/></button>
       <img src={car.views[index]} alt={alt} {...swipe}/>
