@@ -1,3 +1,4 @@
+import Reservation from './Reservation'
 import { useRef, useState } from 'react'
 import { formatPrice, vehicles } from '../data/vehicles'
 import { customer } from '../pages/Access'
@@ -71,6 +72,7 @@ export default function Order({ car }) {
 
   return <>
     <button type="button" className="primary-btn order-start" onClick={open}>Place an order</button>
+    <Reservation car={car} />
     <dialog ref={dialog} className="order-dialog" aria-label="Review order">
       <h2>{reference ? 'Demo order saved' : 'Review your order'}</h2>
       <strong>{car.year} {car.name}</strong>
@@ -79,7 +81,7 @@ export default function Order({ car }) {
       <p>This preview saves your order in this tab only. No payment, vehicle hold or message to the dealership.</p>
       {reference ? <>
         <p role="status">Reference · {reference}</p>
-        <a href="/customer?section=orders">View my orders →</a>
+        <a href="/orders">View my orders →</a>
       </> : <form onSubmit={save}>
         <label>Handover
           <select value={method} onChange={event => setMethod(event.target.value)}>
