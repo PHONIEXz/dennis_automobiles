@@ -4,6 +4,7 @@ import Header from './components/Header'
 import VehicleCard from './components/VehicleCard'
 import VehicleModal from './components/VehicleModal'
 import EnquiryModal from './components/EnquiryModal'
+import { useSavedVehicles } from './data/savedVehicles'
 import { formatPrice, vehicles } from './data/vehicles'
 
 const states = ['Lagos', 'Oyo', 'Ogun']
@@ -27,7 +28,7 @@ export default function App() {
   const [budget, setBudget] = useState('')
   const [expanded, setExpanded] = useState(false)
   const [sort, setSort] = useState('featured')
-  const [favourites, setFavourites] = useState([])
+  const [favourites, toggleFavourite] = useSavedVehicles()
   const [selected, setSelected] = useState(null)
   const [enquiry, setEnquiry] = useState(false)
   const [enquiryVehicle, setEnquiryVehicle] = useState(null)
@@ -66,7 +67,6 @@ export default function App() {
   }
 
   const openEnquiry = vehicle => { setSelected(null); setEnquiryVehicle(vehicle || null); setEnquiry(true) }
-  const toggleFavourite = id => setFavourites(current => current.includes(id) ? current.filter(x => x !== id) : [...current, id])
 
   return (
     <>
@@ -211,7 +211,7 @@ export default function App() {
       <footer className="site-footer">
         <div className="footer-top">
           <a className="brand footer-brand" href="#home"><img className="brand-logo" src="/dennis-logo.webp" alt="Dennis Automobiles home" /></a>
-          <p>A considered way to find your next vehicle.</p>
+          <a className="text-link" href="/customer">Customer area <ArrowUpRight size={15} /></a>
           <button className="primary-btn" onClick={() => openEnquiry()}>Make an enquiry <ArrowUpRight size={16} /></button>
         </div>
         <div className="footer-bottom" id="contact"><span>© {new Date().getFullYear()} Dennis Automobiles. All rights reserved.</span><span>Serving Oyo · Lagos · Ogun</span></div>

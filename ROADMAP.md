@@ -69,3 +69,7 @@ Keep implementation simple, mobile-first, accessible and maintainable. Design fo
 ## Longer-term opportunities
 
 Consider nationwide delivery, inventory analytics, automated customer communication, personalised recommendations, vehicle comparisons, financing partnerships and a dedicated mobile app as dealership demand grows.
+
+## Internal page design preview
+
+The public landing page remains the entry point for browsing. The customer area previews saved vehicles, enquiries and reservations. The administration area previews inventory search, enquiry queues, reservations and fulfilment. Both use sample records. Shortlists are stored in the current browser; account-backed history, server-side staff access and live management belong to Milestones 05–07.
