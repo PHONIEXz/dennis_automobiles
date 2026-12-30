@@ -7,6 +7,7 @@ if (process.env.NODE_ENV === 'production' || process.env.TURSO_DATABASE_URL || p
 const db = connect(settings(process.env))
 try {
   await db.$transaction(async tx => {
+    await tx.customer.upsert({where:{id:"local-buyer"},update:{},create:{id:"local-buyer",name:"Tomi",email:"tomi@example.com"}})
     for (const car of stock) {
       const id = String(car.id)
       await tx.vehicle.upsert({

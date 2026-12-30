@@ -1,6 +1,6 @@
 # Dennis Automobiles backend
 
-This independent Node package keeps database credentials and dependencies out of the Vite project. The public demo and local owner preview still use samples. The inventory API is ready for local testing. The website is still independent of these endpoints.
+This independent Node package keeps database credentials and dependencies out of the Vite project. The public demo and local owner preview still use samples. The inventory and enquiry APIs are ready for local testing. The website is still independent of these endpoints.
 
 ## Local setup
 
@@ -35,6 +35,33 @@ Example search — `/api/v1/vehicles?q=Toyota&state=LAGOS&condition=LOCALLY_USED
 Search words can match different fields. Exact filters include make, model, bodyType, town, transmission, fuel, state, condition and status. Use uppercase schema enums such as OYO, FOREIGN_USED and AVAILABLE. Inclusive ranges use from and to for model years, minPrice and maxPrice for whole naira, and maxMileage for kilometres. Prices are returned as decimal strings. Sort by newest, priceAsc, priceDesc, yearAsc, yearDesc or mileageAsc. Ties use ascending ID. Pages start at 1 with 12 rows by default and a maximum of 50. Invalid filters return 400, missing or expired credentials 401 and insufficient privileges 403.
 
 Drafts can be published or archived. Available vehicles can be reserved, sold or archived. Reservations can be released or marked sold. Sold vehicles can be archived. Restoring an archive returns it to draft. This changes listing visibility only. Reservation approvals, expiry and sale records remain separate future work.
+
+## Local customer enquiries
+
+Run `npm run seed` again if you set up the inventory API earlier. This adds the fictional local-buyer account without overwriting existing inventory. Use the local bearer credentials described above and sample contact details only.
+
+| Endpoint | Behaviour |
+| --- | --- |
+| POST /api/v1/enquiries | Customer only. Submit a general question or include a published vehicle ID. Returns 201 with a Location header, reference ID, vehicle ID and timestamps. |
+| GET /api/v1/enquiries | Customers see only their own history. The owner sees the inbox including contact details. Optional status=open or status=resolved and page starting at 1. Returns up to 20 newest items and hasMore. |
+| GET /api/v1/enquiries/:id | Same visibility rules. Another customer's record returns 404. |
+| PATCH /api/v1/enquiries/:id | Owner only. Send `{"status":"resolved"}` or `{"status":"open"}`. Repeating a resolution preserves its timestamp. |
+
+Example JSON submission
+
+```json
+{
+  "name": "Ada",
+  "email": "ada@example.com",
+  "phone": "0801 234 5678",
+  "vehicleId": "7",
+  "message": "Can I inspect this Corolla in Ikeja?"
+}
+```
+
+Name, email and message are required. Phone is optional and normalised to +234. Omit vehicleId for a general question. Invalid fields return 400. Missing, draft and archived vehicles return 404. Send a fresh UUID in the optional Idempotency-Key header for each new submission and reuse it on retry. An identical retry returns 200 with the original ID. Changed content with that key returns 409. The server assigns the customer identity from the session.
+
+The local API persists messages only. The deployed form still opens an email draft. Preview integration, rate limiting, real sessions and contact data retention rules remain pending.
 
 ## Boundaries
 

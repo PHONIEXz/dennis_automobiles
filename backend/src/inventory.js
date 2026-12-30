@@ -3,7 +3,7 @@ import { z } from 'zod'
 import { Condition, Region, ListingStatus } from '@prisma/client'
 import { timingSafeEqual } from 'node:crypto'
 
-const visible = ['AVAILABLE','RESERVED','SOLD']
+export const visible = ['AVAILABLE','RESERVED','SOLD']
 const sorts = {
   newest:{createdAt:'desc'}, priceAsc:{priceNaira:'asc'}, priceDesc:{priceNaira:'desc'},
   yearAsc:{year:'asc'}, yearDesc:{year:'desc'}, mileageAsc:{mileageKm:{sort:'asc',nulls:'last'}}
@@ -62,8 +62,19 @@ export function localSessions(env) {
   if (tokens[0]===tokens[1] || tokens.some(t=>!t || !/^[a-f0-9]{64}$/.test(t))) {
     throw new Error('Configure two distinct 32-byte hexadecimal local tokens')
   }
-  return tokens.map((token,i)=>({token,role:i?'owner':'customer',expires:Date.now()+3600000}))
+  return tokens.map((token,i)=>({token,customerId:i?undefined:'local-buyer',role:i?'owner':'customer',expires:Date.now()+3600000}))
 }
+
+export const requireSession = sessions => (req,res,next)=>{
+    res.set('Cache-Control','private, no-store')
+    const token = /^Bearer ([a-f0-9]{64})$/i.exec(req.get('Authorization') || '')?.[1]
+    const session = token && sessions.find(s=>s.expires>Date.now() &&
+      timingSafeEqual(Buffer.from(token),Buffer.from(s.token)))
+    if (!session) return res.status(401).set('WWW-Authenticate','Bearer').json({error:'Sign in required'})
+    res.locals.session = session
+    res.locals.owner = session.role==='owner'
+    next()
+  }
 
 export function inventory(db,sessions) {
   const api = Router()
@@ -75,15 +86,7 @@ export function inventory(db,sessions) {
     res.json({items:rows.map(serialise)})
   })
 
-  api.use('/vehicles',(req,res,next)=>{
-    res.set('Cache-Control','private, no-store')
-    const token = /^Bearer ([a-f0-9]{64})$/i.exec(req.get('Authorization') || '')?.[1]
-    const session = token && sessions.find(s=>s.expires>Date.now() &&
-      timingSafeEqual(Buffer.from(token),Buffer.from(s.token)))
-    if (!session) return res.status(401).set('WWW-Authenticate','Bearer').json({error:'Sign in required'})
-    res.locals.owner = session.role==='owner'
-    next()
-  })
+  api.use('/vehicles',requireSession(sessions))
   api.get('/vehicles',async (req,res)=>{
     const parsed = filters.safeParse(req.query)
     if (!parsed.success) return res.status(400).json({error:'Invalid inventory filters'})

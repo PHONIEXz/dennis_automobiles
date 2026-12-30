@@ -205,10 +205,13 @@ The public landing page and internal page layouts have been reviewed. Use cool g
 - [x] [Local inventory REST API](backend/README.md#local-inventory-api). Nine repeatable sample listings, six public previews, protected listing and detail reads, combined filters, whole-naira ranges, sorting and stable pagination. Server-side local bearer grants distinguish customers and the owner. Owner status changes reject stale writes.
 - [x] Local HTTP regression checks cover field limits, access denial, expiry, unpublished inventory, price boundaries, paging, invalid queries, media and availability transitions.
 
+- [x] [Local customer enquiry API](backend/README.md#local-customer-enquiries). General and listing-specific enquiries, email and Nigerian phone validation, customer-scoped history, owner inbox and resolve or reopen actions. Verified persistence after reconnecting, duplicate-safe retries with a UUID key, field validation, private listing exclusion and account isolation. The live form still uses email drafts.
+
 ### Next backend work
 
 - [ ] Replace local test grants with authenticated sessions and owner MFA before exposing protected routes. Validate inventory queries against the sandbox and replace static sample imports with API calls before loading real inventory into the public site.
-- [ ] Add enquiry submission with server-side validation and clear feedback. Verify persistence and error handling on the preview deployment. Owner viewing and editing of private enquiries will require server-side access controls as part of the administrator milestone.
+- [ ] Connect the enquiry form and dashboards to the API after production-grade access controls are ready. Verify submission feedback, retry handling and persistence on preview. Add rate limits and a contact retention policy before accepting real data.
+- [ ] Implement local sourcing and inspection endpoints, then select persistent media storage.
 
 ## Milestone 3.5 · Merged buyer tools
 
