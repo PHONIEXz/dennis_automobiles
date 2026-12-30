@@ -218,8 +218,7 @@ export default function App() {
       </main>
       <footer className="site-footer">
         <div className="footer-top">
-          <a className="brand footer-brand" href="#home"><img className="brand-logo" src="/dennis-logo.webp" alt="Dennis Automobiles home" /></a>
-          <a className="text-link" href="/customer">{member ? 'View Dashboard' : 'Customer login'} <ArrowUpRight size={15} /></a>
+          <a className="text-link" href="/customer">{member ? 'Customer Dashboard' : 'Customer login'} <ArrowUpRight size={15} /></a>
           <button className="primary-btn" onClick={() => openEnquiry()}>Make an enquiry <ArrowUpRight size={16} /></button>
         </div>
         <div className="footer-bottom" id="contact"><span>© {new Date().getFullYear()} Dennis Automobiles. All rights reserved.</span><span>Serving Oyo · Lagos · Ogun</span></div>

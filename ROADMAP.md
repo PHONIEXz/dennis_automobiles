@@ -47,8 +47,9 @@ The client reviewed the first prototype and asked for a more colourful site. Kee
 The deployed frontend uses sample vehicles and a shared demo code. Real accounts and private inventory require server-side enforcement.
 
 - [x] Guest preview with three featured cars, service areas and a buying guide. “View more cars” opens signup and selecting a vehicle opens login. The demo returns buyers to the intended destination.
-- [x] Centred signup and login layouts with the full logo, tested at phone, tablet and desktop widths. Demo signup, login and logout have been exercised.
-- [x] Personalised customer home with inventory, search, condition collections, buyer tools and “View Dashboard”. Owner access is separate.
+- [x] Centred signup and login layouts without repeated logos, tested at phone, tablet and desktop widths. Demo signup, login and logout have been exercised.
+- [x] One logo in the landing page header. The welcome banner offers Full Catalogue and Customer Dashboard. Orders, Saved, comparison and vehicle requests remain accessible through those pages.
+- [x] Responsive mint and blue catalogue with grouped Catalogue, Orders and Saved navigation. Three columns on desktop, two on tablets and one on phones.
 
 - [ ] Milestones 04–05 · Enforce customer access on all full inventory, detail and booking routes and APIs, including shared links. Verify guest, signed-in, expired-session and sign-out behaviour. Owner routes require separate authorisation. Rate-limit inspection requests and prevent duplicate submissions. Retain the returning-customer eligibility rule for reservations.
 
@@ -66,17 +67,20 @@ The deployed frontend uses sample vehicles and a shared demo code. Real accounts
 - [ ] Before deploying dennis-automobiles-owner, require MFA and verify the sole owner identity server-side on every protected page and API. Deny customer sessions, test recovery and revocation, protect audit records and verify payment before release or receipts.
 - [ ] Milestones 04–07. Replace tab storage with authenticated records, enforce eligibility and availability, and connect approvals, expiry and fulfilment to customer updates.
 
-### Remaining frontend work before Milestone 04 implementation
+### Milestone 3.5 remaining work before backend implementation
 
-Next, complete individual listing details. Nine sample listings start at ₦8.5m. One is under ₦10m, two are under ₦20m and five are under ₦50m. Hide empty budget collections and keep the existing single filter menu. Use labelled samples to review each flow while dealership content is being verified.
+Complete listing details first, then vehicle sourcing and the final walkthrough. Nine sample listings start at ₦8.5m. One is under ₦10m, two are under ₦20m and five are under ₦50m. Hide empty budget collections and keep the existing single filter menu. Use labelled samples to review each flow while dealership content is being verified.
 
 - [x] Catalogue discovery frontend. Counted collections, combined make, model, state, town, year range, budget, body, condition, fuel and transmission filters. Preserve searches and scroll position. Pass preferences to vehicle requests. Tested at 320, 390 and 1280 pixels.
-- [ ] Milestone 03 content verification. Confirm sample towns and curated groups with the owner, including actual arrival dates and fuel economy evidence. Current samples are all petrol automatics.
 - [x] Six views for each of nine sample vehicles. Front, side, rear, interior, dashboard and engine illustrations are labelled with the model year and example configuration. The verification checklist remains open.
-- [ ] Before launch, replace all AI illustrations with dated dealership photos matched to the actual VIN, trim and engine.
-- [ ] Listing detail. Support optional video, engine, drivetrain, sourced consumption, inspection findings, known faults, service and ownership history, document status, fee breakdown and fulfilment information. Show unverified fields explicitly. Demonstrate Available, Reserved and Sold with alternatives and sourcing links.
-- [ ] Request workflow. Add consent to follow up, demonstrate duplicate-safe retry and model owner follow-up dates, status changes, suitable matches, buyer refinement and closure with sample data. Show the handoff from a proposed match to inspection. Provide a separate owner preview with sample records for this walkthrough. Use the local owner build for this review. Keep it off the public site.
+- [ ] Listing detail. Show engine and drivetrain details separately from the illustration captions, fuel consumption with its source, optional walkaround video, inspection findings, known faults, service and ownership history, document status, fee breakdown and fulfilment information. Show unverified fields explicitly. Demonstrate Available, Reserved and Sold with alternatives and sourcing links.
+- [ ] Request workflow. Add consent to follow up, demonstrate duplicate-safe retry and model owner follow-up dates, status changes, suitable matches, buyer refinement and closure with sample data. Show the handoff from a proposed match to inspection. Use the existing local owner preview with sample records for this review. Keep it off the public site.
 - [ ] Final walkthrough. Test the complete buyer and owner journeys on mobile and desktop, including shared links, keyboard use, slow image loads, loading, empty, error and retry states. Record review outcomes.
+
+### Milestone 03 content checks continuing alongside development
+
+- [ ] Milestone 03 content verification. Confirm sample towns and curated groups with the owner, including actual arrival dates and fuel economy evidence. Current samples are all petrol automatics.
+- [ ] Before launch, replace all AI illustrations with dated dealership photos matched to the actual VIN, trim and engine.
 
 Keep verified photography, listings, contact channels and local service terms tracked under Milestone 03. Persistent records, actual notifications and owner permissions remain in the backend and account milestones.
 
