@@ -391,3 +391,22 @@ button { cursor: pointer; }
   gap: 10px;
   margin-top: 16px;
 }
+
+@media (max-width: 768px) {
+  html { font-size: max(18px, 112.5%) }
+  body, body :is(p,small,label,button,summary,select,input,textarea,li,a,td,th,dt,dd,figcaption,footer,aside,em,time,.eyebrow,.inventory-count,.hero-image-caption,.internal-status) {
+    font-size: 1rem !important;
+    line-height: 1.5 !important;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+  body :is(span,strong,b):not(h1 *,h2 *,h3 *,h4 *) {font-size: 1rem !important;line-height:1.45;overflow-wrap:anywhere}
+  body :is(h3,h4) {font-size:1.2rem;line-height:1.32;overflow-wrap:anywhere}
+  body :is(input,textarea,select) {min-width:0;max-width:100%}
+  body :is(.primary-btn,.secondary-btn,.collection-option) {height:auto;min-height:48px}
+}
+@media (max-width: 768px) {
+  .hero-side-note {display:none}
+  .inventory-note {font-size:1rem;line-height:1.55}
+  .vehicle-card h3 {font-size:1.2rem}
+}

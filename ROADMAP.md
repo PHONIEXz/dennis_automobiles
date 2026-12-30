@@ -25,11 +25,11 @@ The client reviewed the first prototype and asked for a more colourful site. Kee
 | 01 · Foundation | Completed | Established the dealership model, requirements and frontend stack. Delivered the first responsive catalogue with search, filtering, vehicle details and an enquiry interface. Created the repository and deployed the prototype. |
 | 02 · Visual identity | Completed | Brought the Version 1 design into Version 2 for review. Integrated the transparent logo and favicon, updated navigation and footer, and tested mobile and desktop widths. Applied the logo palette and added collections with “See more”. Approved after phone review and merged into Version 2 main. |
 | 03 · Nigerian localisation | In progress | Use Nigerian English, naira prices, local telephone formats and vehicle-specific WhatsApp enquiries. Support state filters and Brand New, Foreign Used and Locally Used classifications. Add authentic vehicle photos, collection and delivery details, and optimise images for mobile data. |
-| 3.5 · Catalogue and buyer experience | In progress | Build the catalogue, shareable vehicle pages, sourcing requests, comparison and inspection flows. Review the customer and staff experience on phones and desktops. |
+| 3.5 · Catalogue and buyer experience | In progress | Build the catalogue, shareable vehicle pages, sourcing requests, comparison and inspection flows. Review the customer and owner experience on phones and desktops. |
 | 04 · Backend and database | Design started | Design the REST API, test Prisma with Turso, configure persistent vehicle, customer and enquiry records, select image storage and implement server-side validation and error handling. |
 | 05 · Customer accounts | Pending | Registration, login, password hashing and recovery, session management, profiles, saved vehicles and enquiry, purchase and reservation history. |
-| 06 · Administration | Pending | Give authorised staff tools for listings, availability, pricing, customers, enquiries, reservations, sales, deliveries and analytics. Define business and technical roles, enforce access controls and record administrative activity. |
-| 07 · Reservations and fulfilment | Pending | Verify prior dealership use and eligibility. Staff approve or reject requests. Enforce a maximum 30-day reservation, expire holds and update availability. Support garage collection, home delivery, order tracking and notifications. |
+| 06 · Administration | Pending | Separate owner app for inventory, pricing, customers, enquiries, inspections, sourcing, orders, reservations, fulfilment, support, analytics, finances, settings and audit history. |
+| 07 · Reservations and fulfilment | Pending | Verify prior dealership use and eligibility. The owner approves or rejects requests. Enforce a maximum 30-day reservation, expire holds and update availability. Support garage collection, home delivery, order tracking and notifications. |
 | 08 · Payments | Deferred | Once core operations are tested, select a provider and establish policies. Implement deposits, full payments, verification, transaction records, receipts and refunds. Test payment security and processing. |
 | 09 · Security and quality | Pending | Review account, API, database and admin security. Validate inputs, apply rate limits, assess vulnerabilities, test backups and monitor errors. Check accessibility, performance, mobile and cross-browser behaviour and SEO. Prepare privacy and terms documents and review applicable Nigerian data protection requirements. |
 | 10 · Production launch | Pending | Register and configure the domain. Deploy the production database and backend, upload verified inventory, configure administrators, train the owner and complete acceptance testing. Obtain client approval, launch, monitor and maintain the service. |
@@ -48,9 +48,9 @@ The deployed frontend uses sample vehicles and a shared demo code. Real accounts
 
 - [x] Guest preview with three featured cars, service areas and a buying guide. “View more cars” opens signup and selecting a vehicle opens login. The demo returns buyers to the intended destination.
 - [x] Centred signup and login layouts with the full logo, tested at phone, tablet and desktop widths. Demo signup, login and logout have been exercised.
-- [x] Personalised customer home with inventory, search, condition collections, buyer tools and “View Dashboard”. Staff access is separate.
+- [x] Personalised customer home with inventory, search, condition collections, buyer tools and “View Dashboard”. Owner access is separate.
 
-- [ ] Milestones 04–05 · Enforce customer access on all full inventory, detail and booking routes and APIs, including shared links. Verify guest, signed-in, expired-session and sign-out behaviour. Staff routes require separate authorisation. Rate-limit inspection requests and prevent duplicate submissions. Retain the returning-customer eligibility rule for reservations.
+- [ ] Milestones 04–05 · Enforce customer access on all full inventory, detail and booking routes and APIs, including shared links. Verify guest, signed-in, expired-session and sign-out behaviour. Owner routes require separate authorisation. Rate-limit inspection requests and prevent duplicate submissions. Retain the returning-customer eligibility rule for reservations.
 
 ### Orders and reservations · Version 2
 
@@ -58,9 +58,9 @@ The deployed frontend uses sample vehicles and a shared demo code. Real accounts
 - [x] Returning-customer demo. Review a 1–30 day reservation request, view its reference and cancel it. No live holds or charges.
 - [x] Customer overview approved and merged in PR #8. Latest order, pending requests, cancellations and links to histories.
 - [x] Customer dashboard extension approved and merged in PR #9. Larger mobile text, order tracking, sample approved hold countdown, in-app notifications, profile and delivery address, downloadable confirmations and sample receipts, and dealership support.
-- [ ] Connect verified contact details, secure profile storage, staff status events and approval timestamps before launch. Issue payment receipts only after verified payment in Milestone 08.
-- [ ] Administrator review in progress. Test a separate sample dashboard for order confirmation, collection and delivery, reservation eligibility, approval and expiry, inventory status, customer history, enquiries, sourcing, inspections, support and activity logs. Keep staff access closed until authentication is ready.
-- [ ] Milestone 06. Separate business and technical permissions, connect customer notifications and real queues, protect audit records and verify payment before releasing vehicles or issuing receipts.
+- [ ] Connect verified contact details, secure profile storage, owner status events and approval timestamps before launch. Issue payment receipts only after verified payment in Milestone 08.
+- [ ] Administrator review in progress. Test a separate sample dashboard for order confirmation, collection and delivery, reservation eligibility, approval and expiry, inventory status, customer history, enquiries, sourcing, inspections, support and activity logs. Keep owner access closed until authentication is ready.
+- [ ] Before deploying dennis-automobiles-owner, require MFA and verify the sole owner identity server-side on every protected page and API. Deny customer sessions, test recovery and revocation, protect audit records and verify payment before release or receipts.
 - [ ] Milestones 04–07. Replace tab storage with authenticated records, enforce eligibility and availability, and connect approvals, expiry and fulfilment to customer updates.
 
 ### Remaining frontend work before Milestone 04 implementation
@@ -69,10 +69,10 @@ Start with catalogue discovery. Use labelled samples to review each flow while d
 
 - [ ] Catalogue discovery. Turn the existing price filters into browseable collections under ₦10m, ₦20m and ₦50m with counts where stock permits, recent arrivals, first cars, family, executive, luxury and fuel-efficient collections. Add town where supplied, year range, fuel and transmission filters. Restore scroll position with search and filters.
 - [ ] Listing detail. Support multi-image galleries, optional video, engine, drivetrain, sourced consumption, inspection findings, known faults, service and ownership history, document status, fee breakdown and fulfilment information. Show unverified fields explicitly. Demonstrate Available, Reserved and Sold with alternatives and sourcing links.
-- [ ] Request workflow. Add consent to follow up, demonstrate duplicate-safe retry and model staff assignment, next follow-up, status changes, suitable matches, buyer refinement and closure with sample data. Show the handoff from a proposed match to inspection. Provide a separate staff preview with sample records for this walkthrough. The deployed /admin route currently shows a staff sign-in placeholder.
-- [ ] Final walkthrough. Test the complete buyer and staff journeys on mobile and desktop, including shared links, keyboard use, slow image loads, loading, empty, error and retry states. Record review outcomes.
+- [ ] Request workflow. Add consent to follow up, demonstrate duplicate-safe retry and model owner follow-up, next follow-up, status changes, suitable matches, buyer refinement and closure with sample data. Show the handoff from a proposed match to inspection. Provide a separate owner preview with sample records for this walkthrough. The deployed /admin route currently shows a owner sign-in placeholder.
+- [ ] Final walkthrough. Test the complete buyer and owner journeys on mobile and desktop, including shared links, keyboard use, slow image loads, loading, empty, error and retry states. Record review outcomes.
 
-Keep verified photography, listings, contact channels and local service terms tracked under Milestone 03. Persistent records, actual notifications and staff permissions remain in the backend and account milestones.
+Keep verified photography, listings, contact channels and local service terms tracked under Milestone 03. Persistent records, actual notifications and owner permissions remain in the backend and account milestones.
 
 ## Milestone 3.5 · Catalogue and buyer experience
 
@@ -105,7 +105,7 @@ A buyer looking for a 2015 Toyota Corolla with a ₦12 million budget should be 
 1. Place **Request a Vehicle** on the catalogue, empty results and unavailable listings. Carry over the buyer’s filters and allow changes.
 2. Ask for make and model or body type, preferred years and condition, maximum naira budget, state or town, must-have features, timing and preferred contact method. Let buyers indicate where they are flexible.
 3. Let the buyer review the request, provide contact details and consent to follow-up. After successful storage, return a reference and explain what happens next. Preserve entered details on failure and prevent duplicates on retry.
-4. Route the request to the sales team. Assign a staff member, record the next follow-up and track progress through received, sourcing, match proposed and closed. Record the outcome, including cases where no match is found.
+4. Route the request to the owner for follow-up, sourcing, matching and closure.
 5. Share suitable listings with the buyer and let them request an inspection or refine their requirements. A sourcing request carries no reservation or payment commitment. The returning-customer rule applies to reservations.
 
 ### 4. Review before connecting live services
@@ -118,7 +118,7 @@ Use sample records for the first walkthrough. Test a successful search, a search
 |---|---|
 | 04 · Backend | Persist listings, media, vehicle requests, inspection appointments and follow-up history. Validate inputs, protect contact details and test duplicate submissions. Evaluate Prisma with Turso and compare PostgreSQL for concurrent reservations, reporting and operating cost. |
 | 05 · Customer area | Profile, saved and recently viewed vehicles, comparison, enquiries, sourcing progress, inspections, reservations, purchase history, delivery tracking, notifications, account security and support. Require a customer session for full browsing. |
-| 06 · Staff area | Business owners oversee revenue, approvals and staff. Sales administrators handle inventory, customers, sourcing, inspections and reservations. Technical administrators manage configuration, security and maintenance. Enforce permissions on the server and log administrative actions. |
+| 06 · Owner dashboard | One client-owned account controls all dealership operations. No additional accounts, invitations or public registration. |
 | 06 · Reporting | Track available stock and its value, monthly sales and revenue, most viewed listings, requested brands, outstanding enquiries and sourcing requests, scheduled inspections, expiring holds, pending deliveries and customer growth. |
 | 07 · Fulfilment | Connect approved reservations, collection scheduling and delivery tracking. Retain the 30-day maximum for eligible returning customers. |
 
@@ -155,7 +155,7 @@ The owner’s overall estimate is 25%. Individual workstream percentages describ
 
 ## Open decisions and operating principles
 
-Confirm sourcing responsibilities, inspection procedures, trade-in policy, staff ownership of daily updates and the annual hosting and maintenance budget. Confirm database architecture, backend hosting, image storage, payment provider and operating costs. Agree on returning-customer eligibility details, cancellation rules, delivery charges and service policies. Obtain verified inventory, register the domain and set the launch date.
+Confirm sourcing responsibilities, inspection procedures, trade-in policy, owner oversight of daily updates and the annual hosting and maintenance budget. Confirm database architecture, backend hosting, image storage, payment provider and operating costs. Agree on returning-customer eligibility details, cancellation rules, delivery charges and service policies. Obtain verified inventory, register the domain and set the launch date.
 
 Keep implementation simple, mobile-first, accessible and maintainable. Design for security, privacy and Nigerian market needs. Keep frontend and backend responsibilities clear, preserve milestones in version control and test before production deployment.
 
@@ -165,7 +165,7 @@ Consider nationwide delivery, automated customer communication, personalised rec
 
 ## Internal page design preview
 
-The public landing page introduces the dealership and a limited selection. The customer area previews saved vehicles, enquiries and reservations. The administration prototype exists in the codebase. The staff entry point currently shows a placeholder. Shortlists are stored in the current browser. Account-backed history, server-side staff access and live management belong to Milestones 05–07.
+The customer site has no administration routes in the revised build. The separate owner dashboard uses fictional local records until secure access and backend integration are complete.
 
 ## Milestone 04 · First backend delivery
 
@@ -174,8 +174,8 @@ The public landing page and internal page layouts have been reviewed. Use cool g
 1. Prove the proposed Prisma and Turso setup with a disposable database. Apply a migration, create and read a sample vehicle, and verify that a failed write leaves no partial records. Document the local and hosted connection settings before choosing the production database.
 2. Store vehicle records with separate listing status, condition and state fields. Use whole naira amounts and a stable listing ID. Store enquiry records separately with an optional vehicle reference and contact details supplied by the sender.
 3. Deliver an authenticated customer inventory API with search, condition, state, body type, maximum price, sorting and pagination. Expose only teaser fields through a separate public endpoint. Keep full records out of public bundles. Enforce session and role checks on the server.
-4. Add enquiry submission with server-side validation and clear feedback. Verify persistence and error handling on the preview deployment. Staff viewing and editing of private enquiries will require server-side access controls as part of the administrator milestone.
+4. Add enquiry submission with server-side validation and clear feedback. Verify persistence and error handling on the preview deployment. Owner viewing and editing of private enquiries will require server-side access controls as part of the administrator milestone.
 
 ## Milestone 3.5 · Merged buyer tools
 
-Compare two sample vehicles side by side, including the naira price difference. The catalogue and customer area show the last eight distinct listings viewed in the current tab. Each listing accepts a preferred inspection date, morning or afternoon in WAT, an area and a contact preference. The demo supports review and cancellation in the same tab. Live scheduling, contact delivery and staff confirmation depend on the backend.
+Compare two sample vehicles side by side, including the naira price difference. The catalogue and customer area show the last eight distinct listings viewed in the current tab. Each listing accepts a preferred inspection date, morning or afternoon in WAT, an area and a contact preference. The demo supports review and cancellation in the same tab. Live scheduling, contact delivery and owner confirmation depend on the backend.
