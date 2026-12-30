@@ -135,3 +135,7 @@ The public landing page and internal page layouts have been reviewed. Use cool g
 2. Store vehicle records with separate listing status, condition and state fields. Use whole naira amounts and a stable public listing ID. Store enquiry records separately with an optional vehicle reference and contact details supplied by the sender.
 3. Deliver a public inventory API with search, condition, state, body type, maximum price, sorting and pagination. Expose published listings and their public fields. Retain the current filtering behaviour when the landing page switches to the API.
 4. Add enquiry submission with server-side validation and clear feedback. Verify persistence and error handling on the preview deployment. Staff viewing and editing of private enquiries will require server-side access controls as part of the administrator milestone.
+
+## Milestone 3.5 · Buyer tools preview
+
+Compare two sample vehicles side by side, including the naira price difference. The catalogue and customer area show the last eight distinct listings viewed in the current tab. Each listing accepts a preferred inspection date, morning or afternoon in WAT, an area and a contact preference. The demo supports review and cancellation in the same tab. Live scheduling, contact delivery and staff confirmation depend on the backend.

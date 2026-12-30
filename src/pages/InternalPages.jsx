@@ -1,3 +1,4 @@
+import { Recent, Inspections } from './BuyerTools'
 import { useState } from 'react'
 import { ArrowLeft, ArrowUpRight, CalendarDays, CarFront, Heart, Inbox, Truck } from 'lucide-react'
 import VehicleCard from '../components/VehicleCard'
@@ -93,7 +94,11 @@ function RecordList({ records }) {
 }
 
 export function CustomerPage() {
-  const [section, setSection] = useState(new URLSearchParams(location.search).get('section') === 'requests' ? 'Requests' : 'Saved vehicles')
+  const [section, setSection] = useState(() => {
+    const tab = new URLSearchParams(location.search).get('section')
+    if (tab === 'inspections') return 'Inspections'
+    return tab === 'requests' ? 'Requests' : 'Saved vehicles'
+  })
   const [saved, toggleSaved] = useSavedVehicles()
   const [selected, setSelected] = useState(null)
   const [enquiry, setEnquiry] = useState(null)
@@ -105,16 +110,17 @@ export function CustomerPage() {
       description="Keep your shortlist in one place and see how enquiries and reservations will appear."
       notice="Saved vehicles stay in this browser. Enquiry and reservation records shown here are examples."
     >
-      <SectionSelector options={['Saved vehicles', 'Requests', 'Enquiries', 'Reservations']} value={section} onChange={setSection} />
+      <SectionSelector options={['Saved vehicles', 'Recently viewed', 'Requests', 'Inspections', 'Enquiries', 'Reservations']} value={section} onChange={setSection} />
       <section className="internal-panel">
         <div className="internal-panel-heading">
           <h2>{section}</h2>
           <a className="text-link" href="/catalogue">Browse vehicles <ArrowUpRight size={16} /></a>
         </div>
+        {section === 'Recently viewed' && <Recent />}
         {section === 'Saved vehicles' && (shortlist.length ? (
           <div className="vehicle-grid">
             {shortlist.map(vehicle => (
-              <VehicleCard key={vehicle.id} vehicle={vehicle} favourite onFavourite={toggleSaved} onView={setSelected} />
+              <VehicleCard key={vehicle.id} vehicle={vehicle} favourite onFavourite={toggleSaved} onView={car => window.location.assign('/vehicles/' + car.id)} />
             ))}
           </div>
         ) : (
@@ -125,6 +131,7 @@ export function CustomerPage() {
             <a className="primary-btn" href="/catalogue">Find a vehicle <ArrowUpRight size={16} /></a>
           </div>
         ))}
+        {section === 'Inspections' && <Inspections />}
         {section === 'Requests' && <Requests />}
         {section === 'Enquiries' && <RecordList records={exampleEnquiries.slice(0, 1)} />}
         {section === 'Reservations' && (
@@ -166,7 +173,7 @@ export function AdminPage() {
           <div key={label}><Icon size={20} /><strong>{count}</strong><span>{label}</span></div>
         ))}
       </div>
-      <SectionSelector options={['Inventory', 'Requests', 'Enquiries', 'Reservations and fulfilment']} value={section} onChange={setSection} />
+      <SectionSelector options={['Inventory', 'Requests', 'Inspections', 'Enquiries', 'Reservations and fulfilment']} value={section} onChange={setSection} />
       <section className="internal-panel">
         <div className="internal-panel-heading">
           <h2>{section}</h2>
@@ -191,6 +198,7 @@ export function AdminPage() {
             {!listingResults.length && <li>No vehicles match your search.</li>}
           </ul>
         )}
+        {section === 'Inspections' && <Inspections />}
         {section === 'Requests' && <Requests />}
         {section === 'Enquiries' && <RecordList records={exampleEnquiries} />}
         {section === 'Reservations and fulfilment' && <RecordList records={exampleFulfilment} />}

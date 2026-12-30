@@ -4,10 +4,11 @@ import App from './App.jsx'
 import './styles.css'
 import { AdminPage, CustomerPage } from './pages/InternalPages.jsx'
 
-import { Catalogue, Listing, VehicleRequest } from './pages/Shopping.jsx'
+import { ComparePage, Catalogue, Listing, VehicleRequest } from './pages/Shopping.jsx'
 
 const path = window.location.pathname.replace(/\/$/, '')
 const pages = {
+  '/compare': ['Compare vehicles', ComparePage],
   '/catalogue': ['Vehicle catalogue', Catalogue],
   '/request-vehicle': ['Request a Vehicle', VehicleRequest],
   '/vehicles': ['Vehicle details', Listing],

@@ -19,6 +19,10 @@
     {
       "source": "/request-vehicle",
       "destination": "/index.html"
+    },
+    {
+      "source": "/compare",
+      "destination": "/index.html"
     }
   ]
 }
