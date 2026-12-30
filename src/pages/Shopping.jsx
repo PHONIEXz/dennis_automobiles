@@ -1,3 +1,4 @@
+import { Alternatives, Estimate, Report, RunningCosts, Tour } from '../components/ListingInfo'
 import ShopNav from '../components/ShopNav'
 import CarViews, { VehicleChecks } from '../components/CarViews'
 import { stock, unique, years, collections, matches } from '../data/catalogue'
@@ -18,7 +19,7 @@ const conditions = ['Brand New', 'Foreign Used', 'Locally Used']
 const budgets = [10, 20, 40, 50, 100, 150].map(n => n * 1000000)
 const makes = unique(stock.map(car=>car.make))
 const params = new URLSearchParams(location.search)
-const fields = ['q', 'make', 'state', 'budget', 'condition', 'type', 'from', 'to', 'sort', 'town', 'model', 'fuel', 'transmission', 'collection']
+const fields = ['q', 'make', 'state', 'budget', 'condition', 'type', 'from', 'to', 'sort', 'town', 'model', 'fuel', 'transmission', 'collection', 'availability']
 const initial = Object.fromEntries(fields.map(key => [key, params.get(key) || '']))
 if (params.get('year')) initial.from = initial.to = params.get('year')
 const query = filters => new URLSearchParams(Object.entries(filters).filter(([, value]) => value)).toString()
@@ -82,8 +83,9 @@ export function Catalogue() {
     update(next)
   }
   const base = stock.filter(car=>matches(car,filters))
+  const availableBase = base.filter(car=>car.availability==="Available")
   const selected = collections.find(group=>group.name===filters.collection)
-  const results = selected ? base.filter(selected.includes) : base
+  const results = selected ? availableBase.filter(selected.includes) : base
   const towns = unique(stock.filter(car=>!filters.state || car.location===filters.state).map(car=>car.town))
   const models = unique(stock.filter(car=>!filters.make || car.make===filters.make).map(car=>car.model))
   const choices = [
@@ -98,6 +100,7 @@ export function Catalogue() {
     ['type','Body type','Body type',unique(stock.map(car=>car.type))],
     ['fuel','Fuel','Any fuel',unique([...stock.map(car=>car.fuel),'Diesel','Hybrid','Electric'])],
     ['transmission','Transmission','Any transmission',unique([...stock.map(car=>car.transmission),'Manual'])],
+    ['availability','Availability','All statuses',['Available','Reserved','Sold']],
     ['sort','Sort by','Featured',['Lowest price','Highest price','Newest model']]
   ]
   if (filters.sort === 'Lowest price') results.sort((a, b) => a.price - b.price)
@@ -121,9 +124,9 @@ export function Catalogue() {
         <button aria-pressed={!selected} onClick={()=>change('collection')('')}>All cars <b>{base.length}</b></button>
         {collections.map(group=><button key={group.name} aria-pressed={selected===group}
           onClick={()=>change('collection')(selected===group?'':group.name)}>
-          {group.name} <b>{base.filter(group.includes).length}</b>
+          {group.name} <b>{availableBase.filter(group.includes).length}</b>
         </button>)}
-        <p>Sample selections and locations. Confirm fuel economy and availability with the dealership.</p>
+        <p>Collections count available cars only. All cars includes reserved and sold listings. Confirm fuel economy and availability with the dealership.</p>
       </fieldset>
       {choices.map(([key,title,label,options])=>
         <Choices key={key} title={title} label={label} options={options} value={filters[key]} change={change(key)} />)}
@@ -145,7 +148,7 @@ export function Catalogue() {
 }
 
 export function Listing() {
-  const car = vehicles.find(item => String(item.id) === location.pathname.split('/')[2])
+  const car = stock.find(item => String(item.id) === location.pathname.split('/')[2])
   const [saved, toggle] = useSavedVehicles()
   useRecent(car)
   const [open, setOpen] = useState(false)
@@ -153,36 +156,44 @@ export function Listing() {
     if (car) document.title = car.year + ' ' + car.name + ' | Dennis Automobiles'
   }, [car])
   if (!car) return <Shell><h1>Listing unavailable</h1><a href="/catalogue">Browse vehicles</a> · <a href="/request-vehicle">Request a Vehicle</a></Shell>
-  const share = [car.year, car.name, car.location, formatPrice(car.price), 'Sample listing', location.origin + '/vehicles/' + car.id].join(' · ')
+  const available = car.availability==='Available'
+  const share = [car.availability, car.year, car.name, car.location, formatPrice(car.price), 'Sample listing', location.origin + '/vehicles/' + car.id].join(' · ')
   const preferences = { q: car.name, year: car.year, state: car.location, condition: car.condition, type: car.type }
   return <Shell>
     <a href={'/catalogue?' + query({...initial, returnY:params.get('returnY')})}>← Back to catalogue</a>
     <article className="shop-detail">
-      <CarViews car={car} />
       <div>
-        <p>{stock.find(v=>v.id===car.id)?.town} · {car.location} State · {car.condition}</p>
+        <CarViews car={car} />
+        <Tour car={car} />
+        <RunningCosts car={car} />
+      </div>
+      <div>
+        <span className="availability" data-state={car.availability}>{car.availability} · Sample</span>
+        <p>{car.town} · {car.location} State · {car.condition}</p>
         <h1>{car.year} {car.name}</h1>
         <strong className="shop-price">{formatPrice(car.price)}</strong>
         <p>{car.description}</p>
         <dl>{[['Body', car.type], ['Mileage', car.mileage], ['Fuel', car.fuel], ['Transmission', car.transmission]].map(([key, value]) =>
           <div key={key}><dt>{key}</dt><dd>{value}</dd></div>)}</dl>
-        <Order car={car} />
+        {available ? <Order car={car} /> : <div className="listing-unavailable">
+          <p>{car.availability==='Sold'?'This vehicle has been sold.':'This vehicle is on hold.'} Orders, reservations and inspections are closed.</p>
+          <a className="primary-btn" href="#alternatives">See available alternatives</a>
+        </div>}
         <button className="text-link" onClick={() => setOpen(true)}>Enquire about this vehicle</button>
         <div className="shop-row">
           <button aria-pressed={saved.includes(car.id)} onClick={() => toggle(car.id)}>{saved.includes(car.id) ? 'Remove from saved' : 'Save vehicle'}</button>
           <a href={'/compare?ids=' + car.id}>Compare vehicle</a>
           <a href={'https://wa.me/?text=' + encodeURIComponent(share)}>Share on WhatsApp ↗</a>
         </div>
-        <Inspection car={car} />
+        {available && <Inspection car={car} />}
       </div>
     </article>
-    <VehicleChecks car={car} />
-    <div className="shop-panel">
-      <h2>Before you arrange a viewing</h2>
-      <p>Confirm availability, engine size, drivetrain and fuel consumption. Ask for the inspection report, known faults, service history and relevant customs and registration documents. These details await verification.</p>
-      <p>Request an itemised quote including any extra charges. Ask about garage collection or delivery to your town in Lagos, Oyo or Ogun.</p>
-      <a href={'/request-vehicle?' + query(preferences)}>Request a similar vehicle →</a>
+    <div className="report-grid">
+      <Report car={car} />
+      <Estimate car={car} compact={!available} />
     </div>
+    <VehicleChecks car={car} />
+    <Alternatives car={car} request={'/request-vehicle?' + query(preferences)} />
     <EnquiryModal open={open} onClose={() => setOpen(false)} vehicle={car} />
   </Shell>
 }

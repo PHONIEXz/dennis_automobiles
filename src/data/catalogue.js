@@ -23,13 +23,13 @@ export const collections = [
   ...[10,20,50].map(m => ({name:'Under ₦'+m+'m',limit:m*1e6,includes:car=>car.price<m*1e6})),
   ...['Recent arrivals','First cars','Family cars','Executive','Luxury','Fuel-efficient']
     .map(name=>({name,includes:car=>car.groups.includes(name)}))
-].filter(group=>stock.some(group.includes))
+].filter(group=>stock.some(car=>car.availability==='Available' && group.includes(car)))
 
 export function matches(car, filters) {
   const alias = car.condition === 'Foreign Used' ? 'tokunbo' : car.condition === 'Locally Used' ? 'nigerian used' : ''
   const text = [car.name,car.year,car.location,car.town,car.condition,car.type,car.fuel,car.transmission,alias].join(' ').toLowerCase()
   return filters.q.toLowerCase().trim().split(/\s+/).every(term=>text.includes(term))
-    && ['make','model','town','condition','type','fuel','transmission'].every(k=>!filters[k] || car[k]===filters[k])
+    && ['availability','make','model','town','condition','type','fuel','transmission'].every(k=>!filters[k] || car[k]===filters[k])
     && (!filters.state || filters.state===car.location)
     && (!filters.from || car.year>=Number(filters.from))
     && (!filters.to || car.year<=Number(filters.to))

@@ -1,3 +1,4 @@
+import { listingDetails } from './listingDetails'
 const listings = [
   {
     id: 1, illustratedVariant: '3.0L inline-six', name: 'Mercedes-Benz GLE 450', year: 2022, condition: 'Foreign Used',
@@ -59,7 +60,7 @@ export const viewNames = ['Front', 'Side', 'Rear', 'Interior', 'Dashboard', 'Eng
 
 export const vehicles = listings.map(car => {
   const views = viewNames.map(angle => '/cars/' + car.id + '-' + angle.toLowerCase() + '.webp')
-  return {...car, views, image:views[0]}
+  return {...car, ...listingDetails(car.id,car.year), views, image:views[0]}
 })
 
 export const formatPrice = (amount) =>

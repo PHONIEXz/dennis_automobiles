@@ -1,0 +1,31 @@
+.shop:has(.shop-detail) {background:linear-gradient(125deg,#d9f0e6,#ddecf8)}
+.shop .buyer-info {background:#edf8f3;border:1px solid #bfddd0;padding:clamp(16px,2vw,30px);border-radius:16px;min-width:0;overflow-wrap:anywhere}
+.shop .buyer-info h2 {display:flex;gap:10px;align-items:center;font-size:21px;line-height:1.25}
+.buyer-info h2 svg {flex-shrink:0;color:#167357}
+.shop .buyer-info p,.shop .buyer-info dl {margin:14px 0;line-height:1.55}
+.shop .buyer-info dl {grid-template-columns:1fr;gap:10px}
+.buyer-info dl div {border-top:1px solid #c0ddd7;padding-top:8px}
+.shop .buyer-info dt {color:#40645d}
+.shop .running {background:#e5f2fb;margin-top:18px}
+.shop .running a {text-decoration:underline}
+.report-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:20px}
+.shop .estimate {background:#e5f2fb}
+.estimate p {display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.estimate label {display:grid;gap:8px;font-weight:700;grid-template-columns:minmax(0,1fr)}
+.estimate-total {border-top:1px solid #bad5df;padding-top:14px;font-size:18px}
+.estimate small {display:block;color:#37566a}
+.tour {margin-top:14px}
+.tour video {width:100%;border-radius:12px;background:#152827}
+.availability {display:inline-block;padding:5px 12px;font-size:14px;font-weight:700;border-radius:10px;background:#d3f3df;color:#125237}
+.availability[data-state="Reserved"] {background:#e6e4fb;color:#543c8a}
+.availability[data-state="Sold"] {background:#f8dfeb;color:#863051}
+.shop .alternatives {margin-top:20px;scroll-margin-top:20px}
+.alternatives>div {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-bottom:20px}
+.alternatives>div a {display:grid;align-content:start;gap:6px}
+.alternatives img {width:100%;border-radius:12px;aspect-ratio:1.51}
+.alternatives span {color:#385d54;font-weight:400}
+@media(max-width:800px){
+ .report-grid,.alternatives>div {grid-template-columns:1fr}
+ .alternatives>div a {grid-template-columns:32% 1fr;align-items:center;gap:4px 12px}
+ .alternatives img {grid-row:span 2}
+}
