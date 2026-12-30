@@ -29,6 +29,10 @@ The default test applies the initial SQL to a fresh temporary libSQL database, c
 
 ### Hosted sandbox
 
+In GitHub Actions, select [Turso sandbox compatibility](https://github.com/PHONIEXz/dennis_automobiles/actions/workflows/turso.yml), choose **Run workflow**, select **main** and run. The manual workflow targets dennis-automobiles-test only. It installs the locked backend dependencies and generates Prisma Client before supplying the repository secret TEST_TURSO_TOKEN to the test step. Missing credentials fail the job. The job can initialise an empty database and temporarily write sample records. Inspect the hosted test result before reporting compatibility. No Vercel credentials are required.
+
+#### Running outside GitHub
+
 Use a disposable Turso database whose hostname starts with dennis-automobiles-test-. Supply TEST_TURSO_URL and TEST_TURSO_TOKEN through the test environment. The URL may also be stored in the ignored backend/.env.test file. Keep the token in a secret manager. For Cloud HTTP secrets, allow only the exact database hostname and use Node 24 with --use-env-proxy. The test uses HTTPS and requires a read/write token.
 
 After npm ci and npm run generate, set RUN_TURSO_TEST=yes to opt in. Set INIT_TURSO_TEST=yes only to initialise a new sandbox. From backend run `node --use-env-proxy --env-file-if-exists=.env.test --test test/hosted.test.js`. The first test always runs locally. Check that the second test passed and was not skipped.
