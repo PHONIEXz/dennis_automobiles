@@ -8,7 +8,7 @@ function orderKey() {
   return 'demo-orders:' + customer().email
 }
 
-function readOrders() {
+export function readOrders() {
   const orders = JSON.parse(sessionStorage.getItem(orderKey()) || '[]')
   if (!Array.isArray(orders)) throw new Error('Invalid order history')
   return orders

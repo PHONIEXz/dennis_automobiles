@@ -1,3 +1,5 @@
+import Overview from './Overview'
+import { customer } from './Access'
 import { Reservations } from '../components/Reservation'
 import { Orders } from '../components/Order'
 import { Recent, Inspections } from './BuyerTools'
@@ -101,7 +103,7 @@ export function CustomerPage() {
     if (tab === 'reservations') return 'Reservations'
     if (tab === 'orders') return 'Orders'
     if (tab === 'inspections') return 'Inspections'
-    return tab === 'requests' ? 'Requests' : 'Saved vehicles'
+    return tab === 'requests' ? 'Requests' : tab === 'saved' ? 'Saved vehicles' : 'Overview'
   })
   const [saved, toggleSaved] = useSavedVehicles()
   const [selected, setSelected] = useState(null)
@@ -110,16 +112,17 @@ export function CustomerPage() {
 
   return (
     <PageFrame
-      title="Customer area"
-      description="Keep your shortlist in one place and see how enquiries and reservations will appear."
-      notice="Saved vehicles stay in this browser. Enquiry and reservation records shown here are examples."
+      title={`Welcome, ${customer().name}`}
+      description="Check your latest order, manage reservation requests and revisit saved vehicles."
+      notice="Demo orders and requests stay in this tab. No payment or vehicle hold is made. Enquiries are examples."
     >
-      <SectionSelector options={['Saved vehicles', 'Orders', 'Recently viewed', 'Requests', 'Inspections', 'Enquiries', 'Reservations']} value={section} onChange={setSection} />
+      <SectionSelector options={['Overview', 'Orders', 'Reservations', 'Saved vehicles', 'Recently viewed', 'Requests', 'Inspections', 'Enquiries']} value={section} onChange={setSection} />
       <section className="internal-panel">
         <div className="internal-panel-heading">
           <h2>{section}</h2>
           <a className="text-link" href="/catalogue">Browse vehicles <ArrowUpRight size={16} /></a>
         </div>
+        {section === 'Overview' && <Overview />}
         {section === 'Orders' && <><a className="text-link" href="/orders">Open orders page →</a><Orders /></>}
         {section === 'Recently viewed' && <Recent />}
         {section === 'Saved vehicles' && (shortlist.length ? (

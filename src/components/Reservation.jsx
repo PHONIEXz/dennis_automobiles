@@ -6,7 +6,7 @@ function key() {
   return 'demo-reservations:' + customer().email
 }
 
-function read() {
+export function readReservations() {
   const records = JSON.parse(sessionStorage.getItem(key()) || '[]')
   if (!Array.isArray(records)) throw new Error('Invalid history')
   return records
@@ -17,13 +17,13 @@ export function Reservations() {
   const [revision, refresh] = useState(0)
   let records
   try {
-    records = read()
+    records = readReservations()
   } catch {
     return <p>Unable to load demo reservations.</p>
   }
   function cancel(reference) {
     try {
-      const updated = read().map(item => item.reference === reference ? { ...item, cancelled: true } : item)
+      const updated = readReservations().map(item => item.reference === reference ? { ...item, cancelled: true } : item)
       sessionStorage.setItem(key(), JSON.stringify(updated))
       refresh(revision + 1)
     } catch {
@@ -53,7 +53,7 @@ export default function Reservation({ car }) {
   function check(save = false) {
     setError('')
     try {
-      const records = read()
+      const records = readReservations()
       const existing = records.find(item => item.id === car.id && !item.cancelled)
       if (existing || !save) return setReference(existing?.reference || '')
       if (!eligible || !Number.isInteger(+days) || +days < 1 || +days > 30) return

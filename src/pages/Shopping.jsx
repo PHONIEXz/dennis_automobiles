@@ -25,7 +25,7 @@ function Shell({ children }) {
       <a href="/"><img src="/dennis-logo.webp" alt="Dennis Automobiles home" /></a>
       <a href="/catalogue">Catalogue</a>
       <a href="/orders">Orders</a>
-      <a href="/customer"><Heart size={17} /> Saved</a>
+      <a href="/customer?section=saved"><Heart size={17} /> Saved</a>
     </header>
     <main>{children}</main>
   </div>
