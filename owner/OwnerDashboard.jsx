@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { ClipboardList, CalendarClock, Truck, Inbox, CarFront, Search } from 'lucide-react'
-import { vehicles, formatPrice } from '../src/data/vehicles'
+import ListingEditor, { blank, samples } from './ListingEditor'
+import { formatPrice } from '../src/data/vehicles'
 import './owner.css'
 import logo from '../public/dennis-logo.webp'
 
@@ -17,8 +18,8 @@ const seed = [
   ['EN-019','Enquiries',4,'Emeka Obi','Confirm availability and vehicle documents','New'],
   ['SP-031','Support',1,'Ada Okafor','DA-104 · Check the delivery address','New']
 ].map(([ref,type,id,name,note,status,days]) => ({ref,type,id,name,note,status,days,eligible:ref==='RS-022'}))
-const initial = {rows:seed,log:[]}
-const lookup = id => vehicles.find(v=>v.id===id)
+const initial = {rows:seed,log:[],cars:samples}
+const original = id => samples.find(v=>v.id===id)
 const done = ['Delivered','Collected','Declined','Expired','Released','Closed']
 function actions(row) {
   if(done.includes(row.status)) return []
@@ -40,6 +41,10 @@ export default function OwnerDashboard() {
   const [data,setData] = useState(()=>{
     try {return JSON.parse(sessionStorage.getItem(key)) || initial} catch {return initial}
   })
+  const cars=data.cars || samples
+  const lookup=id=>cars.find(v=>v.id===id)
+  const [editor,edit]=useState(null)
+  const [filter,filterBy]=useState('Current')
   const [tab,setTab] = useState('Inbox')
   const [query,setQuery] = useState('')
   const [notice,setNotice] = useState('')
@@ -63,7 +68,7 @@ export default function OwnerDashboard() {
   const records = ['Inventory','Customers','Activity']
   const [,,accent,tint] = groups.find(([name])=>name===tab) || [null,null,'#1a5264','#def0f4']
   const [history,setHistory] = useState(false)
-  function change(next) {setHistory(false);setTab(next);setQuery('');setNotice('')}
+  function change(next) {filterBy("Current");setHistory(false);setTab(next);setQuery('');setNotice('')}
   function update(row,status,appointment) {
     const time=Date.now()
     const updated={...row,status}
@@ -73,14 +78,39 @@ export default function OwnerDashboard() {
       if(!(updated.appointment>time)) return setNotice('Choose a future appointment in Nigerian time.')
     }
     const event=row.ref+' · '+row.status+' → '+status+(status==='Preparing'?' · See Handovers':'')
-    setData({rows:rows.map(r=>r.ref===row.ref ? updated : r),log:[{time,event},...data.log]})
+    setData({...data,rows:rows.map(r=>r.ref===row.ref ? updated : r),log:[{time,event},...data.log]})
     setNotice(event)
   }
   const matches = (...fields)=>fields.join(' ').toLowerCase().includes(query.trim().toLowerCase())
   const source = rows.filter(r=>queue(r)===tab && done.includes(r.status)===history)
-  const results=source.filter(r=>matches(r.name,r.ref,r.note,r.status,r.type,lookup(r.id).name))
+  const results=source.filter(r=>matches(r.name,r.ref,r.note,r.status,r.type,original(r.id).name))
   const names=[...new Set(rows.map(r=>r.name))].filter(name=>matches(name,...rows.filter(r=>r.name===name).map(r=>r.ref)))
-  const stock=vehicles.filter(v=>matches(v.name,v.location,v.condition,v.year))
+  function lock(v) {
+    const order=rows.find(r=>r.id===v.id && r.type==='Orders')
+    if(order) return done.includes(order.status)?'Sold':'Order in progress'
+    return open.some(r=>r.id===v.id && r.status==='Approved')?'Reserved':null
+  }
+  function record(item,action) {
+    const next=item.id?cars.map(v=>v.id===item.id?item:v):[{...item,id:crypto.randomUUID()},...cars]
+    const event=item.name+' · '+action
+    const updated={...data,cars:next,log:[{time:Date.now(),event},...data.log]}
+    try {sessionStorage.setItem(key,JSON.stringify(updated))}
+    catch {setError(true);return}
+    setData(updated)
+    setError(false)
+    setNotice(event)
+    edit(null)
+    setQuery('')
+    filterBy('Current')
+  }
+  const stock=cars.filter(v=>{
+    if(!matches(v.name,v.location,v.town,v.condition,v.year)) return false
+    if(filter==='Removed') return v.removed
+    return !v.removed && (filter==='Current' || (filter==='Hidden'?v.hidden:!v.hidden && (lock(v)||v.status)===filter))
+  })
+  const today=time=>new Date(time).toLocaleDateString('en-GB',{timeZone:'Africa/Lagos'})
+  const due=open.filter(r=>r.appointment && today(r.appointment)===today(now))
+  const expiring=open.filter(r=>r.status==='Approved' && r.until<=now+day)
   const log=data.log.filter(l=>matches(l.event))
   const count=({Customers:names,Inventory:stock,Activity:log}[tab] || results).length
   return <main className="staff" style={{'--accent':accent,'--tint':tint}}>
@@ -91,10 +121,17 @@ export default function OwnerDashboard() {
     </header>
     <h1>Owner dashboard</h1>
     <p>Owner preview · Sample changes stay in this tab.</p>
-    <details className="summary">
-      <summary>Business overview</summary>
-      <p>{vehicles.length} listings · {new Set(rows.map(r=>r.name)).size} customers · {open.length} open cases</p>
-      <p>Open order value · {formatPrice(open.filter(r=>r.type==='Orders').reduce((sum,r)=>sum+lookup(r.id).price,0))}</p>
+    <div className="owner-shortcuts">
+      <button onClick={()=>change('Inventory')}>Inventory · {cars.filter(v=>!v.removed).length}</button>
+      <button className="save-listing" onClick={()=>{change('Inventory');edit(blank())}}>+ Add vehicle</button>
+    </div>
+    <details className="summary" open>
+
+      <summary>Today · {today(now)} WAT</summary>
+      <p>{due.length} inspections today · {expiring.length} holds ending within 24 hours</p>
+      {[...due,...expiring].map(r=><button key={r.ref} onClick={()=>{change(queue(r));setQuery(r.ref)}}>{r.ref} · {date(r.appointment||r.until)}</button>)}
+      <p>{cars.filter(v=>!v.removed&&!v.hidden).length} visible listings · {new Set(rows.map(r=>r.name)).size} customers · {open.length} open cases</p>
+      <p>Open order value · {formatPrice(open.filter(r=>r.type==='Orders').reduce((sum,r)=>sum+original(r.id).price,0))}</p>
       <p>Completed handovers · {rows.filter(r=>['Delivered','Collected'].includes(r.status)).length}</p>
       <p>Sample figures only. Payments are unverified.</p>
     </details>
@@ -109,7 +146,11 @@ export default function OwnerDashboard() {
       {!records.includes(tab) && <button aria-pressed={history} onClick={()=>{setHistory(!history);setQuery('')}}>{history?'Back to open':'View closed'}</button>}
       <label><Search size={20}/><input aria-label={'Search '+tab} type="search" placeholder={tab==='Inventory'?'Vehicle, state or condition':tab==='Customers'?'Name or reference':tab==='Activity'?'Reference or status':'Customer, car or reference'} value={query} onChange={e=>setQuery(e.target.value)}/></label>
     </div>
-    {error && <p role="alert">Storage unavailable. Refreshing will clear changes.</p>}
+    {tab==='Inventory' && <select aria-label="Inventory status" value={filter} onChange={e=>filterBy(e.target.value)}>
+      {['Current','Available','Reserved','Order in progress','Sold','Hidden','Removed'].map(f=><option key={f}>{f}</option>)}
+    </select>}
+    {editor && <ListingEditor car={editor} lock={lock(editor)} close={()=>edit(null)} save={item=>record(item,item.id?'Listing updated':'Vehicle added')} storageError={error}/>}
+    {error && <p role="alert">Tab storage is full or unavailable. Reduce photo sizes and retry.</p>}
     <p role="status">{notice}</p>
     {history && <strong>Closed records</strong>}
     {!count && <p>{query?'No matching records.':'Nothing here yet.'}</p>}
@@ -117,21 +158,30 @@ export default function OwnerDashboard() {
       {tab==='Activity' ? log.map(l=><article key={l.time}><strong>{l.event}</strong><p>{date(l.time)}</p></article>) :
       tab==='Customers' ? names.map(name=><article key={name}><h3>{name}</h3>{rows.filter(r=>r.name===name).map(r=><button key={r.ref} onClick={()=>{change(queue(r));setHistory(done.includes(r.status));setQuery(r.ref)}}>{r.ref} · {r.status} →</button>)}</article>) :
       tab==='Inventory' ? stock.map(v=>{
-        const linked=rows.find(r=>r.id===v.id && (r.type==='Orders'||r.status==='Approved'))
-        return <article key={v.id}><h3>{v.year} {v.name}</h3><p>{v.condition} · {v.location}</p><strong>{formatPrice(v.price)}</strong>
-          <p>{!linked?'Available':linked.status==='Approved'?'Reserved':done.includes(linked.status)?'Sold':'Order in progress'}</p></article>
+        const photo=v.views.find(Boolean)
+        return <article key={v.id}>
+          <header><strong>{v.removed?'Removed':v.hidden?'Hidden':'Visible'}</strong><span>{lock(v)||v.status}</span></header>
+          {photo && <img className="stock-photo" src={photo} alt={v.name} loading="lazy"/>}
+          <h3>{v.year} {v.name}</h3><p>{v.condition} · {[v.town,v.location].filter(Boolean).join(', ')}</p>
+          <strong>{formatPrice(v.price)} · {v.views.filter(Boolean).length} photos</strong>
+          {v.removed ? <button onClick={()=>record({...v,removed:false,hidden:true},'Restored as hidden')}>Restore</button> :
+            <div><button onClick={()=>edit(v)}>Edit</button>
+              <button disabled={v.hidden&&!photo} onClick={()=>record({...v,hidden:!v.hidden},v.hidden?'Shown':'Hidden')}>{v.hidden?'Show':'Hide'}</button>
+              <button onClick={()=>{if(confirm('Remove '+v.name+' from inventory? You can restore it later.')) record({...v,removed:true},'Removed')}}>Remove</button>
+            </div>}
+        </article>
       }) : results.map(r=>{
         const car=lookup(r.id)
         return <article key={r.ref}>
           <header><strong>{r.ref}{tab==='Inbox' && ' · '+r.type}</strong><span>{r.status}</span></header>
-          <h3>{car.year} {car.name}</h3><p>{r.name}{['Orders','Handovers'].includes(tab) && ' · '+formatPrice(car.price)}</p><p>{r.note}</p>
+          <h3>{original(r.id).year} {original(r.id).name}</h3><p>{r.name}{['Orders','Handovers'].includes(tab) && ' · '+formatPrice(original(r.id).price)}</p><p>{r.note}</p>
           {r.days && <p>{r.days} days {r.status==='Approved' && '· Expires '+date(r.until)}</p>}
           {r.appointment && <p>{date(r.appointment)}</p>}
           {r.type==='Inspections' && r.status==='New' ?
             <form onSubmit={e=>{e.preventDefault();update(r,'Scheduled',e.currentTarget.slotTime.value)}}>
               <label>Appointment (WAT)<input type="datetime-local" name="slotTime" required/></label><button>Confirm appointment</button>
             </form> :
-            <div>{actions(r).map(([label,status])=><button key={status} onClick={()=>update(r,status)}>{label}</button>)}</div>}
+            <div>{actions(r).filter(([,next])=>next!=='Approved'||(!car.removed&&!car.hidden&&car.status==='Available')).map(([label,status])=><button key={status} onClick={()=>update(r,status)}>{label}</button>)}</div>}
         </article>
       })}
     </div>
