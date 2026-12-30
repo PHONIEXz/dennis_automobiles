@@ -1,23 +1,43 @@
-.staff {max-width:1120px;margin:auto;padding:20px clamp(14px,4vw,40px) 70px;color:#142f28;font: 16px/1.55 Manrope,sans-serif;background:linear-gradient(145deg,#e7f7ef,#eef5fc);min-height:100vh}
-.staff header {display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
-.staff img {width:145px;height:72px;object-fit:contain}
-.staff h1 {font-size:clamp(30px,4vw,48px);line-height:1.15;margin:24px 0 12px;letter-spacing:-.035em}
-.staff h2 {margin:24px 0 12px}
-.staff h3 {font-size:21px;line-height:1.3}
-.staff p {margin:5px 0;color:#36544b}
-.staff :is(button,select,input) {font:inherit;min-height:46px;border-radius:12px;padding:10px 14px;border:1px solid #acc9bd;color:inherit;background:#f8fcfa;min-width:0;max-width:100%}
-.staff button {cursor:pointer;font-weight:700}
-.staff-grid,.staff-metrics,.staff-tools {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:20px}
-.staff-metrics {grid-template-columns:repeat(4,minmax(0,1fr));margin:24px 0}
-.staff-metrics button {text-align:left;background:#cff0de}
-.staff-metrics button:nth-child(even) {background:#dcebf9;border-color:#bed4e3}
-.staff-metrics svg {float:right}
-.staff-metrics b {display:block;font-size:29px}
-.staff label {display:grid;grid-template-columns:minmax(0,1fr);gap:6px;font-weight:700}
-.staff article {display:grid;align-content:start;gap:9px;border:1px solid #cbded7;border-radius:18px;padding:clamp(15px,2vw,24px);background:#f9fcff}
-.staff article span,.staff>header strong {background:#dbf3e6;color:#16583d;border-radius:18px;padding:4px 10px}
-.staff article button {background:#176447;color:white;margin:5px 6px 0 0}
-.staff article button+button {background:#ecf2f6;color:#32473d}
-.staff button:hover {box-shadow:0 0 0 2px #398067}
-.staff [role=status]:not(:empty) {background:#d3efdd;padding:12px;border-radius:10px}
-@media(max-width:700px){.staff-grid,.staff-tools{grid-template-columns:minmax(0,1fr)}.staff-metrics{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.staff-metrics button{padding:10px}}
+body:has(.staff){background:linear-gradient(135deg,#dbf3ea,#e7effe 65%,#ece8fa);min-height:100vh}
+.staff{max-width:1140px;margin:auto;padding:20px clamp(14px,4vw,40px) 70px;color:#163434;font:16px/1.5 "DM Sans",sans-serif}
+.staff header,.staff-tools,.staff-tools label{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.staff img{width:140px;height:68px;object-fit:contain}
+.staff h1{font:bold clamp(29px,4vw,42px)/1.2 Manrope,sans-serif;letter-spacing:-.04em;margin:22px 0 5px}
+.staff h2{font-size:23px;letter-spacing:-.03em;font-weight:800}
+.staff h3{font-size:20px;font-weight:750;margin-top:12px}
+.staff p{color:#39525e;margin:4px 0}
+.staff :is(button,select,input){min-width:0;max-width:100%;min-height:46px;border:1px solid #abc6c9;padding:10px 14px;border-radius:12px;font:inherit;background:#f5faff}
+.staff :is(button,select){cursor:pointer;font-weight:700}
+.staff button:hover{outline:2px solid var(--ink,var(--accent));outline-offset:2px}
+.staff-steps{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin:24px 0}
+.staff .staff-steps button{display:grid;grid-template-columns:1fr auto;align-items:center;text-align:left;gap:12px 5px;background:var(--bg);color:var(--ink);border:2px solid transparent;padding:14px 10px}
+.staff .staff-steps button[aria-pressed=true]{border-color:var(--ink);box-shadow:0 4px 0 var(--ink)}
+.staff-steps b{background:var(--ink);border-radius:50%;color:white;width:26px;text-align:center;line-height:26px}
+.staff-tools{margin:24px 0 14px;justify-content:flex-start}
+.staff-tools label{flex-wrap:nowrap;gap:0;margin-left:auto;border:1px solid #afc5d3;background:#f7faff;padding-left:14px;border-radius:12px}
+.staff-tools label input{background:none;border:0;width:285px}
+.staff-tools button{background:transparent;border:0;color:var(--accent)}
+.staff-grid{display:grid;gap:14px;grid-template-columns:repeat(2,minmax(0,1fr));margin:14px 0}
+.staff article{display:flex;flex-direction:column;align-items:flex-start;background:#f9fcff;border-radius:18px;padding:20px;border-top:4px solid var(--accent);box-shadow:0 6px 18px #21475009}
+.staff article header,.staff article form{width:100%}
+.staff article header span,.staff [role=status]:not(:empty){color:var(--accent);background:var(--tint);padding:5px 12px;border-radius:12px;font-weight:700}
+.staff article div{margin-top:auto}
+.staff article button{margin:12px 6px 0 0;background:var(--accent);color:white;border:0}
+.staff article div button+button{background:#fae4ec;color:#94294a}
+.staff form label{display:grid;margin-top:12px;gap:6px}
+@media(max-width:930px){
+.staff-steps{grid-template-columns:1fr;gap:6px;margin:18px 0}
+.staff .staff-steps button{grid-template-columns:28px 26px 1fr auto;padding:8px 12px;gap:7px}
+.staff .staff-steps button[aria-pressed=true]{box-shadow:inset 4px 0 var(--ink)}
+.staff-steps svg{grid-column:2;grid-row:1}
+.staff-steps span{grid-column:1;grid-row:1}
+}
+@media(max-width:700px){
+.staff-grid{grid-template-columns:1fr}
+.staff img{width:116px;height:52px}
+.staff .staff-brand select{max-width:48%;padding:8px}
+.staff-tools{justify-content:space-between;gap:6px}
+.staff-tools label,.staff-tools label input{width:100%}
+.staff-tools button{padding:4px}
+.staff article{padding:16px}
+}

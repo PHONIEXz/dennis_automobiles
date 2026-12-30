@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { ClipboardList, CalendarClock, Truck, Inbox } from 'lucide-react'
+import { ClipboardList, CalendarClock, Truck, Inbox, CarFront, Search } from 'lucide-react'
 import { vehicles, formatPrice } from '../data/vehicles'
 import './staff.css'
 
@@ -39,7 +39,7 @@ export default function StaffDemo() {
   const [data,setData] = useState(()=>{
     try {return JSON.parse(sessionStorage.getItem(key)) || initial} catch {return initial}
   })
-  const [tab,setTab] = useState('Overview')
+  const [tab,setTab] = useState('Inbox')
   const [query,setQuery] = useState('')
   const [notice,setNotice] = useState('')
   const [error,setError] = useState(false)
@@ -48,13 +48,21 @@ export default function StaffDemo() {
   useEffect(()=>{try {sessionStorage.setItem(key,JSON.stringify(data))} catch {setError(true)}},[data])
   const rows = data.rows.map(r=>r.status==='Approved' && r.until<=now ? {...r,status:'Expired'} : r)
   const open = rows.filter(r=>!done.includes(r.status))
+  const queue = r => {
+    if (r.type==='Orders') return ['New order','Confirmed'].includes(r.status) ? 'Orders' : 'Handovers'
+    return ['Support','Enquiries','Requests'].includes(r.type) ? 'Inbox' : r.type
+  }
   const groups = [
-    ['Orders','New orders',ClipboardList,open.filter(r=>r.status==='New order')],
-    ['Reservations','Hold requests',CalendarClock,open.filter(r=>r.status==='Pending')],
-    ['Handovers','Handovers',Truck,open.filter(r=>r.type==='Orders' && r.status!=='New order')],
-    ['Inbox','Buyer inbox',Inbox,open.filter(r=>!['Orders','Reservations'].includes(r.type))]
+    ['Inbox',Inbox,'#135aba','#e0edff'],
+    ['Inspections',CarFront,'#6c40ae','#eee6ff'],
+    ['Reservations',CalendarClock,'#a23663','#fce1ee'],
+    ['Orders',ClipboardList,'#087451','#d5f5e7'],
+    ['Handovers',Truck,'#066580','#d2f3fa']
   ]
-  function change(next) {setTab(next);setQuery('');setNotice('')}
+  const records = ['Inventory','Customers','Activity']
+  const [,,accent,tint] = groups.find(([name])=>name===tab) || [null,null,'#1a5264','#def0f4']
+  const [history,setHistory] = useState(false)
+  function change(next) {setHistory(false);setTab(next);setQuery('');setNotice('')}
   function update(row,status,appointment) {
     const time=Date.now()
     const updated={...row,status}
@@ -63,36 +71,43 @@ export default function StaffDemo() {
       updated.appointment=Date.parse(appointment+':00+01:00')
       if(!(updated.appointment>time)) return setNotice('Choose a future appointment in Nigerian time.')
     }
-    const event=row.ref+' · '+row.status+' → '+status
+    const event=row.ref+' · '+row.status+' → '+status+(status==='Preparing'?' · See Handovers':'')
     setData({rows:rows.map(r=>r.ref===row.ref ? updated : r),log:[{time,event},...data.log]})
     setNotice(event)
   }
   const matches = (...fields)=>fields.join(' ').toLowerCase().includes(query.trim().toLowerCase())
-  const source = tab==='Overview' ? open : ['Inbox','Handovers'].includes(tab) ? groups.find(g=>g[0]===tab)[3] : rows.filter(r=>r.type===tab)
+  const source = rows.filter(r=>queue(r)===tab && done.includes(r.status)===history)
   const results=source.filter(r=>matches(r.name,r.ref,r.note,r.status,r.type,lookup(r.id).name))
   const names=[...new Set(rows.map(r=>r.name))].filter(name=>matches(name,...rows.filter(r=>r.name===name).map(r=>r.ref)))
   const stock=vehicles.filter(v=>matches(v.name,v.location,v.condition,v.year))
   const log=data.log.filter(l=>matches(l.event))
   const count=({Customers:names,Inventory:stock,Activity:log}[tab] || results).length
-  return <main className="staff">
-    <header><img src="/dennis-logo.webp" alt="Dennis Automobiles"/><strong>Staff demo</strong></header>
+  return <main className="staff" style={{'--accent':accent,'--tint':tint}}>
+    <header className="staff-brand"><img src="/dennis-logo.webp" alt="Dennis Automobiles"/>
+      <select aria-label="Records" value={records.includes(tab)?tab:''} onChange={e=>change(e.target.value)}>
+        <option disabled value="">Records</option>{records.map(name=><option key={name}>{name}</option>)}
+      </select>
+    </header>
     <h1>Dealership dashboard</h1>
-    <p>Sample records only. Changes stay in this tab. No messages, payments or vehicle releases are processed.</p>
-    <div className="staff-metrics">{groups.map(([name,label,Icon,list])=>
-      <button key={name} onClick={()=>change(name)}><Icon/><b>{list.length}</b>{label}</button>)}</div>
+    <p>Staff demo · Sample changes stay in this tab.</p>
+    <nav className="staff-steps" aria-label="Workflow">
+      {groups.map(([name,Icon,ink,bg],i)=>
+        <button key={name} style={{'--ink':ink,'--bg':bg}} aria-pressed={name===tab} onClick={()=>change(name)}>
+          <Icon aria-hidden="true" size={21}/><span>0{i+1}</span><strong>{name}</strong><b>{open.filter(r=>queue(r)===name).length}</b>
+        </button>)}
+    </nav>
     <div className="staff-tools">
-      <label>Workspace<select value={tab} onChange={e=>change(e.target.value)}>
-        {['Overview','Orders','Handovers','Reservations','Inventory','Customers','Inbox','Requests','Inspections','Enquiries','Support','Activity'].map(t=><option key={t}>{t}</option>)}
-      </select></label>
-      <label>Search {tab.toLowerCase()}<input type="search" placeholder={tab==='Inventory'?'Vehicle, state or condition':tab==='Customers'?'Name or reference':tab==='Activity'?'Reference or status':'Customer, car or reference'} value={query} onChange={e=>setQuery(e.target.value)}/></label>
+      <h2>{tab} · {count}</h2>
+      {!records.includes(tab) && <button aria-pressed={history} onClick={()=>{setHistory(!history);setQuery('')}}>{history?'Back to open':'View closed'}</button>}
+      <label><Search size={20}/><input aria-label={'Search '+tab} type="search" placeholder={tab==='Inventory'?'Vehicle, state or condition':tab==='Customers'?'Name or reference':tab==='Activity'?'Reference or status':'Customer, car or reference'} value={query} onChange={e=>setQuery(e.target.value)}/></label>
     </div>
     {error && <p role="alert">Storage unavailable. Refreshing will clear changes.</p>}
     <p role="status">{notice}</p>
-    <h2>{tab==='Overview'?'Open work':tab} · {count}</h2>
+    {history && <strong>Closed records</strong>}
     {!count && <p>{query?'No matching records.':'Nothing here yet.'}</p>}
     <div className="staff-grid">
       {tab==='Activity' ? log.map(l=><article key={l.time}><strong>{l.event}</strong><p>{date(l.time)}</p></article>) :
-      tab==='Customers' ? names.map(name=><article key={name}><h3>{name}</h3>{rows.filter(r=>r.name===name).map(r=><button key={r.ref} onClick={()=>{change(r.type);setQuery(r.ref)}}>{r.ref} · {r.status} →</button>)}</article>) :
+      tab==='Customers' ? names.map(name=><article key={name}><h3>{name}</h3>{rows.filter(r=>r.name===name).map(r=><button key={r.ref} onClick={()=>{change(queue(r));setHistory(done.includes(r.status));setQuery(r.ref)}}>{r.ref} · {r.status} →</button>)}</article>) :
       tab==='Inventory' ? stock.map(v=>{
         const linked=rows.find(r=>r.id===v.id && (r.type==='Orders'||r.status==='Approved'))
         return <article key={v.id}><h3>{v.year} {v.name}</h3><p>{v.condition} · {v.location}</p><strong>{formatPrice(v.price)}</strong>
@@ -100,8 +115,8 @@ export default function StaffDemo() {
       }) : results.map(r=>{
         const car=lookup(r.id)
         return <article key={r.ref}>
-          <header><strong>{r.ref} · {r.type}</strong><span>{r.status}</span></header>
-          <h3>{car.year} {car.name}</h3><p>{r.name} · {formatPrice(car.price)}</p><p>{r.note}</p>
+          <header><strong>{r.ref}{tab==='Inbox' && ' · '+r.type}</strong><span>{r.status}</span></header>
+          <h3>{car.year} {car.name}</h3><p>{r.name}{['Orders','Handovers'].includes(tab) && ' · '+formatPrice(car.price)}</p><p>{r.note}</p>
           {r.days && <p>{r.days} days {r.status==='Approved' && '· Expires '+date(r.until)}</p>}
           {r.appointment && <p>{date(r.appointment)}</p>}
           {r.type==='Inspections' && r.status==='New' ?
@@ -112,6 +127,6 @@ export default function StaffDemo() {
         </article>
       })}
     </div>
-    <button onClick={()=>{if(confirm('Reset all sample changes in this tab?')){setData(initial);change('Overview')}}}>Reset demo</button>
+    {tab==='Activity' && <button onClick={()=>{if(confirm('Reset all sample changes in this tab?')){setData(initial);change('Inbox')}}}>Reset demo</button>}
   </main>
 }
