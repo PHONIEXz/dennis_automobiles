@@ -199,7 +199,8 @@ The public landing page and internal page layouts have been reviewed. Use cool g
 - [x] Independent Express service with configuration validation, health and readiness checks. Customer and owner demos remain separate.
 - [x] Initial Prisma schema and migration for customers, listings, media, enquiries, sourcing requests, follow-up events, proposals and inspections. Separate listing status, condition and state. Whole-naira prices and optional enquiry links.
 - [x] Local Prisma 6.19.2 and libSQL adapter checks passed on Node 24. Verified migration and repeat deployment, schema alignment, create and read after reconnect, invalid references, duplicate rejection, rollback and inspection linkage. Both local test cases passed.
-- [ ] Hosted Turso test skipped because no sandbox credentials were configured. Run the opt-in probe in [backend setup](backend/README.md), then assess concurrency, backups and costs before committing to the production database.
+- [x] Rehearsed the hosted probe locally. Three local checks passed, including initialisation, repeat schema checks, persistence across clients, duplicate rejection, rollback and draft cleanup.
+- [ ] Hosted Turso verification pending. The test endpoint returned HTTP 401 without an attached credential. No hosted migration or writes were performed. Bind TEST_TURSO_TOKEN to the test host and run the [sandbox check](backend/README.md#hosted-sandbox). Assess concurrency, backups and costs before choosing production storage.
 
 ### Next backend work
 
