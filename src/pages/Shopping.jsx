@@ -1,3 +1,4 @@
+import ShopNav from '../components/ShopNav'
 import CarViews, { VehicleChecks } from '../components/CarViews'
 import { stock, unique, years, collections, matches } from '../data/catalogue'
 import Filters from '../components/Filters'
@@ -5,7 +6,7 @@ import { Orders } from '../components/Order'
 import Order from '../components/Order'
 import { Comparison, Recent, Inspection, useRecent } from './BuyerTools'
 import { useState, useEffect, useLayoutEffect } from 'react'
-import { ArrowUpRight, Heart, Search } from 'lucide-react'
+import { ArrowUpRight, ArrowDown } from 'lucide-react'
 import { vehicles, formatPrice } from '../data/vehicles'
 import { useSavedVehicles } from '../data/savedVehicles'
 import VehicleCard from '../components/VehicleCard'
@@ -22,14 +23,9 @@ const initial = Object.fromEntries(fields.map(key => [key, params.get(key) || ''
 if (params.get('year')) initial.from = initial.to = params.get('year')
 const query = filters => new URLSearchParams(Object.entries(filters).filter(([, value]) => value)).toString()
 
-function Shell({ children }) {
-  return <div className="shop">
-    <header className="shop-nav">
-      <a href="/"><img width="640" height="320" src="/dennis-logo.webp" alt="Dennis Automobiles home" /></a>
-      <a href="/catalogue">Catalogue</a>
-      <a href="/orders">Orders</a>
-      <a href="/customer?section=saved"><Heart size={17} /> Saved</a>
-    </header>
+function Shell({ children, catalogue = false }) {
+  return <div className={catalogue ? 'shop catalogue-page' : 'shop'}>
+    <ShopNav />
     <main>{children}</main>
   </div>
 }
@@ -45,7 +41,6 @@ export function OrderPage() {
   return <Shell>
     <section className="shop-panel">
       <h1>My orders</h1>
-      <a href="/customer">← Customer dashboard</a>
       <p>Demo orders saved in this tab</p>
       <Orders />
       <a href="/catalogue">Browse vehicles →</a>
@@ -109,14 +104,14 @@ export function Catalogue() {
   if (filters.sort === 'Highest price') results.sort((a, b) => b.price - a.price)
   if (filters.sort === 'Newest model') results.sort((a, b) => b.year - a.year)
   const requestLink = '/request-vehicle?' + suffix
-  return <Shell>
+  return <Shell catalogue>
     <div className="shop-intro">
       <div><p>Lagos · Oyo · Ogun · AI illustrations</p><h1>Vehicle catalogue</h1></div>
       <a className="light-btn" href={requestLink}>Request a Vehicle <ArrowUpRight size={17} /></a>
     </div>
     <div className="shop-row">
-      <a href="/compare">Compare vehicles ↗</a>
-      <a href="#recent">Recently viewed ↓</a>
+      <a href="/compare">Compare vehicles <ArrowUpRight size={16} /></a>
+      <a href="#recent">Recently viewed <ArrowDown size={16} /></a>
     </div>
     <Filters initiallyOpen={params.get("browse")==="1"} resultCount={results.length} value={filters.q} onSearch={change('q')}
       count={fields.filter(key => key !== 'q' && filters[key]).length}
