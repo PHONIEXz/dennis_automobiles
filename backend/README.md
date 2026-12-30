@@ -63,6 +63,42 @@ Name, email and message are required. Phone is optional and normalised to +234. 
 
 The local API persists messages only. The deployed form still opens an email draft. Preview integration, rate limiting, real sessions and contact data retention rules remain pending.
 
+## Local vehicle sourcing
+
+Use the local grants and seed described above. The base path is `/api/v1/vehicle-requests`. All endpoints require a bearer token. The browser demo continues to use tab storage until integration.
+
+| Method and relative path | Purpose |
+| --- | --- |
+| POST / | Customers submit preferences with a fresh UUID in the Idempotency-Key header. Returns 201 and a Location header. Retrying unchanged preferences returns 200. Conflicting preferences return 409. |
+| GET / | Customer history or owner inbox. Filter by status (RECEIVED, SOURCING, MATCHED or CLOSED) and page, starting at 1. Each page holds up to 20 summaries. |
+| GET /:id | Read the request, contact preference, follow-up, event history and current available proposals. Another customer receives 404. |
+| GET /:id/candidates | Owner only. Review up to 50 available candidates ordered by price. Check free-text preferences and timing manually. |
+| PATCH /:id | Perform one action from the table below. Changes and history are saved in the same transaction. |
+
+Example customer submission
+
+```json
+{
+  "vehicle": "Toyota Corolla",
+  "state": "LAGOS",
+  "budgetNaira": "12000000",
+  "contact": "0801 234 5678",
+  "channel": "WhatsApp",
+  "consent": true
+}
+```
+
+Use WhatsApp or Phone call as the channel. Optional fields are town, condition (inventory enum), preferredYears (e.g. 2010–2015), preferences, timing and flexibility. Omit condition for any condition. Flexibility can allow other years, other states or similar models using the labels in the customer form. For similar models the owner checks model suitability.
+
+| Action | Body and behaviour |
+| --- | --- |
+| source | Owner sends `{"action":"source","followUpAt":"2030-02-15T10:00:00+01:00"}` with a future timestamp. Starts or restarts the search. |
+| propose | Owner sends `{"action":"propose","vehicleId":"7"}`. Rechecks criteria before sharing. The listing ID can be used for the later inspection handoff. |
+| refine | Customer sends action refine and a preferences object containing a full new submission. Keeps the reference and resets the current search. |
+| close | Either party sends `{"action":"close"}`. The record remains readable and further actions return 409. |
+
+No messages, holds, inspections or payments are created by these routes.
+
 ## Boundaries
 
 - src/server.js owns startup, environment validation and shutdown. src/app.js takes an injected Prisma client, limits JSON bodies and returns generic errors. src/database.js configures Prisma through the libSQL adapter.

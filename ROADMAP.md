@@ -207,11 +207,14 @@ The public landing page and internal page layouts have been reviewed. Use cool g
 
 - [x] [Local customer enquiry API](backend/README.md#local-customer-enquiries). General and listing-specific enquiries, email and Nigerian phone validation, customer-scoped history, owner inbox and resolve or reopen actions. Verified persistence after reconnecting, duplicate-safe retries with a UUID key, field validation, private listing exclusion and account isolation. The live form still uses email drafts.
 
+- [x] [Vehicle sourcing REST API](backend/README.md#local-vehicle-sourcing) on local libSQL. Customer consent, scoped requests, UUID retries, refinement, scheduled follow-up, candidate search, proposals, event history and closure. Local tests cover privacy, validation, duplicate handling, availability, persistence and transitions.
+- [x] Customer dashboard redesign. Full-width workspace with desktop side navigation, mobile section selector, service shortcuts, orders, reservations, sourcing and inspections. The vehicle row prioritises saved cars, then recent views and available inventory. Verified 11 sections at 320, 390, 768, 1024 and 1440 pixels. Browser activity remains sample data.
+
 ### Next backend work
 
 - [ ] Replace local test grants with authenticated sessions and owner MFA before exposing protected routes. Validate inventory queries against the sandbox and replace static sample imports with API calls before loading real inventory into the public site.
 - [ ] Connect the enquiry form and dashboards to the API after production-grade access controls are ready. Verify submission feedback, retry handling and persistence on preview. Add rate limits and a contact retention policy before accepting real data.
-- [ ] Implement local sourcing and inspection endpoints, then select persistent media storage.
+- [ ] Implement local inspection booking with direct and proposal-linked requests, then select persistent media storage. Connect the sourcing and inspection interfaces after secure session integration.
 
 ## Milestone 3.5 · Merged buyer tools
 

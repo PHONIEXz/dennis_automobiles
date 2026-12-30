@@ -46,19 +46,23 @@ function events() {
   } catch { return null }
 }
 
-export function Services({ section, change }) {
-  const [seen, setSeen] = useState(() => read('seen', []))
+export function useNotificationState() {
+  return useState(() => read('seen', []))
+}
+
+export function Services({ section, change, panel=false, notifications }) {
+  const [seen, setSeen] = notifications
   const items = events()
   const unread = items?.filter(item => !seen.includes(item)).length
   const [error, setError] = useState('')
   return <>
-    <nav className="service-nav" aria-label="Customer services">
+    {!panel && <nav className="service-nav" aria-label="Customer services">
       <button aria-pressed={section==='Notifications'} onClick={() => change('Notifications')}><Bell/>Notifications {unread > 0 && '(' + unread + ')'}</button>
       <button aria-pressed={section==='Profile'} onClick={() => change('Profile')}><UserRound/>Profile</button>
       <button aria-pressed={section==='Support'} onClick={() => change('Support')}><Headphones/>Support</button>
-    </nav>
-    {section === 'Notifications' && <section className="service-form">
-      <h2>Notifications</h2>
+    </nav>}
+    {panel && section === 'Notifications' && <section className="service-form">
+
       {!items ? <p>Unable to read activity.</p> : !items.length ? <p>Your order and reservation updates will appear here.</p> :
         items.map(item => <p key={item}>{!seen.includes(item) && <strong>New · </strong>}{item}</p>)}
       {unread > 0 && <button className="primary-btn" onClick={() => save('seen',items) ? setSeen(items) : setError('Unable to save read status.')}>Mark all as read</button>}
