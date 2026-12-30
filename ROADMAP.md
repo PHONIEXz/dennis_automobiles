@@ -1,6 +1,6 @@
 # Dennis Automobiles — project development roadmap
 
-**In progress · Milestone 3.5 — Catalogue and buyer experience.** Milestone 03 content verification continues alongside Milestone 04 backend planning. The additions below are approved scope for development.
+**Milestone 3.5 complete for the sample frontend.** Next is Milestone 04, backend and database implementation. Milestone 03 content verification continues alongside it.
 
 ## Business and product
 
@@ -25,7 +25,7 @@ The client reviewed the first prototype and asked for a more colourful site. Kee
 | 01 · Foundation | Completed | Established the dealership model, requirements and frontend stack. Delivered the first responsive catalogue with search, filtering, vehicle details and an enquiry interface. Created the repository and deployed the prototype. |
 | 02 · Visual identity | Completed | Brought the Version 1 design into Version 2 for review. Integrated the transparent logo and favicon, updated navigation and footer, and tested mobile and desktop widths. Applied the logo palette and added collections with “See more”. Approved after phone review and merged into Version 2 main. |
 | 03 · Nigerian localisation | In progress | Use Nigerian English, naira prices, local telephone formats and vehicle-specific WhatsApp enquiries. Support state filters and Brand New, Foreign Used and Locally Used classifications. Add authentic vehicle photos, collection and delivery details, and optimise images for mobile data. |
-| 3.5 · Catalogue and buyer experience | In progress | Build the catalogue, shareable vehicle pages, sourcing requests, comparison and inspection flows. Review the customer and owner experience on phones and desktops. |
+| 3.5 · Catalogue and buyer experience | Sample frontend complete | Buyer and local owner walkthroughs passed in Chromium. See the review below for scope and limitations. |
 | 04 · Backend and database | Design started | Design the REST API, test Prisma with Turso, configure persistent vehicle, customer and enquiry records, select image storage and implement server-side validation and error handling. |
 | 05 · Customer accounts | Pending | Registration, login, password hashing and recovery, session management, profiles, saved vehicles and enquiry, purchase and reservation history. |
 | 06 · Administration | Pending | Separate owner app for inventory, pricing, customers, enquiries, inspections, sourcing, orders, reservations, fulfilment, support, analytics, finances, settings and audit history. |
@@ -67,15 +67,30 @@ The deployed frontend uses sample vehicles and a shared demo code. Real accounts
 - [ ] Before deploying dennis-automobiles-owner, require MFA and verify the sole owner identity server-side on every protected page and API. Deny customer sessions, test recovery and revocation, protect audit records and verify payment before release or receipts.
 - [ ] Milestones 04–07. Replace tab storage with authenticated records, enforce eligibility and availability, and connect approvals, expiry and fulfilment to customer updates.
 
-### Milestone 3.5 remaining work before backend implementation
+### Milestone 3.5 walkthrough and review results
 
-Next, complete the final buyer and owner walkthrough. Nine sample listings start at ₦8.5m. Seven are available, one reserved and one sold. Available budget counts are one below ₦10m, two below ₦20m and four below ₦50m.
+Nine sample listings start at ₦8.5m. Seven are available, one reserved and one sold. Available budget counts are one below ₦10m, two below ₦20m and four below ₦50m.
 
 - [x] Catalogue discovery frontend. Counted collections, combined make, model, state, town, year range, budget, body, condition, fuel and transmission filters. Preserve searches and scroll position. Pass preferences to vehicle requests. Tested at 320, 390 and 1280 pixels.
 - [x] Six views for each of nine sample vehicles. Front, side, rear, interior, dashboard and engine illustrations are labelled with the model year and example configuration. The verification checklist remains open.
 - [x] Listing detail frontend. All nine samples show engine, drivetrain, fuel consumption with sources (Edmunds or YallaMotor), ownership and service history, inspection findings, faults and document status. Available cars include estimated processing and delivery costs. Review /vehicles/1 for the available GLE and its optional illustrated slideshow. Replace it with verified walkaround footage when supplied. Reserved (/vehicles/3) and Sold (/vehicles/5) block ordering, reservations and inspections and offer alternatives and prefilled sourcing. Browser checks covered all nine pages at 320–1440px, availability rules, delivery calculations and playback. Records and charges are illustrative.
 - [x] Advanced Request a Vehicle frontend. Review preferences, consent to follow-up and simulate a lost confirmation with a duplicate-safe retry. In Customer Dashboard → Requests, simulate follow-up, review matches, refine under the same reference, request an inspection or close the case. Try Toyota Corolla in Lagos at ₦12m with any year, then refine to 2015 for no match. In the separate local owner Inbox, use RQ-014 to schedule WAT follow-up, share a sample proposal, resume sourcing or close. The two demos use independent tab storage. Phone numbers are discarded. Server-side routing, consent records, notifications and shared status updates await the backend.
-- [ ] Final walkthrough. Test the complete buyer and owner journeys on mobile and desktop, including shared links, keyboard use, slow image loads, loading, empty, error and retry states. Record review outcomes.
+- [x] Final sample walkthrough. Both Vite builds passed. Chromium checks covered 320, 390 and 1440 CSS pixels. All nine listing layouts were also checked at 768 and 820 pixels.
+
+#### Review evidence
+
+| Area | Result |
+| --- | --- |
+| Buyer access and discovery | Checked the guest page, invalid code, login through a shared vehicle URL, signup, successful and empty searches, filters, saved and recent vehicles, comparison and request prefill. |
+| Vehicle and fulfilment | Checked availability restrictions, alternatives, sample playback and fees, a 30-day reservation and cancellation, first-time buyer restriction and garage collection order. |
+| Sourcing | Tested required consent, interrupted confirmation, single-record retry, matches, inspection handoff, refinement, no match and closure. |
+| Local owner preview | Tested inventory changes, sourcing follow-up and proposals, reservation approval, order preparation, collection, inspection scheduling and activity history. The owner build remains isolated from public hosting. |
+| Recovery and keyboard | Added loading and retry controls for interrupted gallery images. Restored keyboard focus after gallery navigation and filter dismissal. Tested Enter, arrows, Tab and Escape. |
+| Account changes | Scoped saved vehicles, recent history, inspections and requests by demo email. Old shared entries stay unread because their owner is unknown. This separation is for the demo only. |
+
+Repeat the [buyer regression checks](qa/walkthrough.py) with Python Playwright and Chromium installed. Run `npm run build`, start `npm run preview` and run `python qa/walkthrough.py` in another terminal. Set PREVIEW_URL if the port differs from 4173.
+
+These checks used Chromium viewport emulation and sample records. Physical phones, Safari, cross-browser testing, real inventory and authenticated buyer-to-owner synchronisation still need verification before launch. Begin Milestone 04 with data models, API contracts and a Prisma/Turso compatibility test.
 
 ### Milestone 03 content checks continuing alongside development
 
@@ -120,7 +135,7 @@ A buyer looking for a 2015 Toyota Corolla with a ₦12 million budget should be 
 
 ### 4. Review before connecting live services
 
-Use sample records for the first walkthrough. Test a successful search, a search with no matches, a sourcing request, a comparison, a shared link and an inspection request on phone and desktop. Check loading, empty, error and retry states, keyboard navigation and image loading on slow connections. Review customer and administrator screens together.
+The sample walkthrough is recorded above. Repeat these journeys with real API responses, slow networks and separate authorised sessions after backend integration.
 
 ## Delivery after the frontend review
 

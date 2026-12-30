@@ -19,3 +19,9 @@
 .car-views .view-example p {margin:6px 0 0;color:#36554c}
 .shop .view-picker button {min-width:0;overflow-wrap:anywhere;font-size:clamp(12px,1.4vw,15px)}
 @media(max-width:360px){.view-picker{gap:4px}.shop .view-picker button{padding:1px;letter-spacing:-.4px}}
+
+.gallery-full {position:relative}
+.car-views .view-close {z-index:1}
+.gallery-failure {display:grid;place-content:center;gap:12px;aspect-ratio:508/336;background:#e3f1f0;border-radius:12px}
+.gallery-failure button,.car-views [role=status] {padding:12px;background:#135841;color:white;border-radius:12px}
+.car-views [role=status] {position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}

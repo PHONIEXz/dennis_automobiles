@@ -20,7 +20,10 @@ export default function Filters({ value, onSearch, count, initiallyOpen = false,
       {children}
       <div className="result-actions" style={resultCount==null?{display:"contents"}:undefined}>
       <button onClick={reset}>Reset filters</button>
-      <button onClick={() => setOpen(false)}>{resultCount==null?'Show results':'Show results ('+resultCount+')'}</button>
+      <button onClick={event => {
+        event.currentTarget.closest('.filter-bar').querySelector('button').focus()
+        setOpen(false)
+      }}>{resultCount==null?'Show results':'Show results ('+resultCount+')'}</button>
       </div>
     </div>
   </div>

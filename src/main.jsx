@@ -29,7 +29,7 @@ const destination = authPage ? next : path + (query.size ? '?' + query : '')
 const needsAccess = !signedIn && (authPage || Boolean(title))
 if (signedIn && authPage) location.replace(next)
 window.addEventListener('pageshow', event => {
-  if (event.persisted && Boolean(customer()) !== Boolean(signedIn)) location.reload()
+  if (event.persisted && customer()?.email !== signedIn?.email) location.reload()
 })
 if (needsAccess) document.title = path === '/signup' ? 'Sign up | Dennis Automobiles' : 'Log in | Dennis Automobiles'
 else if (title) document.title = `${title} | Dennis Automobiles`
