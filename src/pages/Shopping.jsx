@@ -1,3 +1,4 @@
+import { Comparison, Recent, Inspection, useRecent } from './BuyerTools'
 import { useState, useEffect } from 'react'
 import { ArrowUpRight, Heart, Search } from 'lucide-react'
 import { vehicles, formatPrice } from '../data/vehicles'
@@ -33,6 +34,10 @@ function Choices({ label, value, options, change }) {
   </select>
 }
 
+export function ComparePage() {
+  return <Shell><Comparison /></Shell>
+}
+
 export function Catalogue() {
   const [filters, setFilters] = useState(initial)
   const [saved, toggle] = useSavedVehicles()
@@ -62,6 +67,10 @@ export function Catalogue() {
       <div><p>Lagos · Oyo · Ogun</p><h1>Vehicle catalogue</h1></div>
       <a className="light-btn" href={requestLink}>Request a Vehicle <ArrowUpRight size={17} /></a>
     </div>
+    <div className="shop-row">
+      <a href="/compare">Compare vehicles ↗</a>
+      <a href="#recent">Recently viewed ↓</a>
+    </div>
     <div className="shop-filters">
       <label><Search size={18} /><input type="search" aria-label="Search vehicles" placeholder="Try Toyota, Tokunbo or Oyo" value={filters.q} onChange={e => change('q')(e.target.value)} /></label>
       <Choices label="All makes" options={makes} value={filters.make} change={change('make')} />
@@ -84,12 +93,14 @@ export function Catalogue() {
       <p>Tell us your model, budget and location. Your filters will carry over.</p>
       <a className="primary-btn" href={requestLink}>Request a Vehicle <ArrowUpRight size={16} /></a>
     </div>
+    <section className="shop-panel" id="recent"><h2>Recently viewed</h2><Recent /></section>
   </Shell>
 }
 
 export function Listing() {
   const car = vehicles.find(item => String(item.id) === location.pathname.split('/')[2])
   const [saved, toggle] = useSavedVehicles()
+  useRecent(car)
   const [open, setOpen] = useState(false)
   useEffect(() => {
     if (car) document.title = car.year + ' ' + car.name + ' | Dennis Automobiles'
@@ -114,8 +125,10 @@ export function Listing() {
         <button className="primary-btn" onClick={() => setOpen(true)}>Enquire about this vehicle</button>
         <div className="shop-row">
           <button aria-pressed={saved.includes(car.id)} onClick={() => toggle(car.id)}>{saved.includes(car.id) ? 'Remove from saved' : 'Save vehicle'}</button>
+          <a href={'/compare?ids=' + car.id}>Compare vehicle</a>
           <a href={'https://wa.me/?text=' + encodeURIComponent(share)}>Share on WhatsApp ↗</a>
         </div>
+        <Inspection car={car} />
       </div>
     </article>
     <div className="shop-panel">
