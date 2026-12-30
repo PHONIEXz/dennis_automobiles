@@ -127,7 +127,7 @@ export default function App() {
       </main>
       <footer className="site-footer">
         <div className="footer-top">
-          <a className="brand footer-brand" href="#home"><img className="brand-logo" src="/dennis-automobiles-logo.png" alt="Dennis Automobiles home" /></a>
+          <a className="brand footer-brand" href="#home"><img className="brand-logo" src="/dennis-logo.webp" alt="Dennis Automobiles home" /></a>
           <p>A considered way to find your next vehicle.</p>
           <button className="primary-btn" onClick={() => openEnquiry()}>Make an enquiry <ArrowUpRight size={16} /></button>
         </div>

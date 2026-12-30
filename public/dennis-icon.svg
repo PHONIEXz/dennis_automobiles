@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Dennis">
+  <linearGradient id="paint" x2="0" y2="1">
+    <stop stop-color="#00aa12"/><stop offset="1" stop-color="#07130d"/>
+  </linearGradient>
+  <path fill="url(#paint)" fill-rule="evenodd" stroke="#ebeff3" stroke-width="2" d="M2 28Q11 10 30 10H45C75 10 63 54 33 54H6L23 24H37L27 42H34C46 42 54 22 42 22H25Q14 22 2 28Z"/>
+  <path fill="#00821b" d="M0 39Q5 29 17 27L13 34Z"/>
+  <path fill="#98a5b2" d="M0 49Q4 40 11 39L7 46Z"/>
+</svg>

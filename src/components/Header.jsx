@@ -5,7 +5,7 @@ export default function Header({ menuOpen, setMenuOpen, onEnquire }) {
     <header className="site-header">
       <a className="brand" href="#home" aria-label="Dennis Automobiles home">
         <img
-          src="/dennis-automobiles-logo.png"
+          src="/dennis-logo.webp"
           alt="Dennis Automobiles"
           className="brand-logo"
         />
