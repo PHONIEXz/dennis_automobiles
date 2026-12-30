@@ -16,7 +16,6 @@
   --surface: #EEF8EE;
   --mint: #C2E8CB;
   --ice: #D7EDF1;
-  --sun: #FAEDBA;
   --muted: #53635B;
   --line: #ABC8B7;
 }
@@ -75,7 +74,7 @@ button { cursor: pointer; }
   position: relative;
   padding: 0 0 55px 8%;
   overflow: hidden;
-  background: linear-gradient(125deg, var(--mint), var(--paper) 60%, var(--sun));
+  background: linear-gradient(125deg, var(--mint), var(--paper) 60%, var(--ice));
 }
 
 .hero-copy { padding: 105px 45px 40px 0; position: relative; z-index: 1; }
@@ -148,7 +147,7 @@ button { cursor: pointer; }
   gap: 30px;
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
-  background: var(--sun);
+  background: var(--mint);
 }
 .trust-strip > div { display: grid; grid-template-columns: 36px 1fr; column-gap: 12px; align-items: center; }
 .trust-number { grid-row: span 2; font-family: Manrope; font-size: 22px; font-weight: 800; color: var(--leaf); }

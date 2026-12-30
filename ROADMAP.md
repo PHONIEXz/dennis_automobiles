@@ -76,7 +76,7 @@ The public landing page remains the entry point for browsing. The customer area 
 
 ## Milestone 04 · First backend delivery
 
-The public landing page and internal page layouts have been reviewed. The buying guide now uses cool green and blue surfaces. Carry forward verified dealership content and contacts as they become available.
+The public landing page and internal page layouts have been reviewed. Use cool green, blue, silver and charcoal for the main interface. Keep cream out of page backgrounds, banners and dashboard cards. Carry forward verified dealership content and contacts as they become available.
 
 1. Prove the proposed Prisma and Turso setup with a disposable database. Apply a migration, create and read a sample vehicle, and verify that a failed write leaves no partial records. Document the local and hosted connection settings before choosing the production database.
 2. Store vehicle records with separate listing status, condition and state fields. Use whole naira amounts and a stable public listing ID. Store enquiry records separately with an optional vehicle reference and contact details supplied by the sender.
