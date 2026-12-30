@@ -57,9 +57,10 @@ The deployed frontend uses sample vehicles and a shared demo code. Real accounts
 - [x] Approved frontend preview. Wider search and a single filter menu, direct ordering, delivery or collection selection and My Orders.
 - [x] Returning-customer demo. Review a 1–30 day reservation request, view its reference and cancel it. No live holds or charges.
 - [x] Customer overview approved and merged in PR #8. Latest order, pending requests, cancellations and links to histories.
-- [ ] Customer dashboard extension in review. Larger mobile text, order tracking, sample approved hold countdown, in-app notifications, profile and delivery address, downloadable confirmations and sample receipts, and dealership support.
+- [x] Customer dashboard extension approved and merged in PR #9. Larger mobile text, order tracking, sample approved hold countdown, in-app notifications, profile and delivery address, downloadable confirmations and sample receipts, and dealership support.
 - [ ] Connect verified contact details, secure profile storage, staff status events and approval timestamps before launch. Issue payment receipts only after verified payment in Milestone 08.
-- [ ] Review administrator order and reservation queues with sample records before the final walkthrough.
+- [ ] Administrator review in progress. Test a separate sample dashboard for order confirmation, collection and delivery, reservation eligibility, approval and expiry, inventory status, customer history, enquiries, sourcing, inspections, support and activity logs. Keep staff access closed until authentication is ready.
+- [ ] Milestone 06. Separate business and technical permissions, connect customer notifications and real queues, protect audit records and verify payment before releasing vehicles or issuing receipts.
 - [ ] Milestones 04–07. Replace tab storage with authenticated records, enforce eligibility and availability, and connect approvals, expiry and fulfilment to customer updates.
 
 ### Remaining frontend work before Milestone 04 implementation
