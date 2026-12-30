@@ -362,3 +362,29 @@ button { cursor: pointer; }
   margin-top: 24px;
 }
 .inventory-more button { min-height: 44px; }
+
+.buyer-guide { background: var(--paper); }
+.buyer-questions details {
+  padding: 0 18px;
+  border: 1px solid var(--line);
+  background: var(--white);
+  margin-bottom: 10px;
+}
+.buyer-questions summary {
+  padding: 15px 0;
+  color: var(--green);
+  font-weight: 700;
+  cursor: pointer;
+}
+.buyer-questions p {
+  max-width: 70ch;
+  padding-bottom: 16px;
+  color: var(--muted);
+  line-height: 1.65;
+}
+.contact-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 16px;
+}

@@ -22,6 +22,8 @@ export default function Header({ menuOpen, setMenuOpen, onEnquire }) {
           How it works
         </a>
 
+        <a href="#buyer-guide" onClick={() => setMenuOpen(false)}>Buying and delivery</a>
+
         <button
           className="nav-mobile-cta"
           onClick={() => {

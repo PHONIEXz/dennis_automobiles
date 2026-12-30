@@ -1,6 +1,6 @@
 # Dennis Automobiles — project development roadmap
 
-**Current milestone: 02 · Visual identity and frontend redesign. Estimated overall completion: 25%.**
+**Current milestone: 03 · Nigerian localisation.**
 
 ## Business and product
 
@@ -23,8 +23,8 @@ The client reviewed the first prototype and asked for a more colourful site. Kee
 | Milestone | Status | Deliverables |
 |---|---|---|
 | 01 · Foundation | Completed | Established the dealership model, requirements and frontend stack. Delivered the first responsive catalogue with search, filtering, vehicle details and an enquiry interface. Created the repository and deployed the prototype. |
-| 02 · Visual identity | In progress | Brought the Version 1 design into Version 2 for review. Integrated the transparent logo and favicon, updated navigation and footer, and tested mobile and desktop widths. Finish the logo-based palette across the homepage, cards and enquiry flow. Verify multiple vehicle collections, “See more”, animations and visual consistency before client approval. |
-| 03 · Nigerian localisation | Upcoming | Use Nigerian English, naira prices, local telephone formats and vehicle-specific WhatsApp enquiries. Support state filters and Brand New, Foreign Used and Locally Used classifications. Add authentic vehicle photos, collection and delivery details, and optimise images for mobile data. |
+| 02 · Visual identity | Completed | Brought the Version 1 design into Version 2 for review. Integrated the transparent logo and favicon, updated navigation and footer, and tested mobile and desktop widths. Applied the logo palette and added collections with “See more”. Approved after phone review and merged into Version 2 main. |
+| 03 · Nigerian localisation | In progress | Use Nigerian English, naira prices, local telephone formats and vehicle-specific WhatsApp enquiries. Support state filters and Brand New, Foreign Used and Locally Used classifications. Add authentic vehicle photos, collection and delivery details, and optimise images for mobile data. |
 | 04 · Backend and database | Pending | Design the REST API, test Prisma with Turso, configure persistent vehicle, customer and enquiry records, select image storage and implement server-side validation and error handling. |
 | 05 · Customer accounts | Pending | Registration, login, password hashing and recovery, session management, profiles, saved vehicles and enquiry, purchase and reservation history. |
 | 06 · Administration | Pending | Give authorised staff tools for listings, availability, pricing, customers, enquiries, reservations, sales, deliveries and analytics. Define business and technical roles, enforce access controls and record administrative activity. |
@@ -39,9 +39,11 @@ Version 2 is the continuing project. Version 1 supplied the redesign reference. 
 
 The cloud Vite build passed and the branding preview was tested at 320, 390, 768 and 1440 pixels. The reported Vite issue concerns the local development machine. Verify dependency installation and the build there. [Branding preview](https://dennisautomobiles-7vtnnjhqv-phoenixr3born.vercel.app) · [Transparent logo](public/dennis-logo.webp) · [Favicon](public/dennis-icon.svg)
 
-For the next presentation, apply the logo palette, demonstrate collection browsing and “See more”, then test the path from a vehicle card to an enquiry on phone and desktop. The current catalogue uses sample inventory and the enquiry form opens an email draft. Confirm the dealership’s contact channels and test actual receipt before launch.
+The localisation preview adds state and naira budget filters, search aliases for Tokunbo and Nigerian Used, clearer vehicle details and a buying and delivery guide. It uses sample inventory and smaller catalogue images. The enquiry interface accepts Nigerian phone formats and supports a vehicle-specific WhatsApp link once an official number is configured.
 
-## Progress estimates supplied by the project owner
+Before completing Milestone 03, confirm dealership email, WhatsApp, garage address, service areas and fees. Add verified listings, real photography, ownership and condition details and availability. Test actual enquiry receipt and review the content with the owner.
+
+## Earlier progress estimates supplied by the project owner
 
 | Workstream | Estimate |
 |---|---:|

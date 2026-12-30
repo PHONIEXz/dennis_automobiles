@@ -11,14 +11,14 @@ export default function VehicleModal({ vehicle, onClose, onEnquire }) {
         <div className="modal-content">
           <div className="eyebrow">{vehicle.condition} · {vehicle.location}</div>
           <h2>{vehicle.name}</h2>
-          <div className="modal-price">{formatPrice(vehicle.price)}</div>
+          <div className="modal-price">{formatPrice(vehicle.price)} <small>sample asking price</small></div>
           <p>{vehicle.description}</p>
           <div className="modal-spec-grid">
-            {[['Year', vehicle.year], ['Mileage', vehicle.mileage], ['Transmission', vehicle.transmission], ['Fuel', vehicle.fuel]].map(([label, value]) =>
+            {[['Body type', vehicle.type], ['Listed state', vehicle.location], ['Year', vehicle.year], ['Mileage', vehicle.mileage], ['Transmission', vehicle.transmission], ['Fuel', vehicle.fuel]].map(([label, value]) =>
               <div key={label}><small>{label}</small><strong>{value}</strong></div>
             )}
           </div>
-          <p className="disclaimer"><Check size={15} /> Vehicle details and availability should be confirmed with our team.</p>
+          <p className="disclaimer"><Check size={15} /> Sample listing. Ask about availability, documents, viewing appointments and collection or delivery.</p>
           <button className="primary-btn full-btn" onClick={() => onEnquire(vehicle)}> <MessageCircle size={17} /> Enquire about this vehicle</button>
         </div>
       </section>

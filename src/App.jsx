@@ -4,7 +4,17 @@ import Header from './components/Header'
 import VehicleCard from './components/VehicleCard'
 import VehicleModal from './components/VehicleModal'
 import EnquiryModal from './components/EnquiryModal'
-import { vehicles } from './data/vehicles'
+import { formatPrice, vehicles } from './data/vehicles'
+
+const states = ['Lagos', 'Oyo', 'Ogun']
+const budgetLimits = [40_000_000, 50_000_000, 100_000_000, 150_000_000]
+
+const buyerQuestions = [
+  ['What is the difference between the vehicle conditions?', 'Brand New means the vehicle is listed as new. Foreign Used (Tokunbo) means it was previously used abroad. Locally Used (Nigerian Used) means it was previously used in Nigeria. Ask for the mileage, ownership and service history before deciding.'],
+  ['What should I check before buying?', 'Ask for the chassis number (VIN), service history and applicable ownership, registration and customs documents. Request a viewing or independent inspection and confirm the final price and any additional fees before paying.'],
+  ['Can I collect my vehicle or request delivery?', 'Tell us whether you prefer garage collection or delivery in Lagos, Oyo or Ogun. Include your town or area so the team can confirm availability, timing and costs before you commit.'],
+  ['What if I cannot find the car I want?', 'Send an enquiry with your preferred make or body type, budget in naira, preferred condition and state. Mention any must-haves such as automatic transmission or room for a family.'],
+]
 
 const collections = ['All vehicles', 'Brand New', 'Foreign Used', 'Locally Used']
 
@@ -13,6 +23,8 @@ export default function App() {
   const [search, setSearch] = useState('')
   const [condition, setCondition] = useState('All vehicles')
   const [type, setType] = useState('All types')
+  const [location, setLocation] = useState('')
+  const [budget, setBudget] = useState('')
   const [expanded, setExpanded] = useState(false)
   const [sort, setSort] = useState('featured')
   const [favourites, setFavourites] = useState([])
@@ -21,17 +33,25 @@ export default function App() {
   const [enquiryVehicle, setEnquiryVehicle] = useState(null)
 
   const filtered = useMemo(() => {
+    const terms = search.toLowerCase().trim().split(/\s+/).filter(Boolean)
     let result = vehicles.filter(v => {
-      const matchesSearch = `${v.name} ${v.location} ${v.type} ${v.condition}`.toLowerCase().includes(search.toLowerCase())
+      const aliases = {
+        'Foreign Used': 'Tokunbo',
+        'Locally Used': 'Nigerian Used',
+      }
+      const searchable = `${v.year} ${v.name} ${v.location} ${v.type} ${v.condition} ${aliases[v.condition] ?? ''} ${v.transmission} ${v.fuel}`.toLowerCase()
+      const matchesSearch = terms.every(term => searchable.includes(term))
       const matchesCondition = condition === 'All vehicles' || v.condition === condition
       const matchesType = type === 'All types' || v.type === type
-      return matchesSearch && matchesCondition && matchesType
+      const matchesLocation = !location || v.location === location
+      const matchesBudget = !budget || v.price <= Number(budget)
+      return matchesSearch && matchesCondition && matchesType && matchesLocation && matchesBudget
     })
     if (sort === 'price-low') result = [...result].sort((a,b) => a.price-b.price)
     if (sort === 'price-high') result = [...result].sort((a,b) => b.price-a.price)
     if (sort === 'newest') result = [...result].sort((a,b) => b.year-a.year)
     return result
-  }, [search, condition, type, sort])
+  }, [search, condition, type, location, budget, sort])
 
   const previewSize = condition === 'All vehicles' ? 3 : 2
   const visibleVehicles = expanded ? filtered : filtered.slice(0, previewSize)
@@ -40,6 +60,8 @@ export default function App() {
     setSearch('')
     setCondition('All vehicles')
     setType('All types')
+    setLocation('')
+    setBudget('')
     setExpanded(false)
   }
 
@@ -54,7 +76,7 @@ export default function App() {
           <div className="hero-copy">
             <div className="eyebrow hero-eyebrow"><span /> A BETTER WAY TO FIND YOUR NEXT CAR</div>
             <h1>Good cars.<br /><em>Clear choices.</em></h1>
-            <p className="hero-lead">Find a vehicle that fits your life. Explore a considered selection of brand-new and pre-owned cars with Dennis Automobiles.</p>
+            <p className="hero-lead">Browse brand-new and used vehicles in Lagos, Oyo and Ogun. Search by model or filter by state and budget.</p>
             <div className="hero-actions">
               <a className="primary-btn" href="#inventory">Explore vehicles <ArrowUpRight size={17} /></a>
               <a className="text-link" href="#about">Discover our approach <ArrowRight size={16} /></a>
@@ -65,7 +87,7 @@ export default function App() {
             </div>
           </div>
           <div className="hero-visual">
-            <img src="https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1800&q=90" alt="Premium car photographed on a road" />
+            <img src="https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1440&q=78" alt="Premium car photographed on a road" />
             <div className="hero-image-caption"><span>THE RIGHT DRIVE STARTS HERE</span><span>01 / 03</span></div>
             <div className="hero-side-note">DRIVE WITH CONFIDENCE</div>
           </div>
@@ -81,7 +103,7 @@ export default function App() {
         <section className="inventory section-pad" id="inventory">
           <div className="section-heading">
             <div><div className="eyebrow">VEHICLE COLLECTIONS</div><h2>Find your kind<br />of <em>drive.</em></h2></div>
-            <p>From everyday comfort to something extraordinary, explore vehicles selected to meet different needs and different journeys.</p>
+            <p>Compare asking prices in naira and filter by condition, body type or state.</p>
           </div>
           <div className="collection-options" role="group" aria-label="Vehicle collections">
             {collections.map(collection => (
@@ -105,6 +127,14 @@ export default function App() {
               <div className="search-box"><Search size={16} /><input value={search} onChange={e => { setSearch(e.target.value); setExpanded(false) }} placeholder="Search vehicles" aria-label="Search vehicles" /></div>
               <select value={type} onChange={e => { setType(e.target.value); setExpanded(false) }} aria-label="Filter by vehicle type">
                 <option>All types</option><option>SUV</option><option>Sedan</option>
+              </select>
+              <select value={location} onChange={e => { setLocation(e.target.value); setExpanded(false) }} aria-label="Filter by state">
+                <option value="">All states</option>
+                {states.map(state => <option key={state}>{state}</option>)}
+              </select>
+              <select value={budget} onChange={e => { setBudget(e.target.value); setExpanded(false) }} aria-label="Maximum budget">
+                <option value="">Any budget</option>
+                {budgetLimits.map(limit => <option key={limit} value={limit}>Up to {formatPrice(limit)}</option>)}
               </select>
               <select value={sort} onChange={e => { setSort(e.target.value); setExpanded(false) }} aria-label="Sort vehicles">
                 <option value="featured">Featured</option><option value="newest">Newest first</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option>
@@ -131,7 +161,7 @@ export default function App() {
         </section>
 
         <section className="about-section" id="about">
-          <div className="about-image"><img src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1400&q=85" alt="Sleek vehicle detail" /><span>THE DETAILS MATTER.</span></div>
+          <div className="about-image"><img src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=960&q=75" loading="lazy" alt="Sleek vehicle detail" /><span>THE DETAILS MATTER.</span></div>
           <div className="about-copy">
             <div className="eyebrow">THE DENNIS APPROACH</div>
             <h2>Buying a car should feel <em>straightforward.</em></h2>
@@ -154,6 +184,20 @@ export default function App() {
             <div><span>01</span><CarFront /><h3>Explore</h3><p>Browse the collection and compare the vehicles that catch your eye.</p></div>
             <div><span>02</span><Headset /><h3>Enquire</h3><p>Ask about a vehicle, its details, availability or your preferred next step.</p></div>
             <div><span>03</span><MapPin /><h3>Arrange</h3><p>Discuss collection at the garage or request home delivery, subject to confirmation.</p></div>
+          </div>
+        </section>
+
+        <section className="buyer-guide section-pad" id="buyer-guide">
+          <div className="section-heading">
+            <div><h2>Buying and <em>delivery</em></h2></div>
+          </div>
+          <div className="buyer-questions">
+            {buyerQuestions.map(([question, answer]) => (
+              <details key={question}>
+                <summary>{question}</summary>
+                <p>{answer}</p>
+              </details>
+            ))}
           </div>
         </section>
 
