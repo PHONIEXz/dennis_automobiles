@@ -12,7 +12,7 @@
 .access .primary-btn,.member-welcome .primary-btn,.guest-cars .primary-btn { font-size:15px; justify-content:center; }
 .member-welcome { padding:clamp(34px,6vw,80px) 8%; }
 .member-welcome h1 { margin-top:14px; }
-.member-welcome > div:last-child,.access-links { display:flex; flex-wrap:wrap; gap:18px; align-items:center; font-size:14px; }
+.access-links { display:flex; flex-wrap:wrap; gap:18px; align-items:center; font-size:14px; }
 .guest-cars .vehicle-grid { margin:24px 0; }
 @media(max-width:1050px) {
   .site-header .nav { gap:14px; }
@@ -97,4 +97,28 @@
   .account-layout section { margin: 24px auto 0; width: 100%; }
   .account-layout p { font-size: 15px; margin: 8px 0 18px; }
   .account-layout label { margin-top: 14px; }
+}
+
+.welcome-actions {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  max-width:480px;
+  gap:12px;
+  margin-top:24px;
+}
+.member-welcome .welcome-actions a {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:9px;
+  padding:12px 8px;
+  min-height:48px;
+  border-radius:10px;
+  font-size:15px;
+  font-weight:700;
+}
+.welcome-actions .dashboard-link { background:#d5eee4; border:1px solid #96c6b5; }
+.welcome-actions .dashboard-link:hover { background:#c3e7d8; }
+@media (max-width:420px) {
+  .welcome-actions {grid-template-columns:1fr;gap:10px;margin-top:18px}
 }

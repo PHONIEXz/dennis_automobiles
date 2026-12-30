@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowLeft, ArrowRight, ArrowUpRight, Mail, UserRound, KeyRound } from 'lucide-react'
+import { ArrowLeft, ArrowRight, ArrowUpRight, CarFront, LayoutDashboard, Mail, UserRound, KeyRound } from 'lucide-react'
 import { vehicles } from '../data/vehicles'
 import './access.css'
 
@@ -95,13 +95,10 @@ export function MemberWelcome({ name }) {
   return <section className="member-welcome">
     <div className="eyebrow">Lagos · Oyo · Ogun</div>
     <h1>Welcome, {name}</h1>
-    <p>Browse by state, condition or budget. Open a listing to save it or arrange an inspection.</p>
-    <div>
-      <a className="primary-btn" href="/customer">View Dashboard <ArrowUpRight size={16} /></a>
-      <a href="/catalogue">Full catalogue</a>
-      <a href="/orders">My orders</a>
-      <a href="/compare">Compare vehicles</a>
-      <a href="/request-vehicle">Request a Vehicle</a>
-    </div>
+    <p>Find your next car or check your orders, reservations and inspections.</p>
+    <nav className="welcome-actions" aria-label="Customer shortcuts">
+      <a className="primary-btn" href="/catalogue"><CarFront size={18} /> Full Catalogue</a>
+      <a className="dashboard-link" href="/customer"><LayoutDashboard size={18} /> Customer Dashboard</a>
+    </nav>
   </section>
 }

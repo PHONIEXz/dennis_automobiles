@@ -28,7 +28,7 @@ export default function Header({ menuOpen, setMenuOpen, member }) {
       </nav>
       <div className="access-links">
         {member ? <>
-          <a href="/customer">View Dashboard</a>
+          <a href="/customer">Customer Dashboard</a>
           <button onClick={signOut}>Log out</button>
         </> : <>
           <a href="/login">Log in</a>
