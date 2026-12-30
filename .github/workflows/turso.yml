@@ -1,18 +1,15 @@
 name: Turso sandbox compatibility
 on:
   workflow_dispatch:
-  push:
-    branches: [milestone-4/hosted-turso]
-    paths: [.github/workflows/turso.yml, backend/**]
 permissions:
   contents: read
 concurrency:
-  group: turso-sandbox-arm
+  group: turso-sandbox
   cancel-in-progress: false
 jobs:
   compatibility:
-    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/milestone-4/hosted-turso'
-    runs-on: ubuntu-24.04-arm
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
     timeout-minutes: 10
     defaults:
       run:
