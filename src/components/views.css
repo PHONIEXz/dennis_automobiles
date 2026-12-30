@@ -14,3 +14,8 @@
 .verification details {border-top:1px solid #b6d7cc;padding:14px 0}
 .verification summary {font-weight:700;color:#16503d;cursor:pointer}
 .vehicle-card .vehicle-image-wrap img {object-fit:contain;background:#d9d9dd}
+
+.car-views .view-example {padding:14px;background:#e6f3ee;color:#143b30;border-radius:12px}
+.car-views .view-example p {margin:6px 0 0;color:#36554c}
+.shop .view-picker button {min-width:0;overflow-wrap:anywhere;font-size:clamp(12px,1.4vw,15px)}
+@media(max-width:360px){.view-picker{gap:4px}.shop .view-picker button{padding:1px;letter-spacing:-.4px}}
