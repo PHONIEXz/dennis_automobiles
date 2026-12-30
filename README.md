@@ -17,13 +17,13 @@ A React + Vite + Tailwind CSS frontend prototype for Dennis Automobiles.
 
 ## Important prototype limitations
 
-This is a frontend milestone, not a production dealership platform.
+The public site is a sample frontend. See the [separate backend setup](backend/README.md) for Milestone 04.
 
 - Vehicle records, prices, specifications, and images are sample/demo content. Replace them with client-approved inventory.
 - Set `VITE_DEALERSHIP_EMAIL` to enable the email draft and `VITE_DEALERSHIP_WHATSAPP` to enable WhatsApp (Nigerian number in +234 format). Use confirmed dealership contact details and rebuild after changing these public Vite settings.
 - The enquiry form uses `mailto:`. It does not save enquiries to a server or send them automatically.
-- Favourites are not persisted after refresh.
-- There is no authentication, database, admin dashboard, reservation backend, payment integration, or delivery calculation yet.
+- Favourites use browser storage per demo account.
+- Login, owner workflows, reservations and delivery estimates are simulations. Production authentication and payments are pending.
 - Do not publish the demo vehicle prices as real dealership offers.
 
 ## Requirements

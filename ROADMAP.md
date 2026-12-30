@@ -1,6 +1,6 @@
 # Dennis Automobiles — project development roadmap
 
-**Milestone 3.5 complete for the sample frontend.** Next is Milestone 04, backend and database implementation. Milestone 03 content verification continues alongside it.
+**Milestone 3.5 complete for the sample frontend.** Milestone 04 is underway. See the [backend setup and tests](backend/README.md). Milestone 03 content verification continues alongside it.
 
 ## Business and product
 
@@ -13,8 +13,8 @@ The client reviewed the first prototype and asked for a more colourful site. Kee
 | Area | Current or proposed choices |
 |---|---|
 | Frontend | HTML5, CSS3, JavaScript, React, Vite and Lucide React |
-| Proposed API | Node.js, Express, REST, Zod validation and bcrypt password hashing |
-| Proposed database | Prisma ORM and Turso, subject to compatibility testing |
+| API foundation | Node.js, Express and Zod. REST resources and password hashing to follow |
+| Database | Prisma with local libSQL verified. Hosted Turso evaluation pending |
 | Development and hosting | Visual Studio Code, Git, GitHub, Git Bash, Windows PowerShell, external 640 GB SSD and Vercel |
 | Proposed domain | dennisautos.com.ng |
 
@@ -26,7 +26,7 @@ The client reviewed the first prototype and asked for a more colourful site. Kee
 | 02 · Visual identity | Completed | Brought the Version 1 design into Version 2 for review. Integrated the transparent logo and favicon, updated navigation and footer, and tested mobile and desktop widths. Applied the logo palette and added collections with “See more”. Approved after phone review and merged into Version 2 main. |
 | 03 · Nigerian localisation | In progress | Use Nigerian English, naira prices, local telephone formats and vehicle-specific WhatsApp enquiries. Support state filters and Brand New, Foreign Used and Locally Used classifications. Add authentic vehicle photos, collection and delivery details, and optimise images for mobile data. |
 | 3.5 · Catalogue and buyer experience | Sample frontend complete | Buyer and local owner walkthroughs passed in Chromium. See the review below for scope and limitations. |
-| 04 · Backend and database | Design started | Design the REST API, test Prisma with Turso, configure persistent vehicle, customer and enquiry records, select image storage and implement server-side validation and error handling. |
+| 04 · Backend and database | In progress | Design the REST API, test Prisma with Turso, configure persistent vehicle, customer and enquiry records, select image storage and implement server-side validation and error handling. |
 | 05 · Customer accounts | Pending | Registration, login, password hashing and recovery, session management, profiles, saved vehicles and enquiry, purchase and reservation history. |
 | 06 · Administration | Pending | Separate owner app for inventory, pricing, customers, enquiries, inspections, sourcing, orders, reservations, fulfilment, support, analytics, finances, settings and audit history. |
 | 07 · Reservations and fulfilment | Pending | Verify prior dealership use and eligibility. The owner approves or rejects requests. Enforce a maximum 30-day reservation, expire holds and update availability. Support garage collection, home delivery, order tracking and notifications. |
@@ -90,7 +90,7 @@ Nine sample listings start at ₦8.5m. Seven are available, one reserved and one
 
 Repeat the [buyer regression checks](qa/walkthrough.py) with Python Playwright and Chromium installed. Run `npm run build`, start `npm run preview` and run `python qa/walkthrough.py` in another terminal. Set PREVIEW_URL if the port differs from 4173.
 
-These checks used Chromium viewport emulation and sample records. Physical phones, Safari, cross-browser testing, real inventory and authenticated buyer-to-owner synchronisation still need verification before launch. Begin Milestone 04 with data models, API contracts and a Prisma/Turso compatibility test.
+These checks used Chromium viewport emulation and sample records. Physical phones, Safari, cross-browser testing, real inventory and authenticated buyer-to-owner synchronisation still need verification before launch. Backend work is tracked below.
 
 ### Milestone 03 content checks continuing alongside development
 
@@ -196,10 +196,15 @@ The customer site has no administration routes in the revised build. The separat
 
 The public landing page and internal page layouts have been reviewed. Use cool green, blue, silver and charcoal for the main interface. Keep cream out of page backgrounds, banners and dashboard cards. Carry forward verified dealership content and contacts as they become available.
 
-1. Prove the proposed Prisma and Turso setup with a disposable database. Apply a migration, create and read a sample vehicle, and verify that a failed write leaves no partial records. Document the local and hosted connection settings before choosing the production database.
-2. Store vehicle records with separate listing status, condition and state fields. Use whole naira amounts and a stable listing ID. Store enquiry records separately with an optional vehicle reference and contact details supplied by the sender.
-3. Deliver an authenticated customer inventory API with search, condition, state, body type, maximum price, sorting and pagination. Expose only teaser fields through a separate public endpoint. Keep full records out of public bundles. Enforce session and role checks on the server.
-4. Add enquiry submission with server-side validation and clear feedback. Verify persistence and error handling on the preview deployment. Owner viewing and editing of private enquiries will require server-side access controls as part of the administrator milestone.
+- [x] Independent Express service with configuration validation, health and readiness checks. Customer and owner demos remain separate.
+- [x] Initial Prisma schema and migration for customers, listings, media, enquiries, sourcing requests, follow-up events, proposals and inspections. Separate listing status, condition and state. Whole-naira prices and optional enquiry links.
+- [x] Local Prisma 6.19.2 and libSQL adapter checks passed on Node 24. Verified migration and repeat deployment, schema alignment, create and read after reconnect, invalid references, duplicate rejection, rollback and inspection linkage. Both local test cases passed.
+- [ ] Hosted Turso test skipped because no sandbox credentials were configured. Run the opt-in probe in [backend setup](backend/README.md), then assess concurrency, backups and costs before committing to the production database.
+
+### Next backend work
+
+- [ ] Deliver an authenticated customer inventory API with search, condition, state, body type, maximum price, sorting and pagination. Expose only teaser fields through a separate public endpoint. Keep full records out of public bundles. Enforce session and role checks on the server.
+- [ ] Add enquiry submission with server-side validation and clear feedback. Verify persistence and error handling on the preview deployment. Owner viewing and editing of private enquiries will require server-side access controls as part of the administrator milestone.
 
 ## Milestone 3.5 · Merged buyer tools
 

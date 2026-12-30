@@ -1,0 +1,169 @@
+generator client {
+  provider   = "prisma-client-js"
+  engineType = "client"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+enum ListingStatus {
+  DRAFT
+  AVAILABLE
+  RESERVED
+  SOLD
+  ARCHIVED
+}
+
+enum Condition {
+  BRAND_NEW
+  FOREIGN_USED
+  LOCALLY_USED
+}
+
+enum Region {
+  LAGOS
+  OGUN
+  OYO
+}
+
+model Vehicle {
+  id           String         @id @default(cuid())
+  make         String
+  model        String
+  year         Int
+  bodyType     String
+  condition    Condition
+  state        Region
+  town         String
+  priceNaira   BigInt
+  status       ListingStatus  @default(DRAFT)
+  mileageKm    Int?
+  fuel         String?
+  transmission String?
+  description  String?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime       @updatedAt
+  media        VehicleMedia[]
+  enquiries    Enquiry[]
+  inspections  Inspection[]
+  proposals    Proposal[]
+
+  @@index([status, state, priceNaira])
+  @@index([make, model])
+}
+
+model VehicleMedia {
+  id        String  @id @default(cuid())
+  vehicleId String
+  vehicle   Vehicle @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+  objectKey String  @unique
+  caption   String
+  position  Int
+
+  @@unique([vehicleId, position])
+}
+
+model Customer {
+  id          String           @id @default(cuid())
+  name        String
+  email       String           @unique
+  createdAt   DateTime         @default(now())
+  requests    VehicleRequest[]
+  inspections Inspection[]
+  enquiries   Enquiry[]
+}
+
+model Enquiry {
+  id         String    @id @default(cuid())
+  vehicleId  String?
+  vehicle    Vehicle?  @relation(fields: [vehicleId], references: [id], onDelete: SetNull)
+  customerId String?
+  customer   Customer? @relation(fields: [customerId], references: [id], onDelete: SetNull)
+  senderName String
+  contact    String
+  message    String
+  createdAt  DateTime  @default(now())
+  resolvedAt DateTime?
+
+  @@index([vehicleId, createdAt])
+  @@index([resolvedAt, createdAt])
+}
+
+enum RequestStatus {
+  RECEIVED
+  SOURCING
+  MATCHED
+  CLOSED
+}
+
+model VehicleRequest {
+  id             String         @id @default(cuid())
+  customerId     String
+  customer       Customer       @relation(fields: [customerId], references: [id])
+  retryKey       String
+  vehicle        String
+  preferredYears String?
+  condition      Condition?
+  state          Region
+  town           String?
+  budgetNaira    BigInt
+  preferences    String?
+  flexibility    String?
+  timing         String?
+  contact        String
+  channel        String
+  consentAt      DateTime
+  status         RequestStatus  @default(RECEIVED)
+  followUpAt     DateTime?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+  proposals      Proposal[]
+  events         RequestEvent[]
+
+  @@unique([customerId, retryKey])
+  @@unique([id, customerId])
+  @@index([status, followUpAt])
+}
+
+model RequestEvent {
+  id        String         @id @default(cuid())
+  requestId String
+  request   VehicleRequest @relation(fields: [requestId], references: [id])
+  status    RequestStatus
+  note      String?
+  createdAt DateTime       @default(now())
+
+  @@index([requestId, createdAt])
+}
+
+model Proposal {
+  requestId   String
+  customerId  String
+  vehicleId   String
+  request     VehicleRequest @relation(fields: [requestId, customerId], references: [id, customerId])
+  vehicle     Vehicle        @relation(fields: [vehicleId], references: [id])
+  createdAt   DateTime       @default(now())
+  inspections Inspection[]
+
+  @@id([requestId, customerId, vehicleId])
+}
+
+model Inspection {
+  id          String    @id @default(cuid())
+  customerId  String
+  customer    Customer  @relation(fields: [customerId], references: [id])
+  vehicleId   String
+  vehicle     Vehicle   @relation(fields: [vehicleId], references: [id])
+  requestId   String?
+  proposal    Proposal? @relation(fields: [requestId, customerId, vehicleId], references: [requestId, customerId, vehicleId], onDelete: Restrict, onUpdate: NoAction)
+  preferredAt DateTime
+  area        String
+  channel     String
+  confirmedAt DateTime?
+  cancelledAt DateTime?
+  createdAt   DateTime  @default(now())
+
+  @@index([customerId, preferredAt])
+}
