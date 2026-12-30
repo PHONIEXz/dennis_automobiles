@@ -1,4 +1,4 @@
-import { vehicles } from './vehicles'
+import { vehicles } from './vehicles.js'
 
 // Illustrative towns and curated groups for the sample listings only.
 const samples = {

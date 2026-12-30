@@ -1,6 +1,6 @@
 # Dennis Automobiles backend
 
-This independent Node package keeps database credentials and dependencies out of the Vite project. The public demo and local owner preview still use samples. No buyer or owner data routes are mounted.
+This independent Node package keeps database credentials and dependencies out of the Vite project. The public demo and local owner preview still use samples. The inventory API is ready for local testing. The website is still independent of these endpoints.
 
 ## Local setup
 
@@ -10,11 +10,31 @@ Use Node 24 LTS. From backend, copy .env.example to .env and run these commands 
 npm ci
 npm run generate
 npm run migrate
+npm run seed
 npm test
 npm start
 ```
 
 The CLI uses DATABASE_URL=file:./dev.db relative to prisma/schema.prisma. The preparation script opens that file without truncation. The runtime uses the same path. Keep the file and credentials outside version control. The server listens on loopback port 4000. GET /health checks the process. GET /ready returns 503 until Vehicle is readable.
+
+## Local inventory API
+
+Use a dedicated local file. The optional seed imports nine fictional listings with stable IDs and six media references each. It leaves existing IDs unchanged. Run from the full repository so the sample modules in src/data are present.
+
+For protected routes, generate two separate random values with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"` twice. Set LOCAL_CUSTOMER_TOKEN and LOCAL_OWNER_TOKEN in backend/.env before starting. Keep both server-side. Send one as an Authorization bearer token in a local HTTP client. No tokens means no access to protected routes. Server-side demo grants expire one hour after startup and are disabled for production and hosted databases. Rotate the values before restarting to revoke previous credentials. These grants are temporary until account sessions and owner MFA are implemented.
+
+| Endpoint | Access and response |
+| --- | --- |
+| GET /api/v1/public/vehicles | At most six available listings with ID, make, model, year, priceNaira and one media reference. Ignores query parameters. |
+| GET /api/v1/vehicles | Customer or owner. Returns items, total, page, limit and pages. Customers see available, reserved and sold vehicles only. |
+| GET /api/v1/vehicles/:id | Same access. Includes ordered media. Hidden or missing listings return 404 for customers. |
+| PATCH /api/v1/vehicles/:id/availability | Owner only. Send JSON such as `{"expectedStatus":"AVAILABLE","status":"RESERVED"}`. A stale or disallowed change returns 409. |
+
+Example search — `/api/v1/vehicles?q=Toyota&state=LAGOS&condition=LOCALLY_USED&maxPrice=12000000&sort=priceAsc&page=1&limit=12`
+
+Search words can match different fields. Exact filters include make, model, bodyType, town, transmission, fuel, state, condition and status. Use uppercase schema enums such as OYO, FOREIGN_USED and AVAILABLE. Inclusive ranges use from and to for model years, minPrice and maxPrice for whole naira, and maxMileage for kilometres. Prices are returned as decimal strings. Sort by newest, priceAsc, priceDesc, yearAsc, yearDesc or mileageAsc. Ties use ascending ID. Pages start at 1 with 12 rows by default and a maximum of 50. Invalid filters return 400, missing or expired credentials 401 and insufficient privileges 403.
+
+Drafts can be published or archived. Available vehicles can be reserved, sold or archived. Reservations can be released or marked sold. Sold vehicles can be archived. Restoring an archive returns it to draft. This changes listing visibility only. Reservation approvals, expiry and sale records remain separate future work.
 
 ## Boundaries
 

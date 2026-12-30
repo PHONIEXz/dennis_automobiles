@@ -1,4 +1,4 @@
-import { listingDetails } from './listingDetails'
+import { listingDetails } from './listingDetails.js'
 const listings = [
   {
     id: 1, illustratedVariant: '3.0L inline-six', name: 'Mercedes-Benz GLE 450', year: 2022, condition: 'Foreign Used',

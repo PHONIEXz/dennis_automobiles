@@ -1,6 +1,7 @@
+import { inventory } from './inventory.js'
 import express from 'express'
 
-export function createApp(db) {
+export function createApp(db, sessions = []) {
   const app = express()
   app.disable('x-powered-by')
   app.use(express.json({ limit: '32kb' }))
@@ -13,6 +14,7 @@ export function createApp(db) {
       res.status(503).json({ status: 'unavailable' })
     }
   })
+  app.use('/api/v1', inventory(db, sessions))
   app.use((_req, res) => res.status(404).json({ error: 'Not found' }))
   app.use((error, _req, res, _next) => {
     const code = [400,413,415].includes(error.status) ? error.status : 500
