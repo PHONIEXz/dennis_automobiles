@@ -31,10 +31,14 @@
 .account-page {
   min-height: 100dvh;
   background: linear-gradient(125deg, #edf8f2, #f4f9fb);
-  padding: 0 5vw 32px;
+  padding: 0 5vw;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(76px, 1fr) auto minmax(76px, 1fr);
 }
-.account-page header, .account-layout { max-width: 1180px; margin: auto; }
+.account-page header, .account-layout { width: 100%; max-width: 1040px; margin-inline: auto; }
 .account-page header {
+  align-self: start;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -63,7 +67,7 @@
   align-self: stretch;
 }
 .account-brand img { width: 88%; height: auto; object-fit: contain; }
-.account-layout section { width: min(100%, 410px); margin: 36px auto; min-width: 0; }
+.account-layout section { width: 100%; margin: 36px auto; min-width: 0; }
 .account-layout h1 { font: 800 clamp(28px, 3.4vw, 40px)/1.14 Manrope, sans-serif; letter-spacing: -.045em; }
 .account-layout p { margin: 12px 0 26px; color: #506259; line-height: 1.55; }
 .account-layout label { display: block; font-size: 14px; font-weight: 700; margin-top: 18px; }
@@ -98,7 +102,7 @@
 .account-layout footer { text-align: center; font-size: 14px; margin-top: 22px; }
 .account-layout footer a { font-weight: 800; color: var(--green); margin-left: 4px; }
 @media(max-width: 840px) {
-  .account-page { padding-inline: 6vw; }
+  .account-page { padding-inline: 6vw; grid-template-rows: minmax(68px, 1fr) auto minmax(68px, 1fr); }
   .account-page header, .account-layout { max-width: 510px; }
   .account-page header { padding: 12px 0; }
 
