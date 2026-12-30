@@ -1,13 +1,16 @@
 import { vehicles } from './vehicles'
 
-// Illustrative towns and curated groups for the six sample listings only.
+// Illustrative towns and curated groups for the sample listings only.
 const samples = {
   1: ['Lekki', 'Recent arrivals', 'Executive', 'Luxury'],
   2: ['Ibadan', 'Family cars', 'Executive', 'Fuel-efficient'],
   3: ['Ikeja', 'Luxury'],
   4: ['Abeokuta', 'Recent arrivals', 'Family cars', 'Luxury'],
   5: ['Ogbomoso', 'First cars', 'Family cars', 'Fuel-efficient'],
-  6: ['Lekki', 'Executive', 'Family cars']
+  6: ['Lekki', 'Executive', 'Family cars'],
+  7: ['Ikeja', 'First cars', 'Fuel-efficient'],
+  8: ['Ibadan', 'First cars', 'Recent arrivals'],
+  9: ['Sagamu', 'Recent arrivals', 'Family cars']
 }
 export const stock = vehicles.map(car => {
   const [town,...groups] = samples[car.id] || []

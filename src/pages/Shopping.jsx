@@ -1,3 +1,4 @@
+import CarViews, { VehicleChecks } from '../components/CarViews'
 import { stock, unique, years, collections, matches } from '../data/catalogue'
 import Filters from '../components/Filters'
 import { Orders } from '../components/Order'
@@ -110,7 +111,7 @@ export function Catalogue() {
   const requestLink = '/request-vehicle?' + suffix
   return <Shell>
     <div className="shop-intro">
-      <div><p>Lagos · Oyo · Ogun</p><h1>Vehicle catalogue</h1></div>
+      <div><p>Lagos · Oyo · Ogun · AI illustrations</p><h1>Vehicle catalogue</h1></div>
       <a className="light-btn" href={requestLink}>Request a Vehicle <ArrowUpRight size={17} /></a>
     </div>
     <div className="shop-row">
@@ -162,10 +163,7 @@ export function Listing() {
   return <Shell>
     <a href={'/catalogue?' + query({...initial, returnY:params.get('returnY')})}>← Back to catalogue</a>
     <article className="shop-detail">
-      <div>
-        <img src={car.image} alt="Illustrative vehicle photograph" />
-        <p>Sample listing · Illustrative photograph</p>
-      </div>
+      <CarViews car={car} />
       <div>
         <p>{stock.find(v=>v.id===car.id)?.town} · {car.location} State · {car.condition}</p>
         <h1>{car.year} {car.name}</h1>
@@ -183,6 +181,7 @@ export function Listing() {
         <Inspection car={car} />
       </div>
     </article>
+    <VehicleChecks car={car} />
     <div className="shop-panel">
       <h2>Before you arrange a viewing</h2>
       <p>Confirm availability, engine size, drivetrain and fuel consumption. Ask for the inspection report, known faults, service history and relevant customs and registration documents. These details await verification.</p>
