@@ -17,3 +17,16 @@
 .order-dialog select { padding: 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); font-size: 16px; }
 .order-dialog button { width: 100%; justify-content: center; min-height: 44px; margin-top: 8px; }
 .order-close, .order-dialog a { color: var(--green); font-weight: 700; }
+
+.reserve-button { width:100%; min-height:44px; background:#e5f3ec; color:var(--green); border:1px solid var(--line); border-radius:6px; font-weight:700; font-size:14px; margin-bottom:12px; }
+.order-dialog input { border:1px solid var(--line); padding:10px; border-radius:6px; font-size:16px; }
+.filter-bar { margin:20px 0; }
+.filter-line { display:flex; gap:10px; }
+.filter-line label, .filter-line button { display:flex; align-items:center; gap:10px; background:#f8fcfa; color:var(--green); border:1px solid var(--line); border-radius:10px; padding:0 14px; min-height:50px; }
+.filter-line label { flex:1; min-width:0; }
+.filter-line label:focus-within { outline:2px solid var(--green); }
+.filter-line label input { min-width:0; width:100%; background:transparent; border:0; padding:0; outline:none; color:var(--charcoal); font-size:16px; }
+.filter-line button[aria-expanded=true] { background:#d9efe3; }
+.filter-panel:not([hidden]) { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr)); gap:10px; padding:14px; margin-top:8px; border-radius:10px; background:#edf6f1; border:1px solid var(--line); }
+.filter-panel select,.filter-panel button { min-width:0; border:1px solid var(--line); border-radius:7px; padding:9px; background:#f8fcfa; min-height:44px; font-size:15px; }
+.filter-panel button:last-child { background:var(--green); color:white; }

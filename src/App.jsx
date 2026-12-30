@@ -1,3 +1,4 @@
+import Filters from './components/Filters'
 import { customer, Featured, MemberWelcome } from './pages/Access'
 import { useMemo, useState } from 'react'
 import { ArrowDown, ArrowRight, ArrowUpRight, ShieldCheck, MapPin, CarFront, Headset, Search, SlidersHorizontal, CheckCircle2 } from 'lucide-react'
@@ -111,26 +112,12 @@ export default function App() {
             <div><div className="eyebrow">VEHICLE COLLECTIONS</div><h2>Find your kind<br />of <em>drive.</em></h2></div>
             <p>Compare asking prices in naira and filter by condition, body type or state.</p>
           </div>
-          <div className="collection-options" role="group" aria-label="Vehicle collections">
-            {collections.map(collection => (
-              <button
-                key={collection}
-                type="button"
-                className="collection-option"
-                aria-pressed={condition === collection}
-                onClick={() => {
-                  setCondition(collection)
-                  setExpanded(false)
-                }}
-              >
-                {collection}
-              </button>
-            ))}
-          </div>
-          <div className="inventory-toolbar">
-            <div className="inventory-count" role="status">Showing <span>{visibleVehicles.length}</span> of {filtered.length} {filtered.length === 1 ? 'vehicle' : 'vehicles'}</div>
-            <div className="filter-controls">
-              <div className="search-box"><Search size={16} /><input value={search} onChange={e => { setSearch(e.target.value); setExpanded(false) }} placeholder="Search vehicles" aria-label="Search vehicles" /></div>
+          <Filters value={search} onSearch={value => { setSearch(value); setExpanded(false) }}
+            count={[condition !== 'All vehicles', type !== 'All types', location, budget, sort !== 'featured'].filter(Boolean).length}
+            reset={() => { resetFilters(); setSearch(search); setSort('featured') }}>
+              <select value={condition} onChange={e => { setCondition(e.target.value); setExpanded(false) }} aria-label="Condition">
+                {collections.map(item => <option key={item}>{item}</option>)}
+              </select>
               <select value={type} onChange={e => { setType(e.target.value); setExpanded(false) }} aria-label="Filter by vehicle type">
                 <option>All types</option><option>SUV</option><option>Sedan</option>
               </select>
@@ -145,8 +132,8 @@ export default function App() {
               <select value={sort} onChange={e => { setSort(e.target.value); setExpanded(false) }} aria-label="Sort vehicles">
                 <option value="featured">Featured</option><option value="newest">Newest first</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option>
               </select>
-            </div>
-          </div>
+          </Filters>
+          <div className="inventory-count" role="status">Showing {visibleVehicles.length} of {filtered.length} vehicles</div>
           {filtered.length ? <div className="vehicle-grid" id="vehicle-results">
             {visibleVehicles.map(vehicle => <VehicleCard key={vehicle.id} vehicle={vehicle} favourite={favourites.includes(vehicle.id)} onFavourite={toggleFavourite} onView={car => window.location.assign('/vehicles/' + car.id)} />)}
           </div> : <div className="empty-state"><SlidersHorizontal size={26} /><h3>No matching vehicles</h3><p>Try changing your search or filters.</p><button className="text-link" onClick={resetFilters}>Clear filters <ArrowRight size={16}/></button></div>}

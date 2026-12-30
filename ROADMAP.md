@@ -52,7 +52,17 @@ The deployed frontend uses sample vehicles and a shared demo code. Real accounts
 
 - [ ] Milestones 04–05 · Enforce customer access on all full inventory, detail and booking routes and APIs, including shared links. Verify guest, signed-in, expired-session and sign-out behaviour. Staff routes require separate authorisation. Rate-limit inspection requests and prevent duplicate submissions. Retain the returning-customer eligibility rule for reservations.
 
-### Remaining frontend work before Milestone 04 implementation\n\nStart with catalogue discovery. Use labelled samples to review each flow while dealership content is being verified.
+### Orders and reservations · Version 2
+
+- [x] Approved frontend preview. Wider search and a single filter menu, direct ordering, delivery or collection selection and My Orders.
+- [x] Returning-customer demo. Review a 1–30 day reservation request, view its reference and cancel it. No live holds or charges.
+- [ ] Customer dashboard review in progress. Show latest orders and pending requests together, separate cancellations and provide quick access to both histories.
+- [ ] Review administrator order and reservation queues with sample records before the final walkthrough.
+- [ ] Milestones 04–07. Replace tab storage with authenticated records, enforce eligibility and availability, and connect approvals, expiry and fulfilment to customer updates.
+
+### Remaining frontend work before Milestone 04 implementation
+
+Start with catalogue discovery. Use labelled samples to review each flow while dealership content is being verified.
 
 - [ ] Catalogue discovery. Turn the existing price filters into browseable collections under ₦10m, ₦20m and ₦50m with counts where stock permits, recent arrivals, first cars, family, executive, luxury and fuel-efficient collections. Add town where supplied, year range, fuel and transmission filters. Restore scroll position with search and filters.
 - [ ] Listing detail. Support multi-image galleries, optional video, engine, drivetrain, sourced consumption, inspection findings, known faults, service and ownership history, document status, fee breakdown and fulfilment information. Show unverified fields explicitly. Demonstrate Available, Reserved and Sold with alternatives and sourcing links.

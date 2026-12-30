@@ -5,7 +5,7 @@ import './access.css'
 
 const sessionKey = 'dennis-demo-customer'
 const accountKey = 'dennis-demo-profile'
-const sample = { name: 'Tomi', email: 'tomi@example.com' }
+const sample = { name: 'Tomi', email: 'tomi@example.com', returning: true }
 
 function read(key) {
   try {
@@ -37,7 +37,7 @@ export function Access({ signup = false, destination = '/home' }) {
     if (!signup && email !== account.email) return setError('Use the demo email shown above or sign up in this tab.')
     if (data.get('code') !== '246810') return setError('Use the six-digit demo code 246810.')
     try {
-      const profile = JSON.stringify({ name, email })
+      const profile = JSON.stringify({ name, email, returning: !signup && account.returning === true })
       if (signup) sessionStorage.setItem(accountKey, profile)
       sessionStorage.setItem(sessionKey, profile)
       location.replace(destination)
@@ -102,6 +102,7 @@ export function MemberWelcome({ name }) {
     <div>
       <a className="primary-btn" href="/customer">View Dashboard <ArrowUpRight size={16} /></a>
       <a href="/catalogue">Full catalogue</a>
+      <a href="/orders">My orders</a>
       <a href="/compare">Compare vehicles</a>
       <a href="/request-vehicle">Request a Vehicle</a>
     </div>

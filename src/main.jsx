@@ -4,13 +4,14 @@ import App from './App.jsx'
 import './styles.css'
 import { AdminPage, CustomerPage } from './pages/InternalPages.jsx'
 
-import { ComparePage, Catalogue, Listing, VehicleRequest } from './pages/Shopping.jsx'
+import { OrderPage, ComparePage, Catalogue, Listing, VehicleRequest } from './pages/Shopping.jsx'
 
 import { Access, customer } from './pages/Access.jsx'
 
 const path = window.location.pathname.replace(/\/$/, '')
 const pages = {
   '/home': ['Customer home', App],
+  '/orders': ['My orders', OrderPage],
   '/compare': ['Compare vehicles', ComparePage],
   '/catalogue': ['Vehicle catalogue', Catalogue],
   '/request-vehicle': ['Request a Vehicle', VehicleRequest],
@@ -20,7 +21,7 @@ const [title, Page] = pages[path.startsWith('/vehicles/') ? '/vehicles' : path] 
 const signedIn = customer()
 const authPage = path === '/login' || path === '/signup'
 const requested = new URLSearchParams(location.search).get('next') || '/home'
-const validRoute = /^\/(home|catalogue|compare|customer|request-vehicle|vehicles\/\d+)(\?.*)?$/
+const validRoute = /^\/(home|orders|catalogue|compare|customer|request-vehicle|vehicles\/\d+)(\?.*)?$/
 const next = validRoute.test(requested) ? requested : '/home'
 const query = new URLSearchParams(location.search)
 query.delete('_vercel_share')

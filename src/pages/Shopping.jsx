@@ -1,3 +1,5 @@
+import Filters from '../components/Filters'
+import { Orders } from '../components/Order'
 import Order from '../components/Order'
 import { Comparison, Recent, Inspection, useRecent } from './BuyerTools'
 import { useState, useEffect } from 'react'
@@ -22,6 +24,7 @@ function Shell({ children }) {
     <header className="shop-nav">
       <a href="/"><img src="/dennis-logo.webp" alt="Dennis Automobiles home" /></a>
       <a href="/catalogue">Catalogue</a>
+      <a href="/orders">Orders</a>
       <a href="/customer"><Heart size={17} /> Saved</a>
     </header>
     <main>{children}</main>
@@ -33,6 +36,17 @@ function Choices({ label, value, options, change }) {
     <option value="">{label}</option>
     {options.map(item => <option key={item} value={item}>{typeof item === 'number' && item > 10000 ? 'Up to ' + formatPrice(item) : item}</option>)}
   </select>
+}
+
+export function OrderPage() {
+  return <Shell>
+    <section className="shop-panel">
+      <h1>My orders</h1>
+      <p>Demo orders saved in this tab</p>
+      <Orders />
+      <a href="/catalogue">Browse vehicles →</a>
+    </section>
+  </Shell>
 }
 
 export function ComparePage() {
@@ -72,8 +86,9 @@ export function Catalogue() {
       <a href="/compare">Compare vehicles ↗</a>
       <a href="#recent">Recently viewed ↓</a>
     </div>
-    <div className="shop-filters">
-      <label><Search size={18} /><input type="search" aria-label="Search vehicles" placeholder="Try Toyota, Tokunbo or Oyo" value={filters.q} onChange={e => change('q')(e.target.value)} /></label>
+    <Filters value={filters.q} onSearch={change('q')}
+      count={fields.filter(key => key !== 'q' && filters[key]).length}
+      reset={() => update({ ...Object.fromEntries(fields.map(key => [key, ''])), q: filters.q })}>
       <Choices label="All makes" options={makes} value={filters.make} change={change('make')} />
       <Choices label="All states" options={states} value={filters.state} change={change('state')} />
       <Choices label="Any budget" options={budgets} value={filters.budget} change={change('budget')} />
@@ -81,7 +96,7 @@ export function Catalogue() {
       <Choices label="Body type" options={['SUV', 'Sedan']} value={filters.type} change={change('type')} />
       <Choices label="Model year" options={[...new Set(vehicles.map(car => car.year))].sort().reverse()} value={filters.year} change={change('year')} />
       <Choices label="Featured" options={['Lowest price', 'Highest price', 'Newest model']} value={filters.sort} change={change('sort')} />
-    </div>
+    </Filters>
     <div className="shop-row"><span role="status">{results.length} sample {results.length === 1 ? 'listing' : 'listings'}</span>
       <button onClick={() => update(Object.fromEntries(fields.map(key => [key, ''])))}>Clear filters</button>
     </div>
