@@ -25,7 +25,7 @@ The client reviewed the first prototype and asked for a more colourful site. Kee
 | 01 · Foundation | Completed | Established the dealership model, requirements and frontend stack. Delivered the first responsive catalogue with search, filtering, vehicle details and an enquiry interface. Created the repository and deployed the prototype. |
 | 02 · Visual identity | Completed | Brought the Version 1 design into Version 2 for review. Integrated the transparent logo and favicon, updated navigation and footer, and tested mobile and desktop widths. Applied the logo palette and added collections with “See more”. Approved after phone review and merged into Version 2 main. |
 | 03 · Nigerian localisation | In progress | Use Nigerian English, naira prices, local telephone formats and vehicle-specific WhatsApp enquiries. Support state filters and Brand New, Foreign Used and Locally Used classifications. Add authentic vehicle photos, collection and delivery details, and optimise images for mobile data. |
-| 3.5 · Catalogue and buyer experience | In preview | Build the catalogue, shareable vehicle pages, sourcing requests, comparison and inspection flows. Review the customer and staff experience on phones and desktops. |
+| 3.5 · Catalogue and buyer experience | In progress | Build the catalogue, shareable vehicle pages, sourcing requests, comparison and inspection flows. Review the customer and staff experience on phones and desktops. |
 | 04 · Backend and database | Design started | Design the REST API, test Prisma with Turso, configure persistent vehicle, customer and enquiry records, select image storage and implement server-side validation and error handling. |
 | 05 · Customer accounts | Pending | Registration, login, password hashing and recovery, session management, profiles, saved vehicles and enquiry, purchase and reservation history. |
 | 06 · Administration | Pending | Give authorised staff tools for listings, availability, pricing, customers, enquiries, reservations, sales, deliveries and analytics. Define business and technical roles, enforce access controls and record administrative activity. |
@@ -33,6 +33,23 @@ The client reviewed the first prototype and asked for a more colourful site. Kee
 | 08 · Payments | Deferred | Once core operations are tested, select a provider and establish policies. Implement deposits, full payments, verification, transaction records, receipts and refunds. Test payment security and processing. |
 | 09 · Security and quality | Pending | Review account, API, database and admin security. Validate inputs, apply rate limits, assess vulnerabilities, test backups and monitor errors. Check accessibility, performance, mobile and cross-browser behaviour and SEO. Prepare privacy and terms documents and review applicable Nigerian data protection requirements. |
 | 10 · Production launch | Pending | Register and configure the domain. Deploy the production database and backend, upload verified inventory, configure administrators, train the owner and complete acceptance testing. Obtain client approval, launch, monitor and maintain the service. |
+
+## Milestone 3.5 · Delivery checklist
+
+**Merged into main** — [Catalogue and sourcing requests #4](https://github.com/PHONIEXz/dennis_automobiles/pull/4) and [buyer tools #5](https://github.com/PHONIEXz/dennis_automobiles/pull/5).
+
+- [x] Dedicated catalogue, state and naira budget filters, local search terms, shareable vehicle pages, WhatsApp sharing and saved vehicles.
+- [x] Sample sourcing request with prefilled preferences, review, editing and a local reference.
+- [x] Two-vehicle comparison, price difference, recent history and inspection request and cancellation in the current tab.
+
+**Remaining frontend work before Milestone 04 implementation**
+
+- [ ] Catalogue discovery. Add budget collections with counts where stock permits, recent arrivals, first cars, family, executive, luxury and fuel-efficient collections. Add town where supplied, year range, fuel and transmission filters. Restore scroll position with search and filters.
+- [ ] Listing detail. Support multi-image galleries, optional video, engine, drivetrain, sourced consumption, inspection findings, known faults, service and ownership history, document status, fee breakdown and fulfilment information. Show unverified fields explicitly. Demonstrate Available, Reserved and Sold with alternatives and sourcing links.
+- [ ] Request workflow. Add consent to follow up, demonstrate duplicate-safe retry and model staff assignment, next follow-up, status changes, suitable matches, buyer refinement and closure with sample data. Show the handoff from a proposed match to inspection.
+- [ ] Final walkthrough. Test the complete buyer and staff journeys on mobile and desktop, including shared links, keyboard use, slow image loads, loading, empty, error and retry states. Record review outcomes.
+
+Keep verified photography, listings, contact channels and local service terms tracked under Milestone 03. Persistent records, actual notifications and staff permissions remain in the backend and account milestones.
 
 ## Milestone 3.5 · Catalogue and buyer experience
 
@@ -88,11 +105,11 @@ Use sample records for the first walkthrough. Test a successful search, a search
 
 ## Current delivery and immediate priorities
 
-Version 2 is the continuing project. Version 1 supplied the redesign reference. The owner plans to retire it separately. [Version 2 deployment](https://dennisautomobiles.vercel.app/) · [Version 2 review branch](https://github.com/PHONIEXz/dennis_automobiles/pull/1) · [Version 1 reference](https://github.com/PHONIEXz/dennis-automobiles-vibrant)
+Version 2 is the continuing project. Version 1 supplied the redesign reference. The owner plans to retire it separately. [Version 2 deployment](https://dennisautomobiles.vercel.app/) · [Original design review](https://github.com/PHONIEXz/dennis_automobiles/pull/1) · [Version 1 reference](https://github.com/PHONIEXz/dennis-automobiles-vibrant)
 
-The cloud Vite build passed and the branding preview was tested at 320, 390, 768 and 1440 pixels. The reported Vite issue concerns the local development machine. Verify dependency installation and the build there. [Branding preview](https://dennisautomobiles-7vtnnjhqv-phoenixr3born.vercel.app) · [Transparent logo](public/dennis-logo.webp) · [Favicon](public/dennis-icon.svg)
+The cloud Vite build passed and the branding preview was tested at 320, 390, 768 and 1440 pixels. The reported Vite issue concerns the local development machine. Verify dependency installation and the build there. [Transparent logo](public/dennis-logo.webp) · [Favicon](public/dennis-icon.svg)
 
-The localisation preview adds state and naira budget filters, search aliases for Tokunbo and Nigerian Used, clearer vehicle details and a buying and delivery guide. It uses sample inventory and smaller catalogue images. The enquiry interface accepts Nigerian phone formats and supports a vehicle-specific WhatsApp link once an official number is configured.
+The deployed frontend includes state and naira budget filters, search aliases for Tokunbo and Nigerian Used, clearer vehicle details and a buying and delivery guide. It uses sample inventory and smaller catalogue images. The enquiry interface accepts Nigerian phone formats and supports a vehicle-specific WhatsApp link once an official number is configured.
 
 Before completing Milestone 03, confirm dealership email, WhatsApp, garage address, service areas and fees. Add verified listings, real photography, ownership and condition details and availability. Test actual enquiry receipt and review the content with the owner.
 
@@ -136,6 +153,6 @@ The public landing page and internal page layouts have been reviewed. Use cool g
 3. Deliver a public inventory API with search, condition, state, body type, maximum price, sorting and pagination. Expose published listings and their public fields. Retain the current filtering behaviour when the landing page switches to the API.
 4. Add enquiry submission with server-side validation and clear feedback. Verify persistence and error handling on the preview deployment. Staff viewing and editing of private enquiries will require server-side access controls as part of the administrator milestone.
 
-## Milestone 3.5 · Buyer tools preview
+## Milestone 3.5 · Merged buyer tools
 
 Compare two sample vehicles side by side, including the naira price difference. The catalogue and customer area show the last eight distinct listings viewed in the current tab. Each listing accepts a preferred inspection date, morning or afternoon in WAT, an area and a contact preference. The demo supports review and cancellation in the same tab. Live scheduling, contact delivery and staff confirmation depend on the backend.
