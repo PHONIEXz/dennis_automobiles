@@ -1,3 +1,4 @@
+import StaffDemo from "./pages/StaffDemo"
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App.jsx'
@@ -36,7 +37,7 @@ else if (title) document.title = `${title} | Dennis Automobiles`
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-        {path === '/admin' ? <main className="access"><section><h1>Staff access</h1><p>Staff sign-in is awaiting setup.</p><a href="/">Return home</a></section></main>
+        {path === '/admin-preview' ? <StaffDemo /> : path === '/admin' ? <main className="access"><section><h1>Staff access</h1><p>Staff sign-in is awaiting setup.</p><a href="/">Return home</a></section></main>
       : needsAccess ? <Access signup={path === '/signup'} destination={destination} />
       : <Page />}
   </React.StrictMode>,

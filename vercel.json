@@ -1,5 +1,6 @@
 {
   "rewrites": [
+    { "source": "/admin-preview", "destination": "/index.html" },
     {
       "source": "/customer",
       "destination": "/index.html"
