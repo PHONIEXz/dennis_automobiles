@@ -36,7 +36,7 @@ The client reviewed the first prototype and asked for a more colourful site. Kee
 
 ## Milestone 3.5 · Delivery checklist
 
-**Merged into main** — [Catalogue and sourcing requests #4](https://github.com/PHONIEXz/dennis_automobiles/pull/4) and [buyer tools #5](https://github.com/PHONIEXz/dennis_automobiles/pull/5).
+**Merged into main** — [Catalogue and sourcing requests #4](https://github.com/PHONIEXz/dennis_automobiles/pull/4), [buyer tools #5](https://github.com/PHONIEXz/dennis_automobiles/pull/5) and [customer access #6](https://github.com/PHONIEXz/dennis_automobiles/pull/6).
 
 - [x] Dedicated catalogue, state and naira budget filters, local search terms, shareable vehicle pages, WhatsApp sharing and saved vehicles.
 - [x] Sample sourcing request with prefilled preferences, review, editing and a local reference.
@@ -44,17 +44,19 @@ The client reviewed the first prototype and asked for a more colourful site. Kee
 
 ### Revised customer access journey
 
-The current deployment uses public sample data. Implement this revised journey before expanding the catalogue with real dealership records.
+The deployed frontend uses sample vehicles and a shared demo code. Real accounts and private inventory require server-side enforcement.
 
-- [ ] Milestone 3.5 · Preview the dealership, service areas and a small selection of cars on the public landing page. Route “View more cars” and vehicle selections through sign-up or sign-in. Preserve the intended vehicle or destination across authentication.
-- [ ] Milestone 3.5 · Design the detailed customer homepage with full inventory, search, collections and a prominent “View dashboard” link. Let customers choose a car, see details, compare, save, enquire, request sourcing and book an inspection. Keep staff tools separate.
+- [x] Guest preview with three featured cars, service areas and a buying guide. “View more cars” opens signup and selecting a vehicle opens login. The demo returns buyers to the intended destination.
+- [x] Centred signup and login layouts with the full logo, tested at phone, tablet and desktop widths. Demo signup, login and logout have been exercised.
+- [x] Personalised customer home with inventory, search, condition collections, buyer tools and “View Dashboard”. Staff access is separate.
+
 - [ ] Milestones 04–05 · Enforce customer access on all full inventory, detail and booking routes and APIs, including shared links. Verify guest, signed-in, expired-session and sign-out behaviour. Staff routes require separate authorisation. Rate-limit inspection requests and prevent duplicate submissions. Retain the returning-customer eligibility rule for reservations.
 
-**Remaining frontend work before Milestone 04 implementation**
+### Remaining frontend work before Milestone 04 implementation\n\nStart with catalogue discovery. Use labelled samples to review each flow while dealership content is being verified.
 
-- [ ] Catalogue discovery. Add budget collections with counts where stock permits, recent arrivals, first cars, family, executive, luxury and fuel-efficient collections. Add town where supplied, year range, fuel and transmission filters. Restore scroll position with search and filters.
+- [ ] Catalogue discovery. Turn the existing price filters into browseable collections under ₦10m, ₦20m and ₦50m with counts where stock permits, recent arrivals, first cars, family, executive, luxury and fuel-efficient collections. Add town where supplied, year range, fuel and transmission filters. Restore scroll position with search and filters.
 - [ ] Listing detail. Support multi-image galleries, optional video, engine, drivetrain, sourced consumption, inspection findings, known faults, service and ownership history, document status, fee breakdown and fulfilment information. Show unverified fields explicitly. Demonstrate Available, Reserved and Sold with alternatives and sourcing links.
-- [ ] Request workflow. Add consent to follow up, demonstrate duplicate-safe retry and model staff assignment, next follow-up, status changes, suitable matches, buyer refinement and closure with sample data. Show the handoff from a proposed match to inspection.
+- [ ] Request workflow. Add consent to follow up, demonstrate duplicate-safe retry and model staff assignment, next follow-up, status changes, suitable matches, buyer refinement and closure with sample data. Show the handoff from a proposed match to inspection. Provide a separate staff preview with sample records for this walkthrough. The deployed /admin route currently shows a staff sign-in placeholder.
 - [ ] Final walkthrough. Test the complete buyer and staff journeys on mobile and desktop, including shared links, keyboard use, slow image loads, loading, empty, error and retry states. Record review outcomes.
 
 Keep verified photography, listings, contact channels and local service terms tracked under Milestone 03. Persistent records, actual notifications and staff permissions remain in the backend and account milestones.
@@ -150,7 +152,7 @@ Consider nationwide delivery, automated customer communication, personalised rec
 
 ## Internal page design preview
 
-The public landing page introduces the dealership and a limited selection. The customer area previews saved vehicles, enquiries and reservations. The administration area previews inventory search, enquiry queues, reservations and fulfilment. Both use sample records. Shortlists are stored in the current browser; account-backed history, server-side staff access and live management belong to Milestones 05–07.
+The public landing page introduces the dealership and a limited selection. The customer area previews saved vehicles, enquiries and reservations. The administration prototype exists in the codebase. The staff entry point currently shows a placeholder. Shortlists are stored in the current browser. Account-backed history, server-side staff access and live management belong to Milestones 05–07.
 
 ## Milestone 04 · First backend delivery
 
