@@ -61,7 +61,8 @@ The deployed frontend uses sample vehicles and a shared demo code. Real accounts
 - [ ] Connect verified contact details, secure profile storage, owner status events and approval timestamps before launch. Issue payment receipts only after verified payment in Milestone 08.
 - [x] [PR #10](https://github.com/PHONIEXz/dennis_automobiles/pull/10) merged. The separate owner prototype covers the business overview, inbox, inspections, reservations, orders, handovers, inventory status, customers and activity. It uses fictional data. The customer build excludes both admin routes.
 - [x] Adjusted mobile reading text to 12px across both builds. Form fields retain 16px. Checked phone layouts at 320, 360 and 390 pixels.
-- [ ] Milestone 06. Add owner inventory editing, photo management, pricing, business settings and live reporting. Financial verification and receipts depend on Milestone 08.
+- [x] Owner prototype. Add, edit, hide, remove and restore sample listings, manage six photos and prices, and review daily inspections and expiring holds. Changes stay in the preview tab.
+- [ ] Milestone 06. Replace sample records with secure owner-managed listings, persistent photo storage, customer catalogue synchronisation, editable business settings and live reporting. Financial verification and receipts depend on Milestone 08.
 - [ ] Before deploying dennis-automobiles-owner, require MFA and verify the sole owner identity server-side on every protected page and API. Deny customer sessions, test recovery and revocation, protect audit records and verify payment before release or receipts.
 - [ ] Milestones 04–07. Replace tab storage with authenticated records, enforce eligibility and availability, and connect approvals, expiry and fulfilment to customer updates.
 
