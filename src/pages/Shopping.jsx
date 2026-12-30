@@ -1,3 +1,4 @@
+import Order from '../components/Order'
 import { Comparison, Recent, Inspection, useRecent } from './BuyerTools'
 import { useState, useEffect } from 'react'
 import { ArrowUpRight, Heart, Search } from 'lucide-react'
@@ -122,7 +123,8 @@ export function Listing() {
         <p>{car.description}</p>
         <dl>{[['Body', car.type], ['Mileage', car.mileage], ['Fuel', car.fuel], ['Transmission', car.transmission]].map(([key, value]) =>
           <div key={key}><dt>{key}</dt><dd>{value}</dd></div>)}</dl>
-        <button className="primary-btn" onClick={() => setOpen(true)}>Enquire about this vehicle</button>
+        <Order car={car} />
+        <button className="text-link" onClick={() => setOpen(true)}>Enquire about this vehicle</button>
         <div className="shop-row">
           <button aria-pressed={saved.includes(car.id)} onClick={() => toggle(car.id)}>{saved.includes(car.id) ? 'Remove from saved' : 'Save vehicle'}</button>
           <a href={'/compare?ids=' + car.id}>Compare vehicle</a>

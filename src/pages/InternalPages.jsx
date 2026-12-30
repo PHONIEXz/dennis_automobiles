@@ -1,3 +1,4 @@
+import { Orders } from '../components/Order'
 import { Recent, Inspections } from './BuyerTools'
 import { useState } from 'react'
 import { ArrowLeft, ArrowUpRight, CalendarDays, CarFront, Heart, Inbox, Truck } from 'lucide-react'
@@ -96,6 +97,7 @@ function RecordList({ records }) {
 export function CustomerPage() {
   const [section, setSection] = useState(() => {
     const tab = new URLSearchParams(location.search).get('section')
+    if (tab === 'orders') return 'Orders'
     if (tab === 'inspections') return 'Inspections'
     return tab === 'requests' ? 'Requests' : 'Saved vehicles'
   })
@@ -110,12 +112,13 @@ export function CustomerPage() {
       description="Keep your shortlist in one place and see how enquiries and reservations will appear."
       notice="Saved vehicles stay in this browser. Enquiry and reservation records shown here are examples."
     >
-      <SectionSelector options={['Saved vehicles', 'Recently viewed', 'Requests', 'Inspections', 'Enquiries', 'Reservations']} value={section} onChange={setSection} />
+      <SectionSelector options={['Saved vehicles', 'Orders', 'Recently viewed', 'Requests', 'Inspections', 'Enquiries', 'Reservations']} value={section} onChange={setSection} />
       <section className="internal-panel">
         <div className="internal-panel-heading">
           <h2>{section}</h2>
           <a className="text-link" href="/catalogue">Browse vehicles <ArrowUpRight size={16} /></a>
         </div>
+        {section === 'Orders' && <Orders />}
         {section === 'Recently viewed' && <Recent />}
         {section === 'Saved vehicles' && (shortlist.length ? (
           <div className="vehicle-grid">
