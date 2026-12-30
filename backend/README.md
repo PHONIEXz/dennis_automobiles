@@ -27,6 +27,12 @@ The CLI uses DATABASE_URL=file:./dev.db relative to prisma/schema.prisma. The pr
 
 The default test applies the initial SQL to a fresh temporary libSQL database, checks readiness, relations, duplicate rejection, persistence and rollback, then removes only its own temporary files. Prisma 6.19.2 and its matching adapter passed locally on Node 24. The test does not use runtime credentials.
 
-For hosted verification, use a dedicated disposable Turso database. Apply prisma/migrations/0001_foundation/migration.sql once to the empty sandbox via the Turso SQL shell. Supply TEST_TURSO_URL (libsql://database-organisation.turso.io), TEST_TURSO_TOKEN and RUN_TURSO_TEST=yes in the test process environment. Run npm test. The hosted probe writes a draft inside a transaction and checks that rollback removed it. Never target production. The hosted check is skipped by default.
+### Hosted sandbox
+
+Use a disposable Turso database whose hostname starts with dennis-automobiles-test-. Supply TEST_TURSO_URL and TEST_TURSO_TOKEN through the test environment. The URL may also be stored in the ignored backend/.env.test file. Keep the token in a secret manager. For Cloud HTTP secrets, allow only the exact database hostname and use Node 24 with --use-env-proxy. The test uses HTTPS and requires a read/write token.
+
+After npm ci and npm run generate, set RUN_TURSO_TEST=yes to opt in. Set INIT_TURSO_TEST=yes only to initialise a new sandbox. From backend run `node --use-env-proxy --env-file-if-exists=.env.test --test test/hosted.test.js`. The first test always runs locally. Check that the second test passed and was not skipped.
+
+The initialiser applies the first SQL migration only when no user tables exist. An incomplete schema stops the check. The probe commits a unique draft, reads it from a second client, triggers a duplicate ID inside a transaction, verifies rollback and removes the draft. Use only disposable data. Interrupted runs may leave sample records.
 
 For a future runtime, supply TURSO_DATABASE_URL and TURSO_AUTH_TOKEN together through server-side secrets. Never use VITE_ variables. Keep DATABASE_URL local for Prisma CLI. npm run migrate only updates the local file. Review and apply SQL separately for hosted Turso. Verify remote behaviour, contention under concurrent holds, recovery and costs before selecting a provider.
