@@ -2,7 +2,9 @@ import { CalendarDays, ShoppingBag } from 'lucide-react'
 import { readOrders } from '../components/Order'
 import { readReservations } from '../components/Reservation'
 import { vehicles, formatPrice } from '../data/vehicles'
-import { customer } from './Access'
+import { customer, customerKey } from './Access'
+import { requests } from '../data/sourcing'
+import { ArrowUpRight, CalendarCheck, Search } from 'lucide-react'
 import './overview.css'
 
 function Summary({ reservation = false }) {
@@ -28,10 +30,37 @@ function Summary({ reservation = false }) {
       <small>{latest.reference}</small>
     </> : <p>{!reservation ? 'Choose “Place an order” in the catalogue to get started.' : customer().returning ? 'Request a hold for up to 30 days from a vehicle listing.' : 'Only eligible returning customers can request a hold. You can order directly.'}</p>}
     {cancelled > 0 && <small>{cancelled} cancelled</small>}
-    <a className="text-link" href={history.length ? href : '/catalogue'}>{history.length ? (reservation ? 'Manage reservations' : 'View all orders') : 'Browse vehicles'} →</a>
+    <a className="text-link" href={history.length ? href : reservation ? '/catalogue?availability=Available' : '/catalogue'}>{history.length ? (reservation ? 'Manage reservations' : 'View all orders') : (reservation ? 'See available cars' : 'Explore catalogue')} →</a>
   </article>
 }
 
-export default function Overview() {
-  return <div className="activity-grid"><Summary /><Summary reservation /></div>
+function stored(key) {
+  try {
+    const items = JSON.parse(sessionStorage.getItem(customerKey(key)) || '[]')
+    return Array.isArray(items) ? items : []
+  } catch { return [] }
+}
+
+export default function Overview({shortlist,change}) {
+  const recent = stored('recent').map(id=>vehicles.find(v=>v.id===id)).filter(Boolean)
+  const picks = shortlist.length ? shortlist : recent.length ? recent : vehicles.filter(v=>v.availability==='Available')
+  const more = shortlist.length ? 'Saved vehicles' : recent.length ? 'Recently viewed' : null
+  const today = new Date().toLocaleDateString('sv-SE',{timeZone:'Africa/Lagos'})
+  const inspection = stored('inspections').filter(item=>item.date>=today).sort((a,b)=>a.date.localeCompare(b.date))[0]
+  let active
+  try { active = requests().find(row=>row.status!=='Closed') } catch { active = null }
+  return <>
+    <div className="activity-grid"><Summary /><Summary reservation /></div>
+    <div className="desk-actions">
+      <button onClick={()=>change('Requests')}><Search/><span>Vehicle requests<small>{active ? active.vehicle+' · '+(active.status || 'Received') : 'Find a car outside the catalogue'}</small></span><ArrowUpRight/></button>
+      <button onClick={()=>change('Inspections')}><CalendarCheck/><span>Inspections<small>{inspection ? inspection.date+' · '+inspection.area : 'View your inspection schedule'}</small></span><ArrowUpRight/></button>
+    </div>
+    <div className="desk-heading"><h2>{more || 'Available now'}</h2>
+      {more ? <button onClick={()=>change(more)}>View all →</button> : <a href="/catalogue">Full catalogue →</a>}
+    </div>
+    <div className="desk-picks">{picks.slice(0,3).map(car=><a key={car.id} href={'/vehicles/'+car.id}>
+      <img src={car.image} alt=""/>
+      <div><strong>{car.year} {car.name}</strong><span>{formatPrice(car.price)} · {car.location}</span></div>
+    </a>)}</div>
+  </>
 }

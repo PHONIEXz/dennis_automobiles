@@ -1,8 +1,8 @@
 import Requests from './Requests'
-import ShopNav from '../components/ShopNav'
-import { Services, Countdown, Profile, Support, profile } from './Services'
+import { House, LayoutGrid, ShoppingBag, CalendarDays, History, Search, CalendarCheck, MessagesSquare, LogOut, CarFront, ArrowLeftRight } from 'lucide-react'
+import { Services, useNotificationState, Countdown, Profile, Support, profile } from './Services'
 import Overview from './Overview'
-import { customer } from './Access'
+import { customer, signOut } from './Access'
 import { Reservations } from '../components/Reservation'
 import { Orders } from '../components/Order'
 import { Recent, Inspections } from './BuyerTools'
@@ -14,38 +14,53 @@ import EnquiryModal from '../components/EnquiryModal'
 import { useSavedVehicles } from '../data/savedVehicles'
 import { vehicles } from '../data/vehicles'
 import './internal.css'
+import './dashboard.css'
 
 const exampleEnquiries = [
   { vehicleId: 2, title: 'Viewing request', note: 'Wants to inspect the vehicle in Oyo.', status: 'Awaiting reply' },
   { vehicleId: 4, title: 'Delivery quote', note: 'Asked for a quote to Abeokuta, Ogun.', status: 'Replied' },
 ]
 
-function PageFrame({ savedTab, title, description, notice, children }) {
-  return (
-    <div className="internal-page">
-      <ShopNav saved={savedTab} />
-      <main className="internal-main">
-        <div className="internal-intro">
-          <h1>{title}</h1>
-          <p>{description}</p>
-        </div>
-        <p className="internal-notice">{notice}</p>
-        {children}
-      </main>
-    </div>
-  )
-}
+const sections = [
+  ['overview','Overview',LayoutGrid], ['orders','Orders',ShoppingBag],
+  ['reservations','Reservations',CalendarDays], ['saved','Saved vehicles',Heart],
+  ['recent','Recently viewed',History], ['requests','Requests',Search],
+  ['inspections','Inspections',CalendarCheck], ['enquiries','Enquiries',MessagesSquare]
+]
+const accounts = ['Notifications','Profile','Support']
+const links = [...sections,...accounts.map(label=>[label.toLowerCase(),label])]
 
-function SectionSelector({ options, value, onChange }) {
-  return (
-    <div className="collection-options internal-options" role="group" aria-label="Dashboard sections">
-      {options.map(option => (
-        <button key={option} className="collection-option" type="button" aria-pressed={value === option} onClick={() => onChange(option)}>
-          {option}
-        </button>
-      ))}
-    </div>
-  )
+function PageFrame({section,change,name,children,notifications}) {
+  return <div className="internal-page customer-space">
+    <header className="desk-top">
+      <a href="/home"><House size={19}/> Home</a>
+      <a href="/catalogue"><CarFront size={19}/> Catalogue</a>
+      <a href="/compare"><ArrowLeftRight size={19}/> Compare</a>
+      <Services notifications={notifications} section={section} change={change} />
+    </header>
+    <main className="desk-layout">
+      <aside className="desk-menu">
+        <div className="desk-person"><b>{name.slice(0,1).toUpperCase()}</b><div><strong>{name}</strong><small>Customer dashboard</small></div></div>
+        <nav aria-label="Dashboard sections">{sections.map(([key,label,Icon])=>
+          <button key={key} aria-pressed={section===label} onClick={()=>change(label)}><Icon size={19}/>{label}</button>
+        )}</nav>
+        <select aria-label="Dashboard section" value={section} onChange={e=>change(e.target.value)}>
+          {links.map(([key,label])=><option key={key}>{label}</option>)}
+        </select>
+        <button className="desk-exit" onClick={signOut}><LogOut size={18}/>Sign out</button>
+      </aside>
+      <div className="desk-body">
+        {section==='Overview' && <div className="desk-hero">
+          <span>Customer dashboard</span>
+          <h1>Welcome, {name}</h1>
+          <div><a href="/catalogue">Browse vehicles <ArrowUpRight size={18}/></a>
+          <a href="/request-vehicle">Request a vehicle</a></div>
+        </div>}
+        {children}
+        <p className="desk-note">Demo account · Activity stays in this tab. No payments or holds are made. Enquiries are examples.</p>
+      </div>
+    </main>
+  </div>
 }
 
 function RecordList({ records }) {
@@ -66,35 +81,34 @@ function RecordList({ records }) {
 }
 
 export function CustomerPage() {
+  const notifications = useNotificationState()
   const [name,setName] = useState(() => profile().name || customer().name)
   const [section, setSection] = useState(() => {
     const tab = new URLSearchParams(location.search).get('section')
-    if (tab === 'reservations') return 'Reservations'
-    if (tab === 'orders') return 'Orders'
-    if (tab === 'inspections') return 'Inspections'
-    return tab === 'requests' ? 'Requests' : tab === 'saved' ? 'Saved vehicles' : 'Overview'
+    return links.find(([key])=>key===tab)?.[1] || 'Overview'
   })
+  function change(next) {
+    const key = links.find(([,label])=>label===next)[0]
+    window.history.replaceState(null,'','/customer?section='+key)
+    setSection(next)
+    window.scrollTo(0,0)
+  }
   const [saved, toggleSaved] = useSavedVehicles()
   const [selected, setSelected] = useState(null)
   const [enquiry, setEnquiry] = useState(null)
   const shortlist = vehicles.filter(vehicle => saved.includes(vehicle.id))
 
   return (
-    <PageFrame savedTab={section==='Saved vehicles'}
-      title={`Welcome, ${name}`}
-      description="Check your latest order, manage reservation requests and revisit saved vehicles."
-      notice="Demo orders and requests stay in this tab. No payment or vehicle hold is made. Enquiries are examples."
-    >
-      <Services section={section} change={setSection} />
-      <SectionSelector options={['Overview', 'Orders', 'Reservations', 'Saved vehicles', 'Recently viewed', 'Requests', 'Inspections', 'Enquiries']} value={section} onChange={setSection} />
-      <section className="internal-panel" hidden={section === "Notifications"}>
-        <div className="internal-panel-heading">
-          <h2>{section}</h2>
-          <a className="text-link" href="/catalogue">Browse vehicles <ArrowUpRight size={16} /></a>
-        </div>
+    <PageFrame notifications={notifications} section={section} change={change} name={name}>
+      <section className={section==='Overview'?'desk-overview':'internal-panel'}>
+        {section!=='Overview' && <div className="internal-panel-heading">
+          <h1>{section}</h1>
+          <button className="text-link" onClick={()=>change('Overview')}>Back to overview</button>
+        </div>}
+        {section==='Notifications' && <Services notifications={notifications} section={section} change={change} panel />}
         {section === 'Profile' && <Profile onSave={setName} />}
         {section === 'Support' && <Support />}
-        {section === 'Overview' && <Overview />}
+        {section === 'Overview' && <Overview shortlist={shortlist} change={change} />}
         {section === 'Orders' && <><a className="text-link" href="/orders">Open orders page →</a><Orders /></>}
         {section === 'Recently viewed' && <Recent />}
         {section === 'Saved vehicles' && (shortlist.length ? (
