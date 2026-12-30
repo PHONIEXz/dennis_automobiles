@@ -47,11 +47,12 @@ export function Access({ signup = false, destination = '/home' }) {
   }
   return <main className="account-page">
     <header>
-      <a href="/"><img src="/dennis-logo.webp" alt="Dennis Automobiles home" /></a>
       <a href="/"><ArrowLeft size={16} /> Back to home</a>
     </header>
     <div className="account-layout">
-      <div className="account-photo" aria-hidden="true" />
+      <a className="account-brand" href="/">
+        <img src="/dennis-logo.webp" alt="Dennis Automobiles home" />
+      </a>
       <section aria-labelledby="account-heading">
         <h1 id="account-heading">{signup ? 'Create your account' : 'Welcome back'}</h1>
         <p>{signup ? 'Explore the full catalogue, save cars and book inspections.' : 'Log in to see your saved cars and upcoming inspections.'}</p>
