@@ -14,7 +14,7 @@ The client reviewed the first prototype and asked for a more colourful site. Kee
 |---|---|
 | Frontend | HTML5, CSS3, JavaScript, React, Vite and Lucide React |
 | API foundation | Node.js, Express and Zod. REST resources and password hashing to follow |
-| Database | Prisma with local libSQL verified. Hosted Turso evaluation pending |
+| Database | Prisma with local libSQL and hosted Turso sandbox verified. Production selection pending |
 | Development and hosting | Visual Studio Code, Git, GitHub, Git Bash, Windows PowerShell, external 640 GB SSD and Vercel |
 | Proposed domain | dennisautos.com.ng |
 
@@ -201,7 +201,8 @@ The public landing page and internal page layouts have been reviewed. Use cool g
 - [x] Local Prisma 6.19.2 and libSQL adapter checks passed on Node 24. Verified migration and repeat deployment, schema alignment, create and read after reconnect, invalid references, duplicate rejection, rollback and inspection linkage. Both local test cases passed.
 - [x] Rehearsed the hosted probe locally. Four local checks passed. The failure-path test simulates two committed drafts and verifies cleanup removes both while preserving unrelated inventory.
 - [x] Configure [Turso sandbox compatibility](https://github.com/PHONIEXz/dennis_automobiles/actions/workflows/turso.yml) for manual runs on main. The repository secret TEST_TURSO_TOKEN is scoped to the test step. See the [run instructions](backend/README.md#hosted-sandbox).
-- [ ] Hosted Turso is unverified. The original queued job was cancelled. The [replacement run](https://github.com/PHONIEXz/dennis_automobiles/actions/runs/52829640630) was awaiting a runner during the API review. Verify schema, persistence, duplicate rejection, rollback and cleanup before hosted integration.
+- [x] [Hosted Turso sandbox verification passed](https://github.com/PHONIEXz/dennis_automobiles/actions/runs/52883178935). All four workflow tests passed with no skips. Confirmed eight tables, draft persistence across clients, duplicate rejection, transaction rollback and cleanup. [PR #29](https://github.com/PHONIEXz/dennis_automobiles/pull/29) handles the hosted SQLite uniqueness error alongside local Prisma P2002. The local backend suite passed 20 checks.
+- [ ] Validate the application endpoints on a hosted preview after secure session integration. Evaluate concurrent holds, backup restoration and operating costs before selecting production storage.
 - [x] [Local inventory REST API](backend/README.md#local-inventory-api). Nine repeatable sample listings, six public previews, protected listing and detail reads, combined filters, whole-naira ranges, sorting and stable pagination. Server-side local bearer grants distinguish customers and the owner. Owner status changes reject stale writes.
 - [x] Local HTTP regression checks cover field limits, access denial, expiry, unpublished inventory, price boundaries, paging, invalid queries, media and availability transitions.
 
