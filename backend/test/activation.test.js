@@ -8,7 +8,7 @@ test('missing owner or storage blocks startup before contacting database',async 
 })
 
 test('private storage probe checks content, rejects public reads and cleans up',async ()=>{
-  for (const mode of ['private','public','corrupt']) {
+  for (const mode of ['private','public','corrupt','missingAuth','badRequest']) {
     const files = new Map()
     const store = {
       put:(key,body)=>files.set(key,body),
@@ -16,10 +16,12 @@ test('private storage probe checks content, rejects public reads and cleans up',
       remove:key=>files.delete(key)
     }
     const read = async url=>{
+      if (!url.search && mode==='missingAuth') return new Response('<Error><Code>InvalidArgument</Code><Message>Missing Authorization header</Message></Error>',{status:400})
+      if (!url.search && mode==='badRequest') return new Response('Bad request',{status:400})
       if (!url.search && mode!=='public') return new Response(null,{status:403})
       return new Response(mode==='corrupt'?'invalid':files.get(url.pathname.slice(1)))
     }
-    if (mode==='private') await verifyStorage(store,read)
+    if (mode==='private' || mode==='missingAuth') await verifyStorage(store,read)
     else await assert.rejects(verifyStorage(store,read),/Photo read failed|private bucket/)
     assert.equal(files.size,0)
   }
