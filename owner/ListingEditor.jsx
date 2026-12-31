@@ -42,7 +42,12 @@ export default function ListingEditor({car,lock,save,close,storageError,managed=
       canvas.height=Math.max(1,Math.round(bitmap.height*scale))
       canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height)
       bitmap.close()
-      replace(i,canvas.toDataURL('image/webp',0.8))
+      // Leave room for six base64 views and metadata in one Vercel request.
+      for (const quality of [0.8,0.7,0.55,0.4]) {
+        const data=canvas.toDataURL('image/webp',quality)
+        if (data.startsWith('data:image/webp;') && data.length<=680000) return replace(i,data)
+      }
+      setError('Choose a smaller photo or use a browser with WebP support.')
     } catch {setError('Choose a valid JPG, PNG or WebP up to 12 MB.')}
     finally {setBusy(false)}
   }
