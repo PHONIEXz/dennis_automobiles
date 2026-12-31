@@ -122,3 +122,12 @@
 @media (max-width:420px) {
   .welcome-actions {grid-template-columns:1fr;gap:10px;margin-top:18px}
 }
+
+.guest-cars .vehicle-image-wrap {height:auto;aspect-ratio:2.04}
+.guest-cars .vehicle-card .vehicle-image-wrap img {object-fit:cover}
+.guest-cars .vehicle-card:hover .vehicle-image-wrap img {transform:none}
+.guest-cars .featured-note {display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 16px;color:#40524a;font-size:14px;line-height:1.6;margin-bottom:22px}
+.featured-note summary,.featured-note a {cursor:pointer;color:#105d40;text-decoration:underline;text-underline-offset:3px}
+.guest-cars .vehicle-image-wrap img[src$="sport.jpg"] {object-position:center 64%}
+.guest-cars .vehicle-card-body {min-height:0;height:auto;padding:18px}
+.guest-cars {scroll-margin-top:90px}

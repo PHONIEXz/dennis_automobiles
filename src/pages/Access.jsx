@@ -78,19 +78,33 @@ export function Access({ signup = false, destination = '/home' }) {
   </main>
 }
 
+const photos = {
+  1: {file:'gle.jpg', model:'2019 Mercedes-Benz GLE 450', author:'Vauxford', license:'4.0', source:'https://commons.wikimedia.org/wiki/File:2019_Mercedes-Benz_GLE_450_AMG_Line_Premium%2B_4MATIC_3.0_Front.jpg'},
+  2: {file:'camry.jpg', model:'2022 Toyota Camry Hybrid XLE', author:'Elise240SX', license:'4.0', source:'https://commons.wikimedia.org/wiki/File:2022_Toyota_Camry_Hybrid_XLE_in_Midnight_Black_Metallic%2C_Front_Right%2C_12-25-2021.jpg'},
+  3: {file:'sport.jpg', model:'2020 Range Rover Sport SVR', author:'Mr.choppers', license:'3.0', source:'https://commons.wikimedia.org/wiki/File:2020_Range_Rover_Sport_SVR_in_Verbier_Silver%2C_front_right.jpg'}
+}
+
 export function Featured() {
   return <section id="inventory" className="section-pad guest-cars">
     <h2>Featured vehicles</h2>
-    <p>Sample listings · AI illustrations · Sign up or log in for full details and prices.</p>
+    <p>Explore our selection of SUVs and saloons. Sign in to see prices and full specifications.</p>
     <div className="vehicle-grid">
-      {vehicles.filter(car => car.featured).slice(0, 3).map(car =>
+      {vehicles.filter(car => car.featured && photos[car.id]).slice(0, 3).map(car =>
         <a key={car.id} className="vehicle-card" href={'/login?next=/vehicles/' + car.id}>
-          <div className="vehicle-image-wrap"><img src={car.image.replace('w=1400', 'w=640')} alt="" loading="lazy" /></div>
+          <div className="vehicle-image-wrap"><img src={'/featured/'+photos[car.id].file} alt={photos[car.id].model+' reference photo'} loading="lazy" /></div>
           <div className="vehicle-card-body">
             <small>{car.location} · {car.condition}</small>
             <h3>{car.year} {car.name} ↗</h3>
           </div>
         </a>)}
+    </div>
+    <div className="featured-note">Sample listings · Reference photos may differ in year and trim.
+      <details>
+        <summary>Photo credits</summary>
+        {Object.values(photos).map(photo=><div key={photo.file}>
+          <a href={photo.source}>{photo.model}</a> by {photo.author} · Wikimedia Commons · <a href={'https://creativecommons.org/licenses/by-sa/'+photo.license+'/'}>CC BY-SA {photo.license}</a>
+        </div>)}
+      </details>
     </div>
     <a className="primary-btn" href="/signup?next=/home">View more cars <ArrowUpRight size={16} /></a>
   </section>
