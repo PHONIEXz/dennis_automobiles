@@ -24,3 +24,22 @@ test('private storage probe checks content, rejects public reads and cleans up',
     assert.equal(files.size,0)
   }
 })
+
+test('owner host limits API routes and prevents framing',async t=>{
+  const { ownerSite } = await import('../src/owner-site.js')
+  const { once } = await import('node:events')
+  const { mkdtemp,writeFile,rm } = await import('node:fs/promises')
+  const dir = await mkdtemp('/tmp/owner-site-')
+  await writeFile(dir+'/index.html','Owner sign in')
+  const site = await ownerSite((_req,res)=>res.sendStatus(401),dir)
+  const server = site.listen(0,'127.0.0.1')
+  t.after(async ()=>{server.close(); await rm(dir,{recursive:true,force:true})})
+  await once(server,'listening')
+  const get = path=>fetch('http://127.0.0.1:'+server.address().port+path)
+  const page = await get('/')
+  assert.equal(await page.text(),'Owner sign in')
+  assert.match(page.headers.get('content-security-policy'),/frame-ancestors 'none'/)
+  assert.equal((await get('/api/v1/catalogue/owner')).status,401)
+  assert.equal((await get('/api/v1/auth/register')).status,404)
+  assert.equal((await get('/api/v1/vehicles')).status,404)
+})

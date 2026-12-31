@@ -35,3 +35,9 @@ The owner browser keeps its bearer token in memory for the session. Customer bro
 ### Owner service startup
 
 Use VITE_INVENTORY=live in the build process environment. Only deploy owner-live-dist behind the private owner gateway. The owner-dist folder is for demos. With NODE_ENV=production or VERIFY_OWNER_SERVICE=1, the API checks owner configuration, queries the migrated tables, rejects legacy inventory and probes the bucket before listening. Each startup writes and deletes one unique check image. This S3 endpoint test cannot detect public custom domains or r2.dev access. Verify both independently in Cloudflare before activation.
+
+### Private owner process
+
+Use R2_BUCKET=dennis-automobiles-vehicles with a dedicated bucket-scoped object read/write key. The ChatGPT connector authorises administrative checks independently of the application's S3 credentials. Do not place secrets in Git, chat or frontend environment variables.
+
+After a live owner build, run a separate backend process with OWNER_SITE=1 and the backend secrets. This mode checks the database, R2 and owner configuration before opening its loopback listener. It serves owner-live-dist, owner login, logout and owner inventory only. Keep it behind a private HTTPS access gateway for remote use. Do not route the public customer origin to this process. The customer API process must use the same managed database and bucket.
