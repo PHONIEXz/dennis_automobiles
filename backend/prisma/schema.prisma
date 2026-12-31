@@ -66,6 +66,8 @@ model VehicleMedia {
 }
 
 model Customer {
+  passwordHash String?
+  sessions LoginSession[]
   id          String           @id @default(cuid())
   name        String
   email       String           @unique
@@ -166,4 +168,26 @@ model Inspection {
   createdAt   DateTime  @default(now())
 
   @@index([customerId, preferredAt])
+}
+
+model LoginSession {
+  digest String @id
+  customerId String?
+  customer Customer? @relation(fields:[customerId],references:[id],onDelete:Cascade)
+  ownerVersion String?
+  expiresAt DateTime
+  @@index([expiresAt])
+}
+
+model EmailCode {
+  digest String @id
+  email String
+  purpose String
+  expiresAt DateTime
+  @@index([expiresAt])
+}
+
+model OwnerStep {
+  version String @id
+  step Int
 }

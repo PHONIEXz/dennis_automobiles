@@ -13,7 +13,7 @@ The client reviewed the first prototype and asked for a more colourful site. Kee
 | Area | Current or proposed choices |
 |---|---|
 | Frontend | HTML5, CSS3, JavaScript, React, Vite and Lucide React |
-| API foundation | Node.js, Express and Zod. REST resources and password hashing to follow |
+| API foundation | Node.js, Express and Zod. REST resources and Argon2id password hashing |
 | Database | Prisma with local libSQL and hosted Turso sandbox verified. Production selection pending |
 | Development and hosting | Visual Studio Code, Git, GitHub, Git Bash, Windows PowerShell, external 640 GB SSD and Vercel |
 | Proposed domain | dennisautos.com.ng |
@@ -27,7 +27,7 @@ The client reviewed the first prototype and asked for a more colourful site. Kee
 | 03 · Nigerian localisation | In progress | Use Nigerian English, naira prices, local telephone formats and vehicle-specific WhatsApp enquiries. Support state filters and Brand New, Foreign Used and Locally Used classifications. Add authentic vehicle photos, collection and delivery details, and optimise images for mobile data. |
 | 3.5 · Catalogue and buyer experience | Sample frontend complete | Buyer and local owner walkthroughs passed in Chromium. See the review below for scope and limitations. |
 | 04 · Backend and database | In progress | Design the REST API, test Prisma with Turso, configure persistent vehicle, customer and enquiry records, select image storage and implement server-side validation and error handling. |
-| 05 · Customer accounts | Pending | Registration, login, password hashing and recovery, session management, profiles, saved vehicles and enquiry, purchase and reservation history. |
+| 05 · Customer accounts | In progress | Registration, login, password hashing and recovery, session management, profiles, saved vehicles and enquiry, purchase and reservation history. |
 | 06 · Administration | Pending | Separate owner app for inventory, pricing, customers, enquiries, inspections, sourcing, orders, reservations, fulfilment, support, analytics, finances, settings and audit history. |
 | 07 · Reservations and fulfilment | Pending | Verify prior dealership use and eligibility. The owner approves or rejects requests. Enforce a maximum 30-day reservation, expire holds and update availability. Support garage collection, home delivery, order tracking and notifications. |
 | 08 · Payments | Deferred | Once core operations are tested, select a provider and establish policies. Implement deposits, full payments, verification, transaction records, receipts and refunds. Test payment security and processing. |
@@ -213,7 +213,8 @@ The public landing page and internal page layouts have been reviewed. Use cool g
 
 ### Next backend work
 
-- [ ] Replace local test grants with authenticated sessions and owner MFA before exposing protected routes. Validate inventory queries against the sandbox and replace static sample imports with API calls before loading real inventory into the public site.
+- [x] [Local account API](backend/AUTH.md). Verified registration, Argon2id login, password recovery, session expiry and revocation, sole-owner TOTP and replay protection. Static grants are isolated to tests.
+- [ ] Verify hosted migration, email delivery, shared throttling, audit protection and secure browser sessions before exposing protected routes. Validate inventory queries against the sandbox and replace static sample imports with API calls before loading real inventory into the public site.
 - [ ] Connect the enquiry form and dashboards to the API after production-grade access controls are ready. Verify submission feedback, retry handling and persistence on preview. Add rate limits and a contact retention policy before accepting real data.
 - [x] [Local inspection booking API](backend/README.md#local-inspection-booking) with direct and proposal-linked requests, customer history, owner confirmation, cancellation, rate limits and retry protection.
 - [x] [Persistent media storage selection](backend/MEDIA.md). Use private Cloudflare R2 Standard for the hosted pilot. Provisioning and restore tests remain pending.

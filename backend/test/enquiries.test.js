@@ -1,14 +1,14 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { once } from 'node:events'
-import { mkdtemp, readFile, rm } from 'node:fs/promises'
+import { mkdtemp, rm } from 'node:fs/promises'
 import { join } from 'node:path'
 import { tmpdir } from 'node:os'
 import { execFileSync } from 'node:child_process'
 import { createClient } from '@libsql/client'
 import { connect,settings } from '../src/database.js'
 import { createApp } from '../src/app.js'
-import { localSessions } from '../src/inventory.js'
+import { localSessions,migrate } from '../fixtures/local.js'
 
 test('enquiry API on local libSQL', async t=>{
   const dir = await mkdtemp(join(tmpdir(),'enquiries-'))
@@ -27,7 +27,7 @@ test('enquiry API on local libSQL', async t=>{
     await rm(dir,{recursive:true,force:true})
   })
   await once(server,'listening')
-  await sql.executeMultiple(await readFile('prisma/migrations/0001_foundation/migration.sql','utf8'))
+  await migrate(sql)
   execFileSync(process.execPath,['src/seed.js'],{env:{DATABASE_URL:env.DATABASE_URL,PATH:process.env.PATH}})
   const url = 'http://127.0.0.1:'+server.address().port+'/api/v1/enquiries'
   const buyer = env.LOCAL_CUSTOMER_TOKEN

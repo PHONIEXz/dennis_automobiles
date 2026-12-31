@@ -1,6 +1,7 @@
+import { migrate } from '../fixtures/local.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdtemp, readFile, rm } from 'node:fs/promises'
+import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { once } from 'node:events'
@@ -31,8 +32,7 @@ test('isolated libSQL migration, persistence, constraints and rollback', async t
   assert.equal((await get('/health')).status,200)
   assert.equal((await get('/ready')).status,503)
   assert.equal((await get('/vehicles')).status,404)
-  const migration = new URL('../prisma/migrations/0001_foundation/migration.sql', import.meta.url)
-  await sql.executeMultiple(await readFile(migration,'utf8'))
+  await migrate(sql)
   assert.equal((await get('/ready')).status,200)
 
   const data = { make:'Toyota', model:'Corolla', year:2015, condition:'FOREIGN_USED',

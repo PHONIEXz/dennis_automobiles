@@ -54,21 +54,11 @@ function criteria(f,owner) {
   return where
 }
 
-// Local development only. No role or identity is accepted from the browser demo.
-export function localSessions(env) {
-  if (env.NODE_ENV==='production' || env.TURSO_DATABASE_URL || env.TURSO_AUTH_TOKEN) return []
-  const tokens = [env.LOCAL_CUSTOMER_TOKEN,env.LOCAL_OWNER_TOKEN]
-  if (!tokens.some(Boolean)) return []
-  if (tokens[0]===tokens[1] || tokens.some(t=>!t || !/^[a-f0-9]{64}$/.test(t))) {
-    throw new Error('Configure two distinct 32-byte hexadecimal local tokens')
-  }
-  return tokens.map((token,i)=>({token,customerId:i?undefined:'local-buyer',role:i?'owner':'customer',expires:Date.now()+3600000}))
-}
 
-export const requireSession = sessions => (req,res,next)=>{
+export const requireSession = sessions => async (req,res,next)=>{
     res.set('Cache-Control','private, no-store')
     const token = /^Bearer ([a-f0-9]{64})$/i.exec(req.get('Authorization') || '')?.[1]
-    const session = token && sessions.find(s=>s.expires>Date.now() &&
+    const session = !token ? null : typeof sessions==="function" ? await sessions(token) : sessions.find(s=>s.expires>Date.now() &&
       timingSafeEqual(Buffer.from(token),Buffer.from(s.token)))
     if (!session) return res.status(401).set('WWW-Authenticate','Bearer').json({error:'Sign in required'})
     res.locals.session = session

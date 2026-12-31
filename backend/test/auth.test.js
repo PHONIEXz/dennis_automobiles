@@ -1,0 +1,99 @@
+import { migrate } from '../fixtures/local.js'
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { once } from 'node:events'
+import { mkdtemp,rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+import { createClient } from '@libsql/client'
+import { Secret } from 'otpauth'
+import { connect } from '../src/database.js'
+import { createApp } from '../src/app.js'
+import { ownerConfig,hashPassword } from '../src/auth.js'
+import { mailer } from '../src/mail.js'
+
+test('authenticated API',async t=>{
+  const dir = await mkdtemp(join(tmpdir(),'accounts-'))
+  const config = {url:'file:'+join(dir,'db')}
+  const sql = createClient(config)
+  const db = connect(config)
+  const password = 'a long example passphrase'
+  const email = 'buyer@example.com'
+  const env = {OWNER_EMAIL:'owner@example.com',OWNER_PASSWORD_HASH:await hashPassword(password),
+    OWNER_TOTP_SECRET:new Secret({size:20}).base32}
+  const owner = ownerConfig(env)
+  let receive
+  const server = createApp(db,undefined,{owner,deliver:message=>receive(message)}).listen(0,'127.0.0.1')
+  t.after(async ()=>{
+    server.close()
+    sql.close()
+    await db.$disconnect()
+    await rm(dir,{recursive:true,force:true})
+  })
+  await once(server,'listening')
+  await migrate(sql)
+  async function call(path,status,body,token,method=body?'POST':'GET') {
+    const headers = {'Content-Type':'application/json'}
+    if (token) headers.Authorization='Bearer '+token
+    const response = await fetch('http://127.0.0.1:'+server.address().port+'/api/v1/'+path,
+      {method,headers,body:JSON.stringify(body)})
+    const text = await response.text()
+    assert.equal(response.status,status,path+' '+text.slice(0,45))
+    assert.match(response.headers.get('cache-control'),/no-store/)
+    if (status===200) return JSON.parse(text)
+  }
+  async function challenge(purpose) {
+    const mail = new Promise(resolve=>{receive=resolve})
+    await call('auth/email',202,{email,purpose})
+    return (await mail).code
+  }
+  const login = ()=>call('auth/login',200,{email,password})
+  await t.test('verification, scope and logout',async ()=>{
+    const expired = await challenge('register')
+    await db.emailCode.updateMany({data:{expiresAt:new Date(0)}})
+    await call('auth/register',400,{name:'Buyer',password,code:expired})
+    const code = await challenge('register')
+    const data = {name:'Buyer',password,code}
+    await call('auth/register',400,{...data,role:'owner'})
+    await call('auth/register',204,data)
+    await call('auth/register',400,data)
+    assert.match((await db.customer.findFirst()).passwordHash,/^\$argon2id/)
+    const {token} = await login()
+    assert.notEqual((await db.loginSession.findFirst()).digest,token)
+    await call('vehicles',200,undefined,token)
+    await call('vehicles/1/availability',403,{},token,'PATCH')
+    await call('auth/logout',204,{},token)
+    await call('inspections',401,undefined,token)
+  })
+  await t.test('expiry and reset revoke access',async ()=>{
+    const first = await login()
+    await db.loginSession.updateMany({data:{expiresAt:new Date(0)}})
+    await call('auth/session',401,undefined,first.token)
+    const {token} = await login()
+    const data = {code:await challenge('reset'),password:password+' changed'}
+    await call('auth/reset',204,data)
+    await call('auth/reset',400,data)
+    await call('enquiries',401,undefined,token)
+    await call('auth/login',401,{email,password})
+    const fresh = await call('auth/login',200,{email,password:data.password})
+    await call('auth/logout-all',204,{},fresh.token)
+    await call('auth/session',401,undefined,fresh.token)
+  })
+  await t.test('sole owner, replay prevention and credential rotation',async ()=>{
+    const path = 'auth/owner/login'
+    const data = {email:owner.id,password}
+    await call(path,401,data)
+    await call(path,401,{...data,password:password+" wrong",otp:owner.otp.generate()})
+    await call(path,401,{...data,email,otp:owner.otp.generate()})
+    const full = {...data,otp:owner.otp.generate()}
+    const {token} = await call(path,200,full)
+    await call(path,401,full)
+    await call('vehicles/1/availability',400,{},token,'PATCH')
+    await db.$disconnect()
+    assert.equal((await call('auth/session',200,undefined,token)).role,'owner')
+    Object.assign(owner,ownerConfig({...env,OWNER_TOTP_SECRET:new Secret({size:20}).base32}))
+    await call('vehicles',401,undefined,token)
+    await call('auth/login',429,data)
+    assert.throws(()=>mailer({NODE_ENV:'production',LOCAL_AUTH_OUTBOX:'1'}))
+  })
+})

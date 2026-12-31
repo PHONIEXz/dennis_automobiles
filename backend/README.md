@@ -21,7 +21,7 @@ The CLI uses DATABASE_URL=file:./dev.db relative to prisma/schema.prisma. The pr
 
 Use a dedicated local file. The optional seed imports nine fictional listings with stable IDs and six media references each. It leaves existing IDs unchanged. Run from the full repository so the sample modules in src/data are present.
 
-For protected routes, generate two separate random values with `node -e "console.log(require('node:crypto').randomBytes(32).toString('hex'))"` twice. Set LOCAL_CUSTOMER_TOKEN and LOCAL_OWNER_TOKEN in backend/.env before starting. Keep both server-side. Send one as an Authorization bearer token in a local HTTP client. No tokens means no access to protected routes. Server-side demo grants expire one hour after startup and are disabled for production and hosted databases. Rotate the values before restarting to revoke previous credentials. These grants are temporary until account sessions and owner MFA are implemented.
+Use a bearer session from the [account API](AUTH.md). The running server ignores old LOCAL_CUSTOMER_TOKEN and LOCAL_OWNER_TOKEN values.
 
 | Endpoint | Access and response |
 | --- | --- |
@@ -38,7 +38,7 @@ Drafts can be published or archived. Available vehicles can be reserved, sold or
 
 ## Local customer enquiries
 
-Run `npm run seed` again if you set up the inventory API earlier. This adds the fictional local-buyer account without overwriting existing inventory. Use the local bearer credentials described above and sample contact details only.
+Run `npm run seed` again if you set up the inventory API earlier. This adds the fictional local-buyer account without overwriting existing inventory. Use the account sessions described above and sample contact details only.
 
 | Endpoint | Behaviour |
 | --- | --- |
@@ -65,7 +65,7 @@ The local API persists messages only. The deployed form still opens an email dra
 
 ## Local vehicle sourcing
 
-Use the local grants and seed described above. The base path is `/api/v1/vehicle-requests`. All endpoints require a bearer token. The browser demo continues to use tab storage until integration.
+Use the account sessions and seed described above. The base path is `/api/v1/vehicle-requests`. All endpoints require a bearer token. The browser demo continues to use tab storage until integration.
 
 | Method and relative path | Purpose |
 | --- | --- |
@@ -126,7 +126,7 @@ For a future runtime, supply TURSO_DATABASE_URL and TURSO_AUTH_TOKEN together th
 
 ## Local inspection booking
 
-Use the local bearer grants above with `/api/v1/inspections`. The customer demo still uses tab storage. No notifications, payments or vehicle holds occur.
+Use the account sessions above with `/api/v1/inspections`. The customer demo still uses tab storage. No notifications, payments or vehicle holds occur.
 
 Customers send POST with a fresh UUID in `Idempotency-Key` and a JSON body like this one.
 
