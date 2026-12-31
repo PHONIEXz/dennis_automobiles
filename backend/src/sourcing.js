@@ -1,3 +1,4 @@
+import { workflowQuery } from './workflow-query.js'
 import { duplicate } from './constraints.js'
 import { Router } from 'express'
 import { Condition, Region, RequestStatus } from '@prisma/client'
@@ -95,7 +96,7 @@ export function sourcing(db,access) {
     }
   })
   api.get('/',async (req,res)=>{
-    const parsed = filter.safeParse(req.query)
+    const parsed = filter.safeParse(workflowQuery(req))
     if (!parsed.success) return res.status(400).json({error:'Invalid status or page'})
     const {page,status} = parsed.data
     const rows = await db.vehicleRequest.findMany({

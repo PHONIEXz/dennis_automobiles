@@ -1,3 +1,4 @@
+import { workflowQuery } from './workflow-query.js'
 import { createHash } from 'node:crypto'
 import { Router } from 'express'
 import { z } from 'zod'
@@ -45,7 +46,7 @@ export function inspections(db,access) {
     next()
   })
   api.get('/',async (req,res)=>{
-    const query = paging.safeParse(req.query)
+    const query = paging.safeParse(workflowQuery(req))
     if (!query.success) return fail(res,400,'Invalid page')
     const {page,status} = query.data
     const where = {...res.locals.scope}

@@ -1,3 +1,4 @@
+import { workflowQuery } from './workflow-query.js'
 import { duplicate } from './constraints.js'
 import { Router } from 'express'
 import { createHash } from 'node:crypto'
@@ -83,7 +84,7 @@ export function enquiries(db,access) {
   })
 
   api.get('/',async (req,res)=>{
-    const parsed = query.safeParse(req.query)
+    const parsed = query.safeParse(workflowQuery(req))
     if (!parsed.success) return res.status(400).json({error:'Invalid page or status'})
     const {page,status} = parsed.data
     const where = {...res.locals.scope}
