@@ -1,3 +1,4 @@
+import { duplicate } from './constraints.js'
 import { Router } from 'express'
 import { createHash } from 'node:crypto'
 import { z } from 'zod'
@@ -73,7 +74,7 @@ export function enquiries(db,sessions) {
       if (!row) return res.status(404).json({error:'Vehicle not found'})
       return res.status(201).location('/api/v1/enquiries/'+row.id).json(row)
     } catch (error) {
-      if (id && error.code==='P2002') {
+      if (id && duplicate(error,'Enquiry.id')) {
         const row = await previous()
         if (row) return replay(res,row,data)
       }
