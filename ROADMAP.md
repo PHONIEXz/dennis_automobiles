@@ -216,7 +216,8 @@ The public landing page and internal page layouts have been reviewed. Use cool g
 - [ ] Replace local test grants with authenticated sessions and owner MFA before exposing protected routes. Validate inventory queries against the sandbox and replace static sample imports with API calls before loading real inventory into the public site.
 - [ ] Connect the enquiry form and dashboards to the API after production-grade access controls are ready. Verify submission feedback, retry handling and persistence on preview. Add rate limits and a contact retention policy before accepting real data.
 - [x] [Local inspection booking API](backend/README.md#local-inspection-booking) with direct and proposal-linked requests, customer history, owner confirmation, cancellation, rate limits and retry protection.
-- [ ] Select persistent media storage. Connect the sourcing and inspection interfaces after secure session integration.
+- [x] [Persistent media storage selection](backend/MEDIA.md). Use private Cloudflare R2 Standard for the hosted pilot. Provisioning and restore tests remain pending.
+- [ ] Connect the sourcing and inspection interfaces after secure session integration.
 
 ## Milestone 3.5 · Merged buyer tools
 
