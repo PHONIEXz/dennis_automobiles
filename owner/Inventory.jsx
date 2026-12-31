@@ -73,6 +73,18 @@ export default function Inventory() {
       <div className="owner-shortcuts">
         <button className="save-listing" disabled={busy || !rows} onClick={()=>edit(blank())}>Add vehicle</button>
         <button disabled={busy} onClick={()=>run(reload)}>Refresh</button>
+        <button disabled={busy || !rows} onClick={()=>run(async ()=>{
+          const tab = window.open('about:blank','_blank')
+          if (!tab) throw Error('Allow pop-ups to open the private customer demo.')
+          tab.opener = null
+          try {
+            await api('auth/demo','POST',{})
+            tab.location.replace('/customer')
+          } catch (error) {
+            tab.close()
+            throw error
+          }
+        })}>Open customer demo</button>
       </div>
       {rows?.length===0 && <p>No vehicles yet. Add your first listing above.</p>}
       <div className="managed-grid">{rows?.map(car=><article key={car.id}>

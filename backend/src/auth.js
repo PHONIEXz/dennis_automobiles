@@ -122,13 +122,30 @@ export function authentication(db,{owner,deliver}) {
       res.json({token:raw,expiresAt})
     })
   }
+  // Preview receives only a session lookup digest. It cannot authenticate as a bearer.
+  const previewCookie = '__Host-dennis-demo'
+  const flags = {httpOnly:true,secure:true,sameSite:'strict',path:'/'}
+  api.get('/demo',async (req,res)=>{
+    const key = /(?:^|; *)__Host-dennis-demo=([a-f0-9]{64})(?:;|$)/.exec(req.get('Cookie') || '')?.[1]
+    if (!key || !owner) return denied(res)
+    const row = await db.loginSession.findUnique({where:{digest:key}})
+    if (!row || row.customerId || row.ownerVersion!==owner.version || row.expiresAt<=new Date()) return denied(res)
+    res.json({expiresAt:row.expiresAt})
+  })
   api.use(requireSession(sessions))
+  api.post('/demo',(req,res)=>{
+    const session = res.locals.session
+    if (session.role!=='owner') return res.sendStatus(403)
+    res.cookie(previewCookie,session.digest,{...flags,maxAge:15*minute})
+    res.sendStatus(204)
+  })
   api.get('/session',async (_req,res)=>{
     const {role,customerId} = res.locals.session
     const profile = customerId ? await db.customer.findUnique({where:{id:customerId},select:{email:true,name:true}}) : null
     res.json({role,customerId,profile})
   })
   api.post('/logout',async (_req,res)=>{
+    if (res.locals.session.role==='owner') res.clearCookie(previewCookie,flags)
     res.clearCookie('__Host-dennis',{httpOnly:true,secure:true,sameSite:'lax',path:'/'})
     await db.loginSession.deleteMany({where:{digest:res.locals.session.digest}})
     res.sendStatus(204)
