@@ -1,3 +1,4 @@
+import { migrateAuth,probeAuth } from '../fixtures/sandbox-auth.js'
 import { duplicate } from '../src/constraints.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
@@ -68,6 +69,9 @@ test('rehearse sandbox migration, repeat run, persistence and cleanup locally', 
   await prepare(config,true)
   await prepare(config,true)
   await probe(config)
+  await migrateAuth(config,config.url.startsWith("file:") || process.env.INIT_TURSO_TEST==="yes")
+  await migrateAuth(config,false)
+  await probeAuth(config)
 })
 
 test('failed checks remove both probe drafts and preserve unrelated vehicles', async t => {
@@ -90,7 +94,7 @@ test('failed checks remove both probe drafts and preserve unrelated vehicles', a
   }
 })
 
-test('hosted Turso persistence, duplicate rejection and rollback', {skip: process.env.RUN_TURSO_TEST !== 'yes'}, async () => {
+test('hosted Turso persistence, rollback, auth migration, customer reset and owner MFA', {skip: process.env.RUN_TURSO_TEST !== 'yes'}, async () => {
   const config = settings({
     TURSO_DATABASE_URL: process.env.TEST_TURSO_URL,
     TURSO_AUTH_TOKEN: process.env.TEST_TURSO_TOKEN
@@ -99,6 +103,9 @@ test('hosted Turso persistence, duplicate rejection and rollback', {skip: proces
   config.url = config.url.replace('libsql:', 'https:')
   await prepare(config,process.env.INIT_TURSO_TEST === 'yes')
   await probe(config)
+  await migrateAuth(config,config.url.startsWith("file:") || process.env.INIT_TURSO_TEST==="yes")
+  await migrateAuth(config,false)
+  await probeAuth(config)
 })
 
 test('recognise the hosted duplicate error only for the intended columns',()=>{

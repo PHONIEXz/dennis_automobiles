@@ -64,6 +64,7 @@ The deployed frontend uses sample vehicles and a shared demo code. Real accounts
 - [x] Adjusted mobile reading text to 12px across both builds. Form fields retain 16px. Checked phone layouts at 320, 360 and 390 pixels.
 - [x] Owner prototype. Add, edit, hide, remove and restore sample listings, manage six photos and prices, and review daily inspections and expiring holds. Changes stay in the preview tab.
 - [ ] Milestone 06. Replace sample records with secure owner-managed listings, persistent photo storage, customer catalogue synchronisation, editable business settings and live reporting. Financial verification and receipts depend on Milestone 08.
+- [ ] Owner inventory acceptance test. Start with no samples. From the owner dashboard create a vehicle, upload and replace labelled front, side, rear, interior, dashboard and engine photos, preview and publish. Verify the same card, Featured Vehicles layout and detail gallery on mobile and desktop after reload. Remove the listing and confirm no sample images or cars return. Keep sample data out of live inventory.
 - [ ] Before deploying dennis-automobiles-owner, require MFA and verify the sole owner identity server-side on every protected page and API. Deny customer sessions, test recovery and revocation, protect audit records and verify payment before release or receipts.
 - [ ] Milestones 04–07. Replace tab storage with authenticated records, enforce eligibility and availability, and connect approvals, expiry and fulfilment to customer updates.
 

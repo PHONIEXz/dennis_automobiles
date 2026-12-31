@@ -1,6 +1,6 @@
 # Account API
 
-Run the [backend setup](README.md#local-setup) including migration 0002. Use fictional accounts in development. The browser demos remain separate. The original hosted compatibility probe covers only the foundation schema.
+Run the [backend setup](README.md#local-setup) including migration 0002. Use fictional accounts in development. The browser demos remain separate. The hosted sandbox probe checks the foundation and authentication migrations using disposable identities.
 
 ## Customer access
 
