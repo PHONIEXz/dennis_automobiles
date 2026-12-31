@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "prebuild:owner": "node backend/src/prepare-owner.js",
     "build:owner": "vite build --config owner/vite.config.js",
     "dev:owner": "vite --config owner/vite.config.js",
     "preview": "vite preview"
