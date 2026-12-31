@@ -215,7 +215,8 @@ The public landing page and internal page layouts have been reviewed. Use cool g
 ### Next backend work
 
 - [x] [Local account API](backend/AUTH.md). Verified registration, Argon2id login, password recovery, session expiry and revocation, sole-owner TOTP and replay protection. Static grants are isolated to tests.
-- [ ] Verify hosted migration, email delivery, shared throttling, audit protection and secure browser sessions before exposing protected routes. Validate inventory queries against the sandbox and replace static sample imports with API calls before loading real inventory into the public site.
+- [x] [Hosted Turso authentication migration and verification](https://github.com/PHONIEXz/dennis_automobiles/actions/runs/52886578465). Four workflow tests passed with zero skips. Verified migration 0002, repeat schema checks, registration with simulated mail, inventory access, session persistence after reconnect, customer reset, owner MFA, replay rejection and logout. Express ran on the workflow runner against the test database.
+- [ ] Verify live email delivery, shared throttling, audit protection and secure browser sessions before exposing protected routes. Test populated inventory filters and replace static sample imports with API calls before loading real inventory into the public site.
 - [ ] Connect the enquiry form and dashboards to the API after production-grade access controls are ready. Verify submission feedback, retry handling and persistence on preview. Add rate limits and a contact retention policy before accepting real data.
 - [x] [Local inspection booking API](backend/README.md#local-inspection-booking) with direct and proposal-linked requests, customer history, owner confirmation, cancellation, rate limits and retry protection.
 - [x] [Persistent media storage selection](backend/MEDIA.md). Use private Cloudflare R2 Standard for the hosted pilot. Provisioning and restore tests remain pending.
