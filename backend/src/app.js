@@ -40,9 +40,9 @@ export function createApp(db, sessions, options = {}) {
     keyGenerator:(_req,res)=>res.locals.session.customerId || 'owner',
     message:{error:'Too many submissions. Please try again later.'}
   }))
-  app.use('/api/v1/enquiries', enquiries(db, access))
-  app.use('/api/v1/vehicle-requests', sourcing(db, access))
-  app.use('/api/v1/inspections', inspections(db, access))
+  app.use('/api/v1/enquiries', enquiries(db, access, options.ownerOnly))
+  app.use('/api/v1/vehicle-requests', sourcing(db, access, options.ownerOnly))
+  app.use('/api/v1/inspections', inspections(db, access, options.ownerOnly))
   app.use((_req, res) => res.status(404).json({ error: 'Not found' }))
   app.use((error, _req, res, _next) => {
     const code = [400,413,415].includes(error.status) ? error.status : 500

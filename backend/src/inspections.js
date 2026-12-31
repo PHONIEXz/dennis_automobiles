@@ -1,4 +1,4 @@
-import { workflowQuery } from './workflow-query.js'
+import { validateList } from './workflow-query.js'
 import { createHash } from 'node:crypto'
 import { Router } from 'express'
 import { z } from 'zod'
@@ -36,8 +36,9 @@ async function currentProposal(tx,where) {
   return !newer
 }
 
-export function inspections(db,access) {
+export function inspections(db,access,ownerOnly) {
   const api = Router()
+  api.get('/',validateList(paging,ownerOnly))
   api.use(access)
   api.use((_req,res,next)=>{
     const {role,customerId} = res.locals.session
@@ -46,9 +47,7 @@ export function inspections(db,access) {
     next()
   })
   api.get('/',async (req,res)=>{
-    const query = paging.safeParse(workflowQuery(req))
-    if (!query.success) return fail(res,400,'Invalid page')
-    const {page,status} = query.data
+    const {page,status} = res.locals.list
     const where = {...res.locals.scope}
     if (status) where.cancelledAt = status==='CANCELLED' ? {not:null} : null
     if (status && status!=='CANCELLED') where.confirmedAt = status==='CONFIRMED' ? {not:null} : null

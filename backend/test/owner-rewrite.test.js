@@ -21,7 +21,7 @@ test('owner queues read rewritten pagination even with a pre-parsed hosting quer
   t.after(()=>server.close())
   await once(server,'listening')
   for (const [path,status] of [['enquiries','open'],['inspections','CONFIRMED'],['vehicle-requests','SOURCING']]) {
-    const get = params=>fetch('http://127.0.0.1:'+server.address().port+'/api?ownerPath='+path+'&'+params,
+    const get = params=>fetch('http://127.0.0.1:'+server.address().port+'/api?path=internal&__route=queue&ownerPath='+path+'&'+params,
       {headers:{Authorization:'Bearer '+token}})
     for (const page of [1,2]) {
       const result = await get('page='+page+(page===2?'&status='+status:''))
@@ -29,6 +29,13 @@ test('owner queues read rewritten pagination even with a pre-parsed hosting quer
       assert.equal((await result.json()).page,page)
       assert.equal(calls.at(-1).skip,(page-1)*20)
     }
+    assert.equal((await get('page=2&page=2&status='+status)).status,200)
+    assert.equal(calls.at(-1).skip,20)
+    const direct = 'http://127.0.0.1:'+server.address().port+'/api?ownerPath='+path
+    const before = calls.length
+    assert.equal((await fetch(direct+'&page=1')).status,401)
+    assert.equal((await fetch(direct+'&page=0')).status,400)
+    assert.equal(calls.length,before)
     for (const bad of ['page=0','page=1&page=2','status=unknown'])
       assert.equal((await get(bad)).status,400)
   }

@@ -1,4 +1,4 @@
-import { workflowQuery } from './workflow-query.js'
+import { validateList } from './workflow-query.js'
 import { duplicate } from './constraints.js'
 import { Router } from 'express'
 import { Condition, Region, RequestStatus } from '@prisma/client'
@@ -64,8 +64,9 @@ function matchCriteria(row) {
   return criteria
 }
 
-export function sourcing(db,access) {
+export function sourcing(db,access,ownerOnly) {
   const api = Router()
+  api.get('/',validateList(filter,ownerOnly))
   api.use(access)
   api.use((_req,res,next)=>{
     const {role,customerId} = res.locals.session
@@ -96,9 +97,7 @@ export function sourcing(db,access) {
     }
   })
   api.get('/',async (req,res)=>{
-    const parsed = filter.safeParse(workflowQuery(req))
-    if (!parsed.success) return res.status(400).json({error:'Invalid status or page'})
-    const {page,status} = parsed.data
+    const {page,status} = res.locals.list
     const rows = await db.vehicleRequest.findMany({
       where:{...res.locals.scope,status},select:{...receipt,customer:res.locals.owner ? {select:{name:true}} : false,vehicle:true,state:true,budgetNaira:true,followUpAt:true},
       orderBy:[{updatedAt:'desc'},{id:'asc'}],skip:(page-1)*20,take:21

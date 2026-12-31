@@ -1,4 +1,4 @@
-import { workflowQuery } from './workflow-query.js'
+import { validateList } from './workflow-query.js'
 import { duplicate } from './constraints.js'
 import { Router } from 'express'
 import { createHash } from 'node:crypto'
@@ -32,8 +32,9 @@ function replay(res, row, input) {
   return res.json({id,vehicleId,createdAt,resolvedAt})
 }
 
-export function enquiries(db,access) {
+export function enquiries(db,access,ownerOnly) {
   const api = Router()
+  api.get('/',validateList(query,ownerOnly))
   api.use(access)
   api.use((_req,res,next)=>{
     const {role,customerId} = res.locals.session
@@ -84,9 +85,7 @@ export function enquiries(db,access) {
   })
 
   api.get('/',async (req,res)=>{
-    const parsed = query.safeParse(workflowQuery(req))
-    if (!parsed.success) return res.status(400).json({error:'Invalid page or status'})
-    const {page,status} = parsed.data
+    const {page,status} = res.locals.list
     const where = {...res.locals.scope}
     if (status) where.resolvedAt = status==='open' ? null : {not:null}
     const rows = await db.enquiry.findMany({
