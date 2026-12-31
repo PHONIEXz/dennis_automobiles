@@ -1,3 +1,4 @@
+import { inspections } from './inspections.js'
 import { sourcing } from './sourcing.js'
 import { enquiries } from './enquiries.js'
 import { inventory } from './inventory.js'
@@ -19,6 +20,7 @@ export function createApp(db, sessions = []) {
   app.use('/api/v1', inventory(db, sessions))
   app.use('/api/v1/enquiries', enquiries(db, sessions))
   app.use('/api/v1/vehicle-requests', sourcing(db, sessions))
+  app.use('/api/v1/inspections', inspections(db, sessions))
   app.use((_req, res) => res.status(404).json({ error: 'Not found' }))
   app.use((error, _req, res, _next) => {
     const code = [400,413,415].includes(error.status) ? error.status : 500

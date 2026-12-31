@@ -123,3 +123,19 @@ After npm ci and npm run generate, set RUN_TURSO_TEST=yes to opt in. Set INIT_TU
 The initialiser applies the first SQL migration only when no user tables exist. An incomplete schema stops the check. The probe commits a unique draft, reads it from a second client, triggers a duplicate ID inside a transaction, verifies rollback and removes the draft. Use only disposable data. Interrupted runs may leave sample records.
 
 For a future runtime, supply TURSO_DATABASE_URL and TURSO_AUTH_TOKEN together through server-side secrets. Never use VITE_ variables. Keep DATABASE_URL local for Prisma CLI. npm run migrate only updates the local file. Review and apply SQL separately for hosted Turso. Verify remote behaviour, contention under concurrent holds, recovery and costs before selecting a provider.
+
+## Local inspection booking
+
+Use the local bearer grants above with `/api/v1/inspections`. The customer demo still uses tab storage. No notifications, payments or vehicle holds occur.
+
+Customers send POST with a fresh UUID in `Idempotency-Key` and a JSON body like this one.
+
+```json
+{"vehicleId":"1","date":"2099-05-01","time":"Morning","area":"Lekki","channel":"WhatsApp"}
+```
+
+- Add `requestId` for a current proposal from the customer's matched sourcing request. Only available vehicles qualify.
+- Choose tomorrow or later in Nigeria. Morning and Afternoon use 09:00 and 14:00 WAT as window starts in `preferredAt`. Choose WhatsApp, Phone call or Email. Area accepts up to 70 characters.
+- Creation returns 201 and a Location header. Same-key retries return the current record with 200. Changed payloads and duplicate active requests for the same customer, vehicle and window return 409. Five creations per customer per rolling hour are allowed, including later cancellations. Further creations return 429.
+- GET the collection with optional `?page=1` for 20 records per page, latest preferred time first. GET `/:id` for details. Customers see their own records. Owners see all.
+- PATCH `/:id` with `{"action":"confirm"}` as owner or `{"action":"cancel"}` as owner or booking customer before the window starts. Only one request per vehicle and window can be confirmed. Confirmation rechecks vehicle availability. Cancellation releases the window. Status values are REQUESTED, CONFIRMED and CANCELLED. Invalid transitions return 409.
