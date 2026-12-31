@@ -8,13 +8,25 @@ let ready
 async function initialise(env) {
   if (!env.TURSO_DATABASE_URL || env.TURSO_DATABASE_URL.includes('dennis-automobiles-test-'))
     throw Error('Dedicated database required')
-  const options = {owner:ownerConfig(env),store:r2(env)}
-  const db = connect(settings(env))
+  let stage = 'owner credentials'
+  let db
   try {
-    await verifyOwnerService(db,options)
+    const owner = ownerConfig(env)
+    stage = 'R2 credentials'
+    const store = r2(env)
+    stage = 'database client'
+    const config = settings(env)
+    db = connect({...config,url:config.url.replace('libsql:', 'https:')})
+    const options = {owner,store}
+    stage = 'database queries'
+    await verifyOwnerService(db,options,step=>{stage=step})
+    stage = 'Express setup'
     return createApp(db,undefined,options)
   } catch (error) {
-    await db.$disconnect()
+    const code = String(error?.code || error?.name)
+    const safe = /^(P[0-9]{4}|SQLITE_[A-Z_]+|AccessDenied|SignatureDoesNotMatch|InvalidAccessKeyId|NoSuchBucket|ZodError|PrismaClientInitializationError|PrismaClientUnknownRequestError|ENOTFOUND|ETIMEDOUT)$/
+    console.error('Owner startup failed',stage,safe.test(code)?code:'error',Number(error?.$metadata?.httpStatusCode)||'')
+    await db?.$disconnect()
     throw error
   }
 }
