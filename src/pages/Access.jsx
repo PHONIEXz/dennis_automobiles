@@ -1,3 +1,4 @@
+import GoogleLogin from './GoogleLogin'
 import { live,profile,request } from '../inventory'
 import { useState } from 'react'
 import { ArrowLeft, ArrowRight, ArrowUpRight, CarFront, LayoutDashboard, Mail, UserRound, KeyRound } from 'lucide-react'
@@ -36,6 +37,7 @@ export async function signOut() {
 
 export function Access({ signup = false, destination = '/home' }) {
   const [error, setError] = useState('')
+  const reset = live && !signup && new URLSearchParams(location.search).has("reset")
   const [sent,setSent] = useState(false)
   const [busy,setBusy] = useState(false)
   const account = live ? {email:''} : read(accountKey) || sample
@@ -47,11 +49,12 @@ export function Access({ signup = false, destination = '/home' }) {
     if (live) {
       setBusy(true)
       try {
-        if (signup && !sent) {
-          await request('auth/email',{email,purpose:'register'})
+        if ((signup || reset) && !sent) {
+          await request('auth/email',{email,purpose:reset?'reset':'register'})
           return setSent(true)
         }
         const password = data.get('password')
+        if (reset) await request("auth/reset",{code:data.get("code").trim(),password})
         if (signup) await request('auth/register',{code:data.get('code').trim(),name:data.get('name'),password})
         await request('auth/login',{email,password})
         return location.replace(destination)
@@ -78,8 +81,9 @@ export function Access({ signup = false, destination = '/home' }) {
     </header>
     <div className="account-layout">
       <section aria-labelledby="account-heading">
-        <h1 id="account-heading">{signup ? 'Create your account' : 'Welcome back'}</h1>
-        <p>{signup ? 'Explore the full catalogue, save cars and book inspections.' : 'Log in to see your saved cars and upcoming inspections.'}</p>
+        <h1 id="account-heading">{reset ? 'Reset your password' : signup ? 'Create your account' : 'Welcome back'}</h1>
+        <p>{reset ? 'Enter your email to request a single-use reset code.' : signup ? 'Explore the full catalogue, save cars and book inspections.' : 'Log in to see your saved cars and upcoming inspections.'}</p>
+        {live && !reset && !sent && <GoogleLogin destination={destination}/>}
         <form onSubmit={submit} onChange={() => setError('')}>
           {signup && <label>First name
             <span><UserRound /><input name="name" maxLength={35} placeholder="Tomi" required /></span>
@@ -88,15 +92,17 @@ export function Access({ signup = false, destination = '/home' }) {
             <span><Mail /><input name="email" type="email" readOnly={sent} defaultValue={signup ? '' : account.email} placeholder="tomi@example.com" required /></span>
           </label>
           {live ? <>
+            {sent && <small>If eligible, check your inbox for a code. It expires in 15 minutes.</small>}
             {sent && <label>Email verification code<span><KeyRound/><input name="code" required /></span></label>}
-            {(!signup || sent) && <label>Password<span><KeyRound/><input type="password" name="password" minLength={15} maxLength={128} placeholder="At least 15 characters" required /></span></label>}
+            {((!signup && !reset) || sent) && <label>{reset?'New password':'Password'}<span><KeyRound/><input type="password" name="password" minLength={15} maxLength={128} placeholder="At least 15 characters" required /></span></label>}
           </> : <><label>Demo code
             <span><KeyRound /><input name="code" inputMode="numeric" maxLength={6} required placeholder="6-digit code" aria-describedby="demo-note" /></span>
           </label>
           <small id="demo-note">For this preview, use sample details and code <strong>246810</strong>.</small></>}
           {error && <p role="alert">{error}</p>}
-          <button disabled={busy}>{signup && live && !sent ? 'Email me a code' : signup ? 'Create account' : 'Log in'} <ArrowRight size={18} /></button>
+          <button disabled={busy}>{(signup || reset) && live && !sent ? 'Email me a code' : reset ? 'Reset and sign in' : signup ? 'Create account' : 'Log in'} <ArrowRight size={18} /></button>
         </form>
+        {live && !signup && <footer><a href={'/login?'+(reset?'':'reset=1&')+'next='+encodeURIComponent(destination)}>{reset?'Back to login':'Forgot password?'}</a></footer>}
         <footer>{signup ? 'Already have an account?' : 'New to Dennis Automobiles?'} <a href={other}>{signup ? 'Log in' : 'Sign up'}</a></footer>
       </section>
     </div>

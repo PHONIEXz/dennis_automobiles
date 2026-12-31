@@ -241,3 +241,8 @@ Compare two sample vehicles side by side, including the naira price difference. 
 - [x] Owner inventory navigation, enquiry resolution and reopening, inspection confirmation and cancellation, sourcing follow-ups in WAT, proposals and closure. Review the latest status with Refresh. The owner host rejects customer submissions.
 - [x] Live customer forms and dashboard history use the authenticated APIs with retry keys. Verified all three submission and owner update flows against a disposable local database. The private sample demo remains isolated.
 - [ ] Activate the separate customer origin with authenticated API hosting, verified email delivery and a contact retention policy before accepting live customer data. Verify both roles against hosted inventory.
+
+### Customer production authentication
+
+- [x] Separate customer Vercel entry, origin checks, Google Identity Services popup with server-side verification, email registration, password login and recovery. Local provider simulations and session tests.
+- [ ] [Customer activation](backend/CUSTOMER.md) — configure Google, SMTP, database and read-only R2 credentials, confirm retention and published listings, switch to live mode, and verify provider sign-ins and customer-to-owner delivery on the hosted site.

@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto'
 import { Router } from 'express'
-import { rateLimit } from 'express-rate-limit'
+import { rateLimit,ipKeyGenerator } from 'express-rate-limit'
 import { hash, verify } from '@node-rs/argon2'
 import { TOTP } from 'otpauth'
 import { z } from 'zod'
@@ -29,7 +29,7 @@ export function ownerConfig(env) {
     factor:digest(OWNER_TOTP_SECRET)}
 }
 
-export function authentication(db,{owner,deliver}) {
+export function authentication(db,{owner,deliver,google,customerHost,reservedEmail=owner?.id}) {
   const api = Router()
   const sessions = async raw=>{
     const row = await db.loginSession.findUnique({where:{digest:digest(raw)}})
@@ -39,7 +39,44 @@ export function authentication(db,{owner,deliver}) {
   }
   api.use((_req,res,next)=>{res.set('Cache-Control','private, no-store'); next()})
   const throttle = limit=>rateLimit({windowMs:15*minute,limit,standardHeaders:'draft-7',legacyHeaders:false,
+    ...(customerHost ? {keyGenerator:req=>ipKeyGenerator(req.get('x-real-ip') || req.ip)} : {}),
     message:{error:'Try again later'}})
+  const nonceCookie = '__Host-dennis-google'
+  const nonceFlags = {httpOnly:true,secure:true,sameSite:'strict',path:'/'}
+  api.post('/google/challenge',throttle(30),async (req,res)=>{
+    if (!google || req.get('X-Catalogue')!=='browser') return res.sendStatus(404)
+    const raw = token()
+    res.cookie(nonceCookie,raw,{...nonceFlags,maxAge:5*minute})
+    res.json({clientId:google.clientId,nonce:digest(raw)})
+  })
+  api.post('/google',throttle(10),async (req,res)=>{
+    const raw = /(?:^|; *)__Host-dennis-google=([a-f0-9]{64})(?:;|$)/.exec(req.get('Cookie') || '')?.[1]
+    if (!google || !raw || req.get('X-Catalogue')!=='browser') return denied(res)
+    let identity
+    try { identity = await google.verify(req.body.credential,digest(raw)) }
+    catch { return denied(res) }
+    if (identity.email===reservedEmail) return denied(res)
+    const session = token()
+    const expiresAt = new Date(Date.now()+480*minute)
+    const issued = await db.$transaction(async tx=>{
+      // Bind to the verified Google subject. Never merge by email alone.
+      const existing = await tx.customer.findUnique({where:{id:identity.id}})
+      if (existing && existing.email!==identity.email) return false
+      if (!existing && await tx.customer.findUnique({where:{email:identity.email}})) return false
+      const key = digest('google:'+raw)
+      if (await tx.emailCode.findUnique({where:{digest:key}})) return false
+      await tx.emailCode.deleteMany({where:{expiresAt:{lte:new Date()}}})
+      await tx.emailCode.create({data:{digest:key,email:'',purpose:'google-used',expiresAt:new Date(Date.now()+10*minute)}})
+      if (!existing) await tx.customer.create({data:identity})
+      await tx.loginSession.deleteMany({where:{expiresAt:{lte:new Date()}}})
+      await tx.loginSession.create({data:{customerId:identity.id,digest:digest(session),expiresAt}})
+      return true
+    })
+    if (!issued) return denied(res)
+    res.clearCookie(nonceCookie,nonceFlags)
+    res.cookie('__Host-dennis',session,{httpOnly:true,secure:true,sameSite:'lax',path:'/',expires:expiresAt})
+    res.json({expiresAt})
+  })
   api.post('/email',throttle(5),async (req,res)=>{
     const parsed = z.strictObject({email,purpose:z.enum(['register','reset'])}).safeParse(req.body)
     if (!parsed.success) return invalid(res)
@@ -47,8 +84,7 @@ export function authentication(db,{owner,deliver}) {
     const data = parsed.data
     const existing = await db.customer.findUnique({where:{email:data.email}})
     await db.emailCode.deleteMany({where:{expiresAt:{lte:new Date()}}})
-    res.sendStatus(202)
-    if (data.email===owner?.id || (data.purpose==='register' ? existing : !existing?.passwordHash)) return
+    if (data.email===reservedEmail || (data.purpose==='register' ? existing : !existing?.passwordHash)) return res.sendStatus(202)
     const raw = token()
     try {
       await db.emailCode.create({data:{...data,digest:digest(raw),expiresAt:new Date(Date.now()+15*minute)}})
@@ -56,7 +92,9 @@ export function authentication(db,{owner,deliver}) {
     } catch {
       await db.emailCode.deleteMany({where:{digest:digest(raw)}}).catch(()=>{})
       console.error('Account email delivery failed')
+      return res.status(503).json({error:'Email delivery unavailable. Try again later.'})
     }
+    res.sendStatus(202)
   })
   const finish = throttle(10)
   for (const purpose of ['register','reset']) {
@@ -66,7 +104,7 @@ export function authentication(db,{owner,deliver}) {
       if (!input.success) return invalid(res)
       const key = digest(input.data.code)
       const challenge = await db.emailCode.findUnique({where:{digest:key}})
-      if (!challenge || challenge.purpose!==purpose || challenge.email===owner?.id) return invalid(res)
+      if (!challenge || challenge.purpose!==purpose || challenge.email===reservedEmail) return invalid(res)
       const passwordHash = await hashPassword(input.data.password)
       const email = challenge.email
       const ok = await db.$transaction(async tx=>{
@@ -95,7 +133,7 @@ export function authentication(db,{owner,deliver}) {
       const data = parsed.data
       const account = isOwner ? owner : await db.customer.findUnique({where:{email:data.email}})
       const valid = await verify(account?.passwordHash ?? await dummy,data.password)
-      if (!valid || !account?.passwordHash || (isOwner ? data.email!==owner.id : data.email===owner?.id))
+      if (!valid || !account?.passwordHash || (isOwner ? data.email!==owner.id : data.email===reservedEmail))
         return denied(res)
       const raw = token()
       const expiresAt = new Date(Date.now()+(isOwner ? 15 : 480)*minute)
