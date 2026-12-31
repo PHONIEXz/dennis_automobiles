@@ -1,0 +1,10 @@
+.work{--accent:#126444;--tint:#def4eb;overflow-wrap:anywhere}
+.work .owner-shortcuts,.work-nav{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:18px 0}
+.staff .work-nav [aria-pressed=true]{background:#126444;color:white;border-color:#126444}
+.work article header span,.work select{text-transform:capitalize}
+.work article p{white-space:pre-line}
+.work button:disabled{opacity:.6;cursor:wait}
+.work [role=alert]{color:#97224a}
+.customer-space .work article{background:#f7fbfa;border:1px solid #d3e7df;border-radius:18px;margin:14px 0;padding:18px}
+.customer-space .work article header{display:flex;justify-content:space-between;flex-wrap:wrap;color:#126444}
+.customer-space .work :is(button,select){padding:10px 14px;background:#def4eb;color:#125338;border-radius:12px;margin:6px 0}

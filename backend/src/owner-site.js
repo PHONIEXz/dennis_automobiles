@@ -1,3 +1,4 @@
+import { ownerRoute } from './owner-routes.js'
 import express from 'express'
 import { fileURLToPath } from 'node:url'
 import { access } from 'node:fs/promises'
@@ -12,7 +13,7 @@ export async function ownerSite(api,root=fileURLToPath(new URL('../../owner-live
       'Content-Security-Policy':"default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: https://*.r2.cloudflarestorage.com; connect-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
       'X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','X-Robots-Tag':'noindex'
     })
-    if (/^\/api\/v1\/(auth\/(owner\/login|logout|demo)|catalogue\/owner(\/[a-zA-Z0-9-]+)?)$/.test(req.path))
+    if (ownerRoute(req.path,req.method))
       return api(req,res,next)
     next()
   })

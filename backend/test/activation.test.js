@@ -45,3 +45,22 @@ test('owner host limits API routes and prevents framing',async t=>{
   assert.equal((await get('/api/v1/auth/register')).status,404)
   assert.equal((await get('/api/v1/vehicles')).status,404)
 })
+
+test('private workflows require owner sessions and exclude customer writes',async t=>{
+  const {ownerRoute} = await import('../src/owner-routes.js')
+  const {createApp} = await import('../src/app.js')
+  const {once} = await import('node:events')
+  const token = 'a'.repeat(64)
+  const app = createApp({},[{token,role:'customer',customerId:'buyer',expires:Date.now()+60000}],{ownerOnly:true})
+  const server = app.listen(0,'127.0.0.1')
+  t.after(()=>server.close())
+  await once(server,'listening')
+  for (const path of ['/api/v1/enquiries','/api/v1/inspections','/api/v1/vehicle-requests']) {
+    assert.equal(ownerRoute(path,'GET'),true)
+    assert.equal(ownerRoute(path+'/enq_123','PATCH'),true)
+    assert.equal(ownerRoute(path,'POST'),false)
+    const url = 'http://127.0.0.1:'+server.address().port+path
+    assert.equal((await fetch(url)).status,401)
+    assert.equal((await fetch(url,{headers:{Authorization:'Bearer '+token}})).status,403)
+  }
+})

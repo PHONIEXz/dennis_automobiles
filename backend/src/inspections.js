@@ -1,7 +1,6 @@
 import { createHash } from 'node:crypto'
 import { Router } from 'express'
 import { z } from 'zod'
-import { requireSession } from './inventory.js'
 
 const identifier = z.string().trim().min(1).max(100)
 const booking = z.strictObject({
@@ -10,7 +9,9 @@ const booking = z.strictObject({
   area:z.string().trim().max(70).regex(/[\p{L}\p{N}]/u),
   channel:z.enum(['WhatsApp','Phone call','Email'])
 })
-const paging = z.strictObject({page:z.string().regex(/^[1-9]\d{0,4}$/).transform(Number).default(1)})
+const paging = z.strictObject({
+  status:z.enum(['REQUESTED','CONFIRMED','CANCELLED']).optional(),
+  page:z.string().regex(/^[1-9]\d{0,4}$/).transform(Number).default(1)})
 const change = z.strictObject({action:z.enum(['confirm','cancel'])})
 const hour = 3600000
 const watDate = ms=>new Date(ms+hour).toISOString().slice(0,10)
@@ -34,9 +35,9 @@ async function currentProposal(tx,where) {
   return !newer
 }
 
-export function inspections(db,sessions) {
+export function inspections(db,access) {
   const api = Router()
-  api.use(requireSession(sessions))
+  api.use(access)
   api.use((_req,res,next)=>{
     const {role,customerId} = res.locals.session
     if (!res.locals.owner && (role!=='customer' || !customerId)) return forbidden(res)
@@ -46,10 +47,14 @@ export function inspections(db,sessions) {
   api.get('/',async (req,res)=>{
     const query = paging.safeParse(req.query)
     if (!query.success) return fail(res,400,'Invalid page')
-    const {page} = query.data
-    const rows = await db.inspection.findMany({where:res.locals.scope,
-      orderBy:[{preferredAt:'desc'},{id:'asc'}],skip:(page-1)*20,take:20})
-    res.json({page,items:rows.map(row=>present(row,res.locals.owner))})
+    const {page,status} = query.data
+    const where = {...res.locals.scope}
+    if (status) where.cancelledAt = status==='CANCELLED' ? {not:null} : null
+    if (status && status!=='CANCELLED') where.confirmedAt = status==='CONFIRMED' ? {not:null} : null
+    const rows = await db.inspection.findMany({where,
+      include:res.locals.owner ? {customer:{select:{name:true,email:true}}} : undefined,
+      orderBy:[{createdAt:'desc'},{id:'asc'}],skip:(page-1)*20,take:21})
+    res.json({page,hasMore:rows.length>20,items:rows.slice(0,20).map(row=>present(row,res.locals.owner))})
   })
   api.get('/:id',async (req,res)=>{
     const row = await db.inspection.findFirst({where:{id:req.params.id,...res.locals.scope}})

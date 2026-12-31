@@ -14,7 +14,7 @@ const ownerOnly = process.env.OWNER_SITE==='1'
 if (ownerOnly || process.env.NODE_ENV==='production' || process.env.VERIFY_OWNER_SERVICE==='1') {
   await verifyOwnerService(db,options)
 }
-const api = createApp(db, undefined, options)
+const api = createApp(db, undefined, {...options,ownerOnly})
 const server = (ownerOnly ? await ownerSite(api) : api).listen(port, '127.0.0.1', () => {
   console.log('Backend listening on http://127.0.0.1:' + port)
 })

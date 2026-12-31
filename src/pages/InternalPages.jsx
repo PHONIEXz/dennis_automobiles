@@ -1,3 +1,7 @@
+import {live} from '../inventory'
+import WorkQueue from '../WorkQueue'
+import {customerApi} from '../workflows'
+import {Inspection} from './BuyerTools'
 import Requests from './Requests'
 import { House, LayoutGrid, ShoppingBag, CalendarDays, History, Search, CalendarCheck, MessagesSquare, LogOut, CarFront, ArrowLeftRight } from 'lucide-react'
 import { Services, useNotificationState, Countdown, Profile, Support, profile } from './Services'
@@ -57,7 +61,7 @@ function PageFrame({section,change,name,children,notifications}) {
           <a href="/request-vehicle">Request a vehicle</a></div>
         </div>}
         {children}
-        <p className="desk-note">Demo account · Activity stays in this tab. No payments or holds are made. Enquiries are examples.</p>
+        <p className="desk-note">{live?'Enquiries, inspections and sourcing requests go to the dealership. Orders and holds remain in demo mode.':'Demo account · Activity stays in this tab. No payments or holds are made. Enquiries are examples.'}</p>
       </div>
     </main>
   </div>
@@ -125,9 +129,12 @@ export function CustomerPage() {
             <a className="primary-btn" href="/catalogue">Find a vehicle <ArrowUpRight size={16} /></a>
           </div>
         ))}
-        {section === 'Inspections' && <Inspections />}
-        {section === 'Requests' && <Requests />}
-        {section === 'Enquiries' && <RecordList records={exampleEnquiries.slice(0, 1)} />}
+        {section === 'Inspections' && (live ? <WorkQueue api={customerApi} cars={vehicles} path="inspections"/> : <Inspections />)}
+        {section === 'Requests' && (live ? <WorkQueue api={customerApi} cars={vehicles} path="vehicle-requests" booking={(id,reference)=>{
+          const car = vehicles.find(v=>v.id===id)
+          return car && <Inspection car={car} sourcingRef={reference}/>
+        }}/> : <Requests />)}
+        {section === 'Enquiries' && (live ? <WorkQueue api={customerApi} cars={vehicles} path="enquiries"/> : <RecordList records={exampleEnquiries.slice(0, 1)} />)}
         {section === 'Reservations' && <><Reservations /><Countdown /></>}
       </section>
       <VehicleModal vehicle={selected} onClose={() => setSelected(null)} onEnquire={vehicle => {

@@ -1,3 +1,5 @@
+import { live } from '../inventory'
+import { useSubmission } from '../workflows'
 import { requests, storeRequest } from '../data/sourcing'
 import { Alternatives, Estimate, Report, RunningCosts, Tour } from '../components/ListingInfo'
 import ShopNav from '../components/ShopNav'
@@ -200,6 +202,7 @@ export function Listing() {
 }
 
 export function VehicleRequest() {
+  const submission = useSubmission('vehicle-requests')
   const [draft, setDraft] = useState(null)
   const [receipt, setReceipt] = useState('')
   const [error, setError] = useState('')
@@ -218,6 +221,12 @@ export function VehicleRequest() {
   if (refine && !previous) return <Shell>Request unavailable. <a href="/customer?section=requests">View my requests</a></Shell>
   function save() {
     try {
+      if (live) {
+        const {year,budget,condition,state,town,...rest} = draft
+        return submission.send({...rest,consent:true,preferredYears:year.trim() || null,
+          budgetNaira:budget,town:town.trim() || null,state:state.toUpperCase(),
+          condition:condition==='Flexible'?null:condition.toUpperCase().replace(' ','_')},row=>setReceipt(row.id))
+      }
       const { contact, ...preferences } = draft
       storeRequest({ ...preferences, reference, status:'Received', consent:true })
       if (simulate) {
@@ -235,11 +244,11 @@ export function VehicleRequest() {
     <section className="shop-panel request">
       <h1>{previous ? 'Refine request · '+reference : 'Request a Vehicle'}</h1>
       {receipt ? <div role="status">
-        <h2>Demo request saved · {receipt}</h2>
-        <p>Only this browser tab has the request. Contact details were excluded. The dealership has not received it. Open your requests to simulate follow-up, review possible matches and book an inspection.</p>
+        {live ? <h2>Request received</h2> : <><h2>Demo request saved · {receipt}</h2>
+        <p>Only this browser tab has the request. Contact details were excluded. The dealership has not received it. Open your requests to simulate follow-up, review possible matches and book an inspection.</p></>}
         <a href="/customer?section=requests">Track my requests →</a>
       </div> : <>
-        <p>Preview a sourcing request for a car you want. Use sample contact details. This demo saves preferences in this tab only.</p>
+        {!live && <p>Preview a sourcing request for a car you want. Use sample contact details. This demo saves preferences in this tab only.</p>}
         <form hidden={Boolean(draft)} onSubmit={event => {
           event.preventDefault()
           setError('')
@@ -267,9 +276,9 @@ export function VehicleRequest() {
           <p>{formatPrice(Number(draft.budget))} · {[draft.town, draft.state, draft.timing].filter(Boolean).join(' · ')}</p>
           <p>{draft.preferences}</p><p>{draft.flexibility} · Follow-up agreed</p><p>{draft.channel} · {draft.contact}</p>
           <p>This request carries no payment or reservation commitment.</p>
-          {!error && <label className="follow-consent"><input type="checkbox" checked={simulate} onChange={e=>setSimulate(e.target.checked)}/>Test a lost confirmation on the first save</label>}
-          <div className="shop-row"><button onClick={() => setDraft(null)}>Edit</button><button className="primary-btn" onClick={save}>{error ? "Retry save" : "Save demo request"}</button></div>
-          {error && <p role="alert">{error}</p>}
+          {!live && !error && <label className="follow-consent"><input type="checkbox" checked={simulate} onChange={e=>setSimulate(e.target.checked)}/>Test a lost confirmation on the first save</label>}
+          <div className="shop-row"><button disabled={submission.busy} onClick={() => setDraft(null)}>Edit</button><button className="primary-btn" disabled={submission.busy} onClick={save}>{live ? "Send request" : error ? "Retry save" : "Save demo request"}</button></div>
+          {(error || submission.error) && <p role="alert">{error || submission.error}</p>}
         </div>}
       </>}
     </section>

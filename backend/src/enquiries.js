@@ -2,7 +2,7 @@ import { duplicate } from './constraints.js'
 import { Router } from 'express'
 import { createHash } from 'node:crypto'
 import { z } from 'zod'
-import { requireSession, visible } from './inventory.js'
+import { visible } from './inventory.js'
 
 const phone = z.string().trim().max(32)
   .transform(value=>value.replace(/[ ()-]/g,''))
@@ -31,9 +31,9 @@ function replay(res, row, input) {
   return res.json({id,vehicleId,createdAt,resolvedAt})
 }
 
-export function enquiries(db,sessions) {
+export function enquiries(db,access) {
   const api = Router()
-  api.use(requireSession(sessions))
+  api.use(access)
   api.use((_req,res,next)=>{
     const {role,customerId} = res.locals.session
     if (!res.locals.owner && (role!=='customer' || !customerId)) {

@@ -3,7 +3,8 @@ import { authentication } from './auth.js'
 import { inspections } from './inspections.js'
 import { sourcing } from './sourcing.js'
 import { enquiries } from './enquiries.js'
-import { inventory } from './inventory.js'
+import { rateLimit } from 'express-rate-limit'
+import { inventory,requireSession } from './inventory.js'
 import express from 'express'
 
 export function createApp(db, sessions, options = {}) {
@@ -31,9 +32,17 @@ export function createApp(db, sessions, options = {}) {
     }
   })
   app.use('/api/v1', inventory(db, sessions))
-  app.use('/api/v1/enquiries', enquiries(db, sessions))
-  app.use('/api/v1/vehicle-requests', sourcing(db, sessions))
-  app.use('/api/v1/inspections', inspections(db, sessions))
+  const access = [requireSession(sessions)]
+  if (options.ownerOnly) access.push((_req,res,next)=>
+    res.locals.owner ? next() : res.status(403).json({error:'Owner access required'}))
+  else if (auth) access.push(rateLimit({
+    windowMs:3600000,limit:30,skip:req=>req.method!=='POST',
+    keyGenerator:(_req,res)=>res.locals.session.customerId || 'owner',
+    message:{error:'Too many submissions. Please try again later.'}
+  }))
+  app.use('/api/v1/enquiries', enquiries(db, access))
+  app.use('/api/v1/vehicle-requests', sourcing(db, access))
+  app.use('/api/v1/inspections', inspections(db, access))
   app.use((_req, res) => res.status(404).json({ error: 'Not found' }))
   app.use((error, _req, res, _next) => {
     const code = [400,413,415].includes(error.status) ? error.status : 500

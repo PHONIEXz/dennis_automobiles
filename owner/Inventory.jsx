@@ -1,17 +1,21 @@
+import WorkQueue from '../src/WorkQueue'
 import { useEffect,useState } from 'react'
 import ListingEditor,{blank} from './ListingEditor'
 import { formatPrice } from '../src/data/vehicles'
 import './owner.css'
 import logo from '../public/dennis-logo.webp'
 
+const sections = {inventory:'Vehicle inventory',enquiries:'Enquiries',inspections:'Inspections','vehicle-requests':'Vehicle sourcing'}
 const path = 'catalogue/owner'
 export default function Inventory() {
+  const [section,select] = useState("inventory")
   const [session,setSession] = useState(null)
   const [rows,setRows] = useState(null)
   const [editing,edit] = useState(null)
   const [error,setError] = useState('')
   const [busy,setBusy] = useState(false)
   function clear() {
+    select("inventory")
     setSession(null)
     setRows(null)
     edit(null)
@@ -68,7 +72,10 @@ export default function Inventory() {
       <label>Authenticator code<input required name="otp" inputMode="numeric" pattern="[0-9]{6}" autoComplete="one-time-code"/></label>
       <button disabled={busy} className="save-listing">Sign in</button>
     </form> : <>
-      <h1>Vehicle inventory</h1>
+      <nav className="work-nav">{Object.entries(sections).map(([key,label])=>
+        <button key={key} aria-pressed={section===key} onClick={()=>select(key)}>{label}</button>)}</nav>
+      <h1>{sections[section]}</h1>
+      {section!=='inventory' ? <WorkQueue key={section} path={section} cars={rows} api={api} owner/> : <>
       <p>Save hidden drafts or publish with six photos. Sign in again after 15 minutes.</p>
       <div className="owner-shortcuts">
         <button className="save-listing" disabled={busy || !rows} onClick={()=>edit(blank())}>Add vehicle</button>
@@ -103,6 +110,7 @@ export default function Inventory() {
         </div>
       </article>)}</div>
       {editing && <ListingEditor managed car={editing} save={save} close={()=>edit(null)}/>}
+      </>}
     </>}
   </main>
 }

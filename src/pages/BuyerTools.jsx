@@ -1,3 +1,5 @@
+import { live } from '../inventory'
+import { useSubmission } from '../workflows'
 import { customerKey } from '../pages/Access'
 import { useEffect, useState } from 'react'
 import { vehicles, formatPrice } from '../data/vehicles'
@@ -105,11 +107,13 @@ function today() {
 }
 
 export function Inspection({ car, sourcingRef }) {
+  const submission = useSubmission('inspections')
   const [message, setMessage] = useState('')
   function submit(event) {
     event.preventDefault()
     const data = Object.fromEntries(new FormData(event.currentTarget))
     if (data.date <= today()) return setMessage('Choose a future date in Nigeria.')
+    if (live) return submission.send({...data,vehicleId:car.id,requestId:sourcingRef},()=>setMessage('Inspection requested · Awaiting confirmation'))
     const records = readList('inspections')
     if (records.some(item => item.vehicle === car.id && item.date === data.date && item.time === data.time)) {
       return setMessage('You already have a request for this time. Check your inspections to review it.')
@@ -122,13 +126,14 @@ export function Inspection({ car, sourcingRef }) {
   tomorrow.setUTCDate(tomorrow.getUTCDate() + 1)
   return <details className="inspection">
     <summary>Book an inspection</summary>
-    <p>Choose your preferred viewing time in {car.location} State. This demo saves a request in this tab only. The dealership must confirm the venue and time before you travel.</p>
+    <p>Choose your preferred viewing time in {car.location} State. {!live && 'This demo saves a request in this tab only.'} The dealership must confirm the venue and time before you travel.</p>
     <form onSubmit={submit} onChange={() => setMessage('')}>
       <label>Preferred date<input type="date" name="date" min={tomorrow.toISOString().slice(0, 10)} required /></label>
       <label>Time in Nigeria (WAT)<select name="time"><option>Morning</option><option>Afternoon</option></select></label>
       <label>Preferred area in {car.location}<input name="area" placeholder="Town or neighbourhood" required maxLength={70} pattern=".*\S.*" /></label>
-      <label>Contact preference<select name="channel"><option>WhatsApp</option><option>Phone call</option><option>Email</option></select></label>
-      <button className="primary-btn">Save demo inspection</button>
+      <label>Contact preference<select name="channel">{!live && <><option>WhatsApp</option><option>Phone call</option></>}<option>Email</option></select></label>
+      <button className="primary-btn" disabled={submission.busy}>{live?"Request inspection":"Save demo inspection"}</button>
+      {submission.error && <p role="alert">{submission.error}</p>}
     </form>
     <div role="status">{message}</div>
     <a href="/customer?section=inspections">My inspections →</a>

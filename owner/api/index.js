@@ -1,3 +1,4 @@
+import { ownerRoute } from '../../backend/src/owner-routes.js'
 import { createApp } from '../../backend/src/app.js'
 import { ownerConfig } from '../../backend/src/auth.js'
 import { r2 } from '../../backend/src/catalogue.js'
@@ -17,7 +18,7 @@ async function initialise(env) {
     stage = 'database client'
     const config = settings(env)
     db = connect({...config,url:config.url.replace('libsql:', 'https:')})
-    const options = {owner,store}
+    const options = {owner,store,ownerOnly:true}
     stage = 'database queries'
     await verifyOwnerService(db,options,step=>{stage=step})
     stage = 'Express setup'
@@ -37,11 +38,12 @@ export default async function handler(req,res) {
   const url = new URL(req.url,'https://localhost')
   const route = ['/api','/api/index'].includes(url.pathname)
     ? '/api/v1/'+url.searchParams.get('ownerPath') : url.pathname
-  if (!/^\/api\/v1\/(auth\/(owner\/login|logout|demo)|catalogue\/owner(\/[a-zA-Z0-9-]+)?)$/.test(route)) {
+  if (!ownerRoute(route,req.method)) {
     res.statusCode = 404
     return res.end()
   }
-  req.url = route
+  url.searchParams.delete('ownerPath')
+  req.url = route+url.search
   try {
     ready ??= initialise(process.env)
     const app = await ready

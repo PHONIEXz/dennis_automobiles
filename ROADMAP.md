@@ -235,3 +235,9 @@ Compare two sample vehicles side by side, including the naira price difference. 
 - [x] Separate owner-live-dist from demo files and check MFA configuration, managed database and private S3 reads before production startup. Real bucket verification and private hosting remain pending.
 - [x] Created private R2 Standard bucket dennis-automobiles-vehicles (WEUR). Verified managed domain disabled, no custom domains, anonymous r2.dev denial, authenticated Cloudflare API WebP upload and byte-for-byte read, deletion and empty bucket. Added a loopback owner-only hosting option with restricted routes and framing protection.
 - [ ] Supply runtime S3 credentials, verify signed access from the host, enrol the sole owner and validate the private owner deployment. The connector verification does not cover application S3 access.
+
+### Owner dashboard and customer activity
+
+- [x] Owner inventory navigation, enquiry resolution and reopening, inspection confirmation and cancellation, sourcing follow-ups in WAT, proposals and closure. Review the latest status with Refresh. The owner host rejects customer submissions.
+- [x] Live customer forms and dashboard history use the authenticated APIs with retry keys. Verified all three submission and owner update flows against a disposable local database. The private sample demo remains isolated.
+- [ ] Activate the separate customer origin with authenticated API hosting, verified email delivery and a contact retention policy before accepting live customer data. Verify both roles against hosted inventory.
