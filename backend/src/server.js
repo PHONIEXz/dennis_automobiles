@@ -1,3 +1,4 @@
+import { verifyOwnerService } from './activation.js'
 import { r2 } from './catalogue.js'
 import { ownerConfig } from './auth.js'
 import { mailer } from './mail.js'
@@ -7,7 +8,11 @@ import { connect, settings } from './database.js'
 
 const port = z.coerce.number().int().min(1).max(65535).parse(process.env.PORT || 4000)
 const db = connect(settings(process.env))
-const server = createApp(db, undefined, {store:r2(process.env),owner:ownerConfig(process.env),deliver:mailer(process.env)}).listen(port, '127.0.0.1', () => {
+const options = {store:r2(process.env),owner:ownerConfig(process.env),deliver:mailer(process.env)}
+if (process.env.NODE_ENV==='production' || process.env.VERIFY_OWNER_SERVICE==='1') {
+  await verifyOwnerService(db,options)
+}
+const server = createApp(db, undefined, options).listen(port, '127.0.0.1', () => {
   console.log('Backend listening on http://127.0.0.1:' + port)
 })
 for (const signal of ['SIGTERM','SIGINT']) {

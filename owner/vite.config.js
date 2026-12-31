@@ -9,5 +9,5 @@ export default defineConfig({
   publicDir: false,
   server: { fs: { deny:['.env','.env.*','*.{crt,pem}','**/.git/**','**/backend/**'] }, proxy: { '/api': 'http://127.0.0.1:4000' } },
   plugins: [react()],
-  build: { outDir: '../owner-dist' }
+  build: { outDir: process.env.VITE_INVENTORY==='live' ? '../owner-live-dist' : '../owner-dist' }
 })

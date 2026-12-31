@@ -8,7 +8,7 @@ export default defineConfig(({mode,command})=>{
   return {
     server: {
       proxy: { '/api': 'http://127.0.0.1:4000' },
-      fs: { deny:['.env','.env.*','*.{crt,pem}','**/.git/**','**/backend/**','**/owner/**','**/owner-dist/**'] }
+      fs: { deny:['.env','.env.*','*.{crt,pem}','**/.git/**','**/backend/**','**/owner/**','**/owner-dist/**','**/owner-live-dist/**'] }
     },
     publicDir:live && command==='build'?false:'public',
     plugins:[react(),tailwindcss(),live && {

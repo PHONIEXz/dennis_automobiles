@@ -7,3 +7,4 @@ dist/
 *.log
 .vscode/
 owner-dist/
+owner-live-dist/
