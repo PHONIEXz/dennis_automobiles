@@ -1,3 +1,4 @@
+import { duplicate } from '../src/constraints.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile, mkdtemp, rm } from 'node:fs/promises'
@@ -55,7 +56,7 @@ async function probe(config) {
     await assert.rejects(db.$transaction(async tx => {
       await tx.vehicle.create({data:{...data,id:secondId}})
       await tx.vehicle.create({data})
-    }), {code:'P2002'})
+    }), error=>duplicate(error,'Vehicle.id'))
     assert.equal(await reader.vehicle.findUnique({where:{id:secondId}}),null)
   })
 }
@@ -98,4 +99,15 @@ test('hosted Turso persistence, duplicate rejection and rollback', {skip: proces
   config.url = config.url.replace('libsql:', 'https:')
   await prepare(config,process.env.INIT_TURSO_TEST === 'yes')
   await probe(config)
+})
+
+test('recognise the hosted duplicate error only for the intended columns',()=>{
+  const remote = {
+    name:'DriverAdapterError',
+    cause:{originalMessage:'SQLITE_CONSTRAINT: SQLite error: UNIQUE constraint failed: Vehicle.id'}
+  }
+  assert.equal(duplicate(remote,'Vehicle.id'),true)
+  assert.equal(duplicate(remote,'Enquiry.id'),false)
+  assert.equal(duplicate(new Error('connection failed'),'Vehicle.id'),false)
+  assert.equal(duplicate({code:'P2002'},'Vehicle.id'),true)
 })

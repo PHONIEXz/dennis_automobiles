@@ -1,3 +1,4 @@
+import { duplicate } from './constraints.js'
 import { Router } from 'express'
 import { Condition, Region, RequestStatus } from '@prisma/client'
 import { z } from 'zod'
@@ -88,7 +89,7 @@ export function sourcing(db,sessions) {
       },select:receipt})
       return res.location('/api/v1/vehicle-requests/'+row.id).status(201).json(row)
     } catch (err) {
-      if (err.code!=='P2002') throw err
+      if (!duplicate(err,'VehicleRequest.customerId, VehicleRequest.retryKey')) throw err
       const row = await db.vehicleRequest.findUniqueOrThrow({where:{customerId_retryKey:{customerId,retryKey}}})
       if (Object.keys(data).some(k=>row[k]!==data[k])) return res.status(409).json({error:'Use a new key for different preferences'})
       return res.json({id:row.id,status:row.status,createdAt:row.createdAt,updatedAt:row.updatedAt})
