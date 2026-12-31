@@ -1,3 +1,3 @@
 import { createRoot } from 'react-dom/client'
-import OwnerDashboard from './OwnerDashboard'
-createRoot(document.getElementById('root')).render(<OwnerDashboard />)
+const entry = import.meta.env.VITE_INVENTORY==='live' ? import('./Inventory') : import('./OwnerDashboard')
+entry.then(({default:Dashboard})=>createRoot(document.getElementById('root')).render(<Dashboard/>))

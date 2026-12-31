@@ -1,0 +1,26 @@
+export const live = import.meta.env?.VITE_INVENTORY==='live'
+export let items = []
+export let profile = null
+export async function request(path,data) {
+  const response = await fetch('/api/v1/'+path,{method:data?'POST':'GET',
+    headers:{'X-Catalogue':'browser','Content-Type':'application/json'},body:JSON.stringify(data)})
+  if (response.status===401 && path==='auth/session') return null
+  if (!response.ok) throw Error((await response.json()).error || 'Please try again.')
+  return response.status===200 ? response.json() : null
+}
+export async function loadInventory() {
+  profile = (await request('auth/session'))?.profile
+  const path = profile?'catalogue':'catalogue/preview'
+  items = (await request(path)).items
+  const snapshot = JSON.stringify(items)
+  async function refresh() {
+    if (document.hidden) return
+    try {
+      const next = (await request('auth/session'))?.profile
+      if (next?.email!==profile?.email || JSON.stringify((await request(path)).items)!==snapshot) location.reload()
+    } catch { location.reload() }
+  }
+  window.addEventListener('focus',refresh)
+  window.addEventListener('pageshow',event=>{if(event.persisted) refresh()})
+  if (/^\/(home|catalogue|vehicles.*)?$/.test(location.pathname)) setInterval(refresh,60000)
+}

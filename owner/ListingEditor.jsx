@@ -1,9 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { viewNames } from '../src/data/vehicles'
-import { stock } from '../src/data/catalogue'
+import CarViews from '../src/components/CarViews'
+import { formatPrice } from '../src/data/vehicles'
 
-const assets = import.meta.glob('../public/cars/*.webp', { eager:true, import:'default' })
-export const samples = stock.map(car=>({...car,views:car.views.map(path=>assets['../public'+path]),status:'Available'}))
 export const blank = () => ({
   name:'',year:'',price:'',location:'Lagos',town:'',type:'Sedan',fuel:'Petrol',
   transmission:'Automatic',condition:'Locally Used',mileage:'',description:'',
@@ -18,8 +17,9 @@ const fields = [
   ['transmission','Transmission',['Automatic','Manual']],['mileage','Mileage (km)'],
   ['status','Availability',['Available','Reserved','Sold']]
 ]
-export default function ListingEditor({car,lock,save,close,storageError}) {
+export default function ListingEditor({car,lock,save,close,storageError,managed=false}) {
   const ref=useRef(null)
+  const [preview,setPreview]=useState(null)
   const [views,setViews]=useState(car.views)
   const [busy,setBusy]=useState(false)
   const [error,setError]=useState('')
@@ -46,27 +46,48 @@ export default function ListingEditor({car,lock,save,close,storageError}) {
     } catch {setError('Choose a valid JPG, PNG or WebP up to 12 MB.')}
     finally {setBusy(false)}
   }
-  function submit(event) {
+  async function submit(event) {
     event.preventDefault()
     const form=new FormData(event.currentTarget)
     const item={...car,...Object.fromEntries(form),views,featured:form.has('featured'),hidden:form.has('hidden'),groups:form.getAll('groups')}
     item.year=Number(item.year)
     item.price=Number(item.price)
     item.name=item.name.trim()
+    if(managed) {
+      if (!item.hidden && views.some(v=>!v)) return setError('Add all six photos or keep the listing hidden.')
+      if (event.nativeEvent.submitter?.value==='preview') {
+        setPreview({...item,managed:true,name:item.make+' '+item.model})
+        ref.current.scrollTop=0
+        return
+      }
+      setBusy(true)
+      try { await save({...item,mileage:item.mileage===''?null:Number(item.mileage)}) }
+      catch(e) { setError(e.message) }
+      finally { setBusy(false) }
+      return
+    }
     if(!item.name) return setError('Enter a make and model.')
     if(!item.hidden && !views.some(Boolean)) return setError('Add a photo or keep this vehicle hidden as a draft.')
     save(item)
   }
-  return <dialog className="listing-editor" ref={ref} aria-labelledby="editor-title" onCancel={close}>
-    <form onSubmit={submit}>
+  return <dialog className="listing-editor" ref={ref} aria-labelledby={preview?'preview-title':'editor-title'} onCancel={e=>busy?e.preventDefault():close()}>
+    {preview && <section className="shop owner-preview">
+      <h2 id="preview-title">{preview.year} {preview.name}</h2>
+      <p>{preview.condition} · {preview.town}, {preview.location}</p>
+      <h3>{formatPrice(preview.price)}</h3>
+      <CarViews car={preview}/>
+      <p>{preview.description}</p>
+      <button type="button" onClick={()=>setPreview(null)}>Back to editor</button>
+    </section>}
+    <form hidden={!!preview} onSubmit={submit}>
       <h2 id="editor-title">{car.id?'Edit vehicle':'Add vehicle'}</h2>
-      <p>Demo only · Use sample photos without personal details.</p>
-      <div className="listing-fields">{fields.map(([key,title,options])=>
+      <p>{managed?'Check each view for personal details. Uncheck Keep hidden to publish.':'Demo only · Use sample photos without personal details.'}</p>
+      <div className="listing-fields">{(managed?[['make','Make'],['model','Model'],...fields.slice(1)]:fields).map(([key,title,options])=>
         <label key={key}>{title}
           {options ? <select name={key} defaultValue={key==='status' && lock ? undefined:car[key]} disabled={key==='status' && !!lock}>
             {key==='status' && lock ? <option>{lock}</option> : options.map(v=><option key={v}>{v}</option>)}
-          </select> : <input name={key} defaultValue={car[key]} required={['name','price','year'].includes(key)}
-            type={['price','year'].includes(key)?'number':'text'} min={key==='year'?1900:1}
+          </select> : <input name={key} defaultValue={car[key]} required={['name','price','year','make','model','town'].includes(key)}
+            type={['price','year'].includes(key) || (managed && key==='mileage')?'number':'text'} min={key==='year'?1900:key==='mileage'?0:1}
             max={key==='year'?new Date().getFullYear()+1:999999999999} maxLength={80}/>}
         </label>)}</div>
       <label>Listing description<textarea rows={3} name="description" defaultValue={car.description} maxLength={1500}/></label>
@@ -82,8 +103,9 @@ export default function ListingEditor({car,lock,save,close,storageError}) {
         <label><input type="checkbox" name="featured" defaultChecked={car.featured}/>Featured</label>
         <label><input type="checkbox" name="hidden" defaultChecked={car.hidden}/>Keep hidden</label>
       </fieldset>
-      <footer>{storageError && <p role="alert">Storage unavailable. Reduce photos and retry.</p>}{error && <p role="alert">{error}</p>}<button type="button" onClick={close}>Cancel</button>
-        <button className="save-listing" disabled={busy}>Save vehicle</button></footer>
+      <footer>{storageError && <p role="alert">Storage unavailable. Reduce photos and retry.</p>}{error && <p role="alert">{error}</p>}<button type="button" disabled={busy} onClick={close}>Cancel</button>
+        {managed && views.every(Boolean) && <button disabled={busy} value="preview">Preview</button>}
+        <button className="save-listing" disabled={busy}>{busy?'Working…':'Save vehicle'}</button></footer>
     </form>
   </dialog>
 }

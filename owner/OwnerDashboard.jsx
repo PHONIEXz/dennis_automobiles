@@ -1,10 +1,14 @@
 import { useEffect, useState } from 'react'
 import { ClipboardList, CalendarClock, Truck, Inbox, CarFront, Search } from 'lucide-react'
-import ListingEditor, { blank, samples } from './ListingEditor'
+import ListingEditor, { blank } from './ListingEditor'
 import { formatPrice } from '../src/data/vehicles'
 import './owner.css'
 import logo from '../public/dennis-logo.webp'
 
+import { stock } from '../src/data/catalogue'
+
+const assets = import.meta.glob('../public/cars/*.webp', { eager:true, import:'default' })
+const samples = stock.map(car=>({...car,views:car.views.map(path=>assets['../public'+path]),status:'Available'}))
 const key = 'owner-samples-v1'
 const day = 86400000
 const date = value => new Date(value).toLocaleString('en-NG',{timeZone:'Africa/Lagos',dateStyle:'medium',timeStyle:'short'}) + ' WAT'

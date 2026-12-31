@@ -13,6 +13,7 @@ const samples = {
   9: ['Sagamu', 'Recent arrivals', 'Family cars']
 }
 export const stock = vehicles.map(car => {
+  if (car.managed) return car
   const [town,...groups] = samples[car.id] || []
   const make = car.name.startsWith('Range Rover ') ? 'Range Rover' : car.name.split(' ')[0]
   return {...car, town, groups, make, model:car.name.slice(make.length+1)}

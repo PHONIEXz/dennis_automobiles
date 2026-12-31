@@ -115,15 +115,21 @@ export function authentication(db,{owner,deliver}) {
         return true
       })
       if (!issued) return denied(res)
+      if (!isOwner && req.get('X-Catalogue')==='browser') {
+        res.cookie('__Host-dennis',raw,{httpOnly:true,secure:true,sameSite:'lax',path:'/',expires:expiresAt})
+        return res.json({expiresAt})
+      }
       res.json({token:raw,expiresAt})
     })
   }
   api.use(requireSession(sessions))
-  api.get('/session',(_req,res)=>{
+  api.get('/session',async (_req,res)=>{
     const {role,customerId} = res.locals.session
-    res.json({role,customerId})
+    const profile = customerId ? await db.customer.findUnique({where:{id:customerId},select:{email:true,name:true}}) : null
+    res.json({role,customerId,profile})
   })
   api.post('/logout',async (_req,res)=>{
+    res.clearCookie('__Host-dennis',{httpOnly:true,secure:true,sameSite:'lax',path:'/'})
     await db.loginSession.deleteMany({where:{digest:res.locals.session.digest}})
     res.sendStatus(204)
   })

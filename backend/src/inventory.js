@@ -106,7 +106,7 @@ export function inventory(db,sessions) {
     const {expectedStatus,status} = parsed.data
     if (!transitions[expectedStatus].includes(status)) return res.status(409).json({error:'Transition unavailable'})
     const id = req.params.id
-    const result = await db.vehicle.updateMany({where:{id,status:expectedStatus},data:{status}})
+    const result = await db.vehicle.updateMany({where:{id,status:expectedStatus,...(expectedStatus==='DRAFT' && status==='AVAILABLE'?{collections:null}:{})},data:{status}})
     if (result.count) return res.json({id,status})
     if (!await db.vehicle.findUnique({where:{id},select:{id:true}})) return missing(res)
     res.status(409).json({error:'Availability changed. Refresh the listing.'})

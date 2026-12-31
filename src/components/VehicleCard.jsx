@@ -20,7 +20,7 @@ export default function VehicleCard({ vehicle, favourite, onFavourite, onView })
           <span><Gauge size={15} /> {vehicle.mileage}</span>
         </div>
         <div className="vehicle-card-bottom">
-          <div><small>Sample asking price</small><strong>{formatPrice(vehicle.price)}</strong></div>
+          <div><small>{vehicle.managed?'Asking price':'Sample asking price'}</small><strong>{formatPrice(vehicle.price)}</strong></div>
           <button className="round-arrow" onClick={() => onView(vehicle)} aria-label={`View ${vehicle.name}`}><ArrowUpRight size={19} /></button>
         </div>
         {vehicle.availability==='Available' ? <Order car={vehicle} /> :

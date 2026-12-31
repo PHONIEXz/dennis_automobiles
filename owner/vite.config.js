@@ -7,6 +7,7 @@ if (process.env.VERCEL) throw new Error('Owner authentication is required before
 export default defineConfig({
   root: fileURLToPath(new URL('.', import.meta.url)),
   publicDir: false,
+  server: { fs: { deny:['.env','.env.*','*.{crt,pem}','**/.git/**','**/backend/**'] }, proxy: { '/api': 'http://127.0.0.1:4000' } },
   plugins: [react()],
   build: { outDir: '../owner-dist' }
 })

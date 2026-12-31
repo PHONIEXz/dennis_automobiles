@@ -72,3 +72,12 @@ body:has(.staff){background:linear-gradient(135deg,#dbf3ea,#e7effe 65%,#ece8fa);
 .staff button:disabled {opacity:.55;cursor:default}
 .staff article {overflow-wrap:anywhere}
 @media(max-width:520px){.listing-fields,.photo-fields{grid-template-columns:minmax(0,1fr)}}
+.owner-login,.managed-grid article{background:#fff;border-radius:20px;padding:24px;box-shadow:0 10px 32px #17334c10;overflow-wrap:anywhere}
+.owner-login{max-width:440px;margin:6vh auto;display:grid;gap:18px}
+.owner-login input{display:block;width:100%;margin-top:6px}
+.managed-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;margin-top:22px}
+.managed-grid article{display:block}
+.staff .owner-preview img{height:auto}
+.staff .owner-preview .view-main{padding:0;border:none}
+.staff .owner-preview .view-picker button{padding:4px}
+.listing-editor footer{flex-wrap:wrap}

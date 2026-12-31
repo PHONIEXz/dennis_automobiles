@@ -1,6 +1,8 @@
 # Dennis Automobiles backend
 
-This independent Node package keeps database credentials and dependencies out of the Vite project. The public demo and local owner preview still use samples. The inventory and enquiry APIs are ready for local testing. The website is still independent of these endpoints.
+Live catalogue and owner setup is documented in [Activate owner inventory](MEDIA.md#activate-owner-inventory). Skip the sample seed for managed inventory.
+
+This independent Node package keeps database credentials and dependencies out of the Vite project. The public demo and local owner preview still use samples. The inventory and enquiry APIs are ready for local testing. The default demo build remains independent of these endpoints.
 
 ## Local setup
 
@@ -120,7 +122,7 @@ Use a disposable Turso database whose hostname starts with dennis-automobiles-te
 
 After npm ci and npm run generate, set RUN_TURSO_TEST=yes to opt in. Set INIT_TURSO_TEST=yes to initialise an empty sandbox or upgrade a foundation sandbox without customer records. From backend run `node --use-env-proxy --env-file-if-exists=.env.test --test test/hosted.test.js`. The first test always runs locally. Check that the hosted test passed and was not skipped.
 
-The initialiser applies the first SQL migration only when no user tables exist. The authentication migration adds passwordHash and three tables transactionally. A partial authentication schema stops the check. The runner checks the schema twice, then tests registration, session persistence, inventory permissions, reset, owner MFA, replay and logout with temporary identities and simulated mail. The probe commits a unique draft, reads it from a second client, triggers a duplicate ID inside a transaction, verifies rollback and removes the draft. Use only disposable data. Interrupted runs may leave sample records.
+The initialiser applies the first SQL migration only when no user tables exist. The sandbox initialiser also adds the vehicle collections and featured fields from migration 0003. The authentication migration adds passwordHash and three tables transactionally. A partial authentication schema stops the check. The runner checks the schema twice, then tests registration, session persistence, inventory permissions, reset, owner MFA, replay and logout with temporary identities and simulated mail. The probe commits a unique draft, reads it from a second client, triggers a duplicate ID inside a transaction, verifies rollback and removes the draft. Use only disposable data. Interrupted runs may leave sample records.
 
 For a future runtime, supply TURSO_DATABASE_URL and TURSO_AUTH_TOKEN together through server-side secrets. Never use VITE_ variables. Keep DATABASE_URL local for Prisma CLI. npm run migrate only updates the local file. Review and apply SQL separately for hosted Turso. Verify remote behaviour, contention under concurrent holds, recovery and costs before selecting a provider.
 

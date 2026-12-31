@@ -54,16 +54,16 @@ export function Comparison() {
   })
   function choose(index, value) {
     const next = [...pair]
-    next[index] = vehicles.find(car => car.id === Number(value))
+    next[index] = vehicles.find(car => String(car.id) === value)
     setPair(next)
     history.replaceState(null, '', '/compare?ids=' + next.map(car => car?.id).join(','))
   }
   const specs = [
-    ['Sample price', car => formatPrice(car.price)],
+    ['Price', car => formatPrice(car.price)],
     ['Availability', car => car.availability],
     ['Engine', car => car.illustratedVariant],
     ['Drive', car => car.drive],
-    ['Reference consumption', car => car.consumption+' L/100 km'],
+    ['Reference consumption', car => car.consumption ? car.consumption+' L/100 km' : 'On request'],
     ['Condition', car => car.condition],
     ['State', car => car.location],
     ['Model year', car => car.year],
@@ -74,7 +74,7 @@ export function Comparison() {
   ]
   return <section className="shop-panel comparison">
     <h1>Compare vehicles</h1>
-    <p>Choose two sample listings to compare side by side.</p>
+    <p>Choose two listings to compare side by side.</p>
     <div className="compare-pair">
       {pair.map((car, index) => <div key={index}>
         <label>Vehicle {index + 1}

@@ -1,3 +1,4 @@
+import { live,items } from '../inventory.js'
 import { listingDetails } from './listingDetails.js'
 const listings = [
   {
@@ -58,7 +59,7 @@ const listings = [
 
 export const viewNames = ['Front', 'Side', 'Rear', 'Interior', 'Dashboard', 'Engine']
 
-export const vehicles = listings.map(car => {
+export const vehicles = live ? items : listings.map(car => {
   const views = viewNames.map(angle => '/cars/' + car.id + '-' + angle.toLowerCase() + '.webp')
   return {...car, ...listingDetails(car.id,car.year), views, image:views[0]}
 })

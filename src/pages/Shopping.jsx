@@ -132,7 +132,7 @@ export function Catalogue() {
       {choices.map(([key,title,label,options])=>
         <Choices key={key} title={title} label={label} options={options} value={filters[key]} change={change(key)} />)}
     </Filters>
-    <div className="shop-row"><span role="status">{selected && selected.name + " · "}{results.length} sample {results.length === 1 ? 'listing' : 'listings'}</span>
+    <div className="shop-row"><span role="status">{selected && selected.name + " · "}{results.length} {results.length === 1 ? 'listing' : 'listings'}</span>
       <button onClick={() => update(Object.fromEntries(fields.map(key => [key, ''])))}>Clear filters</button>
     </div>
     <div className="vehicle-grid">{results.map(car =>
@@ -158,18 +158,18 @@ export function Listing() {
   }, [car])
   if (!car) return <Shell><h1>Listing unavailable</h1><a href="/catalogue">Browse vehicles</a> · <a href="/request-vehicle">Request a Vehicle</a></Shell>
   const available = car.availability==='Available'
-  const share = [car.availability, car.year, car.name, car.location, formatPrice(car.price), 'Sample listing', location.origin + '/vehicles/' + car.id].join(' · ')
+  const share = [car.availability, car.year, car.name, car.location, formatPrice(car.price), location.origin + '/vehicles/' + car.id].join(' · ')
   const preferences = { q: car.name, year: car.year, state: car.location, condition: car.condition, type: car.type }
   return <Shell>
     <a href={'/catalogue?' + query({...initial, returnY:params.get('returnY')})}>← Back to catalogue</a>
     <article className="shop-detail">
       <div>
         <CarViews car={car} />
-        <Tour car={car} />
-        <RunningCosts car={car} />
+        {!car.managed && <Tour car={car} />}
+        {!car.managed && <RunningCosts car={car} />}
       </div>
       <div>
-        <span className="availability" data-state={car.availability}>{car.availability} · Sample</span>
+        <span className="availability" data-state={car.availability}>{car.availability}{!car.managed && ' · Sample'}</span>
         <p>{car.town} · {car.location} State · {car.condition}</p>
         <h1>{car.year} {car.name}</h1>
         <strong className="shop-price">{formatPrice(car.price)}</strong>
@@ -189,11 +189,11 @@ export function Listing() {
         {available && <Inspection car={car} />}
       </div>
     </article>
-    <div className="report-grid">
+    {!car.managed && <><div className="report-grid">
       <Report car={car} />
       <Estimate car={car} compact={!available} />
     </div>
-    <VehicleChecks car={car} />
+    <VehicleChecks car={car} /></>}
     <Alternatives car={car} request={'/request-vehicle?' + query(preferences)} />
     <EnquiryModal open={open} onClose={() => setOpen(false)} vehicle={car} />
   </Shell>

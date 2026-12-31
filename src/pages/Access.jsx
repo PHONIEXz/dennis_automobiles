@@ -1,3 +1,4 @@
+import { live,profile,request } from '../inventory'
 import { useState } from 'react'
 import { ArrowLeft, ArrowRight, ArrowUpRight, CarFront, LayoutDashboard, Mail, UserRound, KeyRound } from 'lucide-react'
 import { vehicles } from '../data/vehicles'
@@ -16,7 +17,7 @@ function read(key) {
 }
 
 export function customer() {
-  return read(sessionKey)
+  return live ? profile : read(sessionKey)
 }
 
 // Older, unscoped demo records cannot be attributed to a particular buyer.
@@ -24,19 +25,40 @@ export function customerKey(field) {
   return field + ':' + (customer()?.email || 'guest')
 }
 
-export function signOut() {
+export async function signOut() {
+  if (live) {
+    try { await request('auth/logout',{}) }
+    catch { return location.reload() }
+  }
   sessionStorage.removeItem(sessionKey)
   location.replace('/')
 }
 
 export function Access({ signup = false, destination = '/home' }) {
   const [error, setError] = useState('')
-  const account = read(accountKey) || sample
+  const [sent,setSent] = useState(false)
+  const [busy,setBusy] = useState(false)
+  const account = live ? {email:''} : read(accountKey) || sample
   const other = (signup ? '/login' : '/signup') + '?next=' + encodeURIComponent(destination)
-  function submit(event) {
+  async function submit(event) {
     event.preventDefault()
     const data = new FormData(event.currentTarget)
     const email = data.get('email').trim().toLowerCase()
+    if (live) {
+      setBusy(true)
+      try {
+        if (signup && !sent) {
+          await request('auth/email',{email,purpose:'register'})
+          return setSent(true)
+        }
+        const password = data.get('password')
+        if (signup) await request('auth/register',{code:data.get('code').trim(),name:data.get('name'),password})
+        await request('auth/login',{email,password})
+        return location.replace(destination)
+      } catch (e) { setError(e.message) }
+      finally { setBusy(false) }
+      return
+    }
     const name = signup ? data.get('name').trim() : account.name
     if (!name) return setError('Enter a first name.')
     if (!signup && email !== account.email) return setError('Use the demo email shown above or sign up in this tab.')
@@ -63,14 +85,17 @@ export function Access({ signup = false, destination = '/home' }) {
             <span><UserRound /><input name="name" maxLength={35} placeholder="Tomi" required /></span>
           </label>}
           <label>Email address
-            <span><Mail /><input name="email" type="email" defaultValue={signup ? '' : account.email} placeholder="tomi@example.com" required /></span>
+            <span><Mail /><input name="email" type="email" readOnly={sent} defaultValue={signup ? '' : account.email} placeholder="tomi@example.com" required /></span>
           </label>
-          <label>Demo code
+          {live ? <>
+            {sent && <label>Email verification code<span><KeyRound/><input name="code" required /></span></label>}
+            {(!signup || sent) && <label>Password<span><KeyRound/><input type="password" name="password" minLength={15} maxLength={128} placeholder="At least 15 characters" required /></span></label>}
+          </> : <><label>Demo code
             <span><KeyRound /><input name="code" inputMode="numeric" maxLength={6} required placeholder="6-digit code" aria-describedby="demo-note" /></span>
           </label>
-          <small id="demo-note">For this preview, use sample details and code <strong>246810</strong>.</small>
+          <small id="demo-note">For this preview, use sample details and code <strong>246810</strong>.</small></>}
           {error && <p role="alert">{error}</p>}
-          <button>{signup ? 'Create account' : 'Log in'} <ArrowRight size={18} /></button>
+          <button disabled={busy}>{signup && live && !sent ? 'Email me a code' : signup ? 'Create account' : 'Log in'} <ArrowRight size={18} /></button>
         </form>
         <footer>{signup ? 'Already have an account?' : 'New to Dennis Automobiles?'} <a href={other}>{signup ? 'Log in' : 'Sign up'}</a></footer>
       </section>
@@ -89,23 +114,24 @@ export function Featured() {
     <h2>Featured vehicles</h2>
     <p>Explore our selection of SUVs and saloons. Sign in to see prices and full specifications.</p>
     <div className="vehicle-grid">
-      {vehicles.filter(car => car.featured && photos[car.id]).slice(0, 3).map(car =>
+      {vehicles.filter(car => live ? car.featured || !vehicles.some(v=>v.featured) : car.featured && photos[car.id]).slice(0, 3).map(car =>
         <a key={car.id} className="vehicle-card" href={'/login?next=/vehicles/' + car.id}>
-          <div className="vehicle-image-wrap"><img src={'/featured/'+photos[car.id].file} alt={photos[car.id].model+' reference photo'} loading="lazy" /></div>
+          <div className="vehicle-image-wrap"><img src={live ? car.image : '/featured/'+photos[car.id].file} alt={live ? car.name : photos[car.id].model+' reference photo'} loading="lazy" /></div>
           <div className="vehicle-card-body">
             <small>{car.location} · {car.condition}</small>
             <h3>{car.year} {car.name} ↗</h3>
           </div>
         </a>)}
     </div>
-    <div className="featured-note">Sample listings · Reference photos may differ in year and trim.
+    {live && !vehicles.length && <p>No vehicles are available right now.</p>}
+    {!live && <div className="featured-note">Sample listings · Reference photos may differ in year and trim.
       <details>
         <summary>Photo credits</summary>
         {Object.values(photos).map(photo=><div key={photo.file}>
           <a href={photo.source}>{photo.model}</a> by {photo.author} · Wikimedia Commons · <a href={'https://creativecommons.org/licenses/by-sa/'+photo.license+'/'}>CC BY-SA {photo.license}</a>
         </div>)}
       </details>
-    </div>
+    </div>}
     <a className="primary-btn" href="/signup?next=/home">View more cars <ArrowUpRight size={16} /></a>
   </section>
 }

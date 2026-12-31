@@ -29,6 +29,8 @@ enum Region {
 }
 
 model Vehicle {
+  collections String?
+  featured Boolean @default(false)
   id           String         @id @default(cuid())
   make         String
   model        String

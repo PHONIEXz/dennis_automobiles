@@ -78,7 +78,7 @@ export default function Order({ car }) {
       <h2>{reference ? 'Demo order saved' : 'Review your order'}</h2>
       <strong>{car.year} {car.name}</strong>
       <p>{car.condition} · {car.location}</p>
-      <p>Sample price · {formatPrice(car.price)}</p>
+      <p>Price · {formatPrice(car.price)}</p>
       <p>This preview saves your order in this tab only. No payment, vehicle hold or message to the dealership.</p>
       {reference ? <>
         <p role="status">Reference · {reference}</p>

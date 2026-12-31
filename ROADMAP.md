@@ -225,3 +225,9 @@ The public landing page and internal page layouts have been reviewed. Use cool g
 ## Milestone 3.5 · Merged buyer tools
 
 Compare two sample vehicles side by side, including the naira price difference. The catalogue and customer area show the last eight distinct listings viewed in the current tab. Each listing accepts a preferred inspection date, morning or afternoon in WAT, an area and a contact preference. The demo supports review and cancellation in the same tab. Live scheduling, contact delivery and owner confirmation depend on the backend.
+
+### Owner-managed vehicle catalogue
+
+- [x] [Live inventory mode](backend/MEDIA.md#activate-owner-inventory) for the owner and customer builds. MFA-protected listing writes, private R2 adapter, six ordered photo slots, drafts, preview, featured selection, price edits, availability, archive and customer synchronisation. Sample cars and reference photographs remain in demo mode only.
+- [x] Local verification with disposable SQLite and S3-compatible storage. Checked a mobile owner and customer journey from empty inventory through six photos, draft, preview, publication, featured card, authenticated gallery, changed price and rear photo, and removal. Local backend suite passed 35 tests.
+- [ ] Configure and test a private Cloudflare bucket, validate backups and cleanup, deploy the API behind HTTPS on both origins, verify mail and enforce private owner hosting before switching the public site. Repeat the full journey on hosted mobile and desktop browsers.
