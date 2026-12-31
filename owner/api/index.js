@@ -24,8 +24,9 @@ async function initialise(env) {
     return createApp(db,undefined,options)
   } catch (error) {
     const code = String(error?.code || error?.name)
-    const safe = /^(P[0-9]{4}|SQLITE_[A-Z_]+|AccessDenied|SignatureDoesNotMatch|InvalidAccessKeyId|NoSuchBucket|ZodError|PrismaClientInitializationError|PrismaClientUnknownRequestError|ENOTFOUND|ETIMEDOUT)$/
-    console.error('Owner startup failed',stage,safe.test(code)?code:'error',Number(error?.$metadata?.httpStatusCode)||'')
+    const safe = /^(ENOENT|MODULE_NOT_FOUND|ERR_MODULE_NOT_FOUND|TypeError|DriverAdapterError|LibsqlError|PrismaClientValidationError|P[0-9]{4}|SQLITE_[A-Z_]+|AccessDenied|SignatureDoesNotMatch|InvalidAccessKeyId|NoSuchBucket|ZodError|PrismaClientInitializationError|PrismaClientUnknownRequestError|ENOTFOUND|ETIMEDOUT)$/
+    const reason = ['query_compiler','schema.prisma','fetch failed','no such table','no such column','Unauthorized','not authorized','Invalid URL','transaction','timeout','WebAssembly','not found','Cannot find module','not supported'].find(label=>error.message?.includes(label))
+    console.error('Owner startup failed',stage,reason || 'unknown',safe.test(code)?code:'error',Number(error?.$metadata?.httpStatusCode)||'')
     await db?.$disconnect()
     throw error
   }
