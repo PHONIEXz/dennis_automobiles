@@ -1,5 +1,5 @@
 {
-  "rewrites": [{"source":"/api/v1/:path*","destination":"/api"}],
+  "rewrites": [{"source":"/api/v1/:path*","destination":"/api?ownerPath=:path*"}],
   "headers": [{"source":"/(.*)","headers":[
     {"key":"X-Robots-Tag","value":"noindex"},
     {"key":"Referrer-Policy","value":"no-referrer"},

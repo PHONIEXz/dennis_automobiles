@@ -21,10 +21,14 @@ async function initialise(env) {
 
 export default async function handler(req,res) {
   res.setHeader('Cache-Control','private, no-store')
-  if (!/^\/api\/v1\/(auth\/(owner\/login|logout)|catalogue\/owner(\/[a-zA-Z0-9-]+)?)$/.test(req.url)) {
+  const url = new URL(req.url,'https://localhost')
+  const route = ['/api','/api/index'].includes(url.pathname)
+    ? '/api/v1/'+url.searchParams.get('ownerPath') : url.pathname
+  if (!/^\/api\/v1\/(auth\/(owner\/login|logout)|catalogue\/owner(\/[a-zA-Z0-9-]+)?)$/.test(route)) {
     res.statusCode = 404
     return res.end()
   }
+  req.url = route
   try {
     ready ??= initialise(process.env)
     const app = await ready
