@@ -1,3 +1,4 @@
+import {live} from '../inventory'
 import { Tracking, profile } from '../pages/Services'
 import Reservation from './Reservation'
 import { useRef, useState } from 'react'
@@ -37,7 +38,11 @@ export function Orders() {
   </ul>
 }
 
-export default function Order({ car }) {
+export default function Order({car}) {
+  return live ? null : <DemoOrder car={car}/>
+}
+
+function DemoOrder({ car }) {
   const dialog = useRef(null)
   const [method, setMethod] = useState('Garage collection')
   const [reference, setReference] = useState('')

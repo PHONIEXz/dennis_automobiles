@@ -7,6 +7,8 @@ import {z} from 'zod'
 
 const origin = 'https://dennisautomobiles.vercel.app'
 export function customerRoute(path,method) {
+  if (method==='GET' && path==='account') return true
+  if (method==='POST' && ['account/profile','account/favourites'].includes(path)) return true
   if (method==='GET' && /^(auth\/session|catalogue(\/preview|\/(photo|front)\/[\w-]+)?)$/.test(path)) return true
   if (method==='POST' && /^auth\/(email|register|reset|login|logout|logout-all|google|google\/challenge)$/.test(path)) return true
   const match = /^(enquiries|inspections|vehicle-requests)(\/[\w-]+)?$/.exec(path)
@@ -25,7 +27,7 @@ export function customerApp(env) {
   if (!store || !deliver || !google) throw Error('Incomplete configuration')
   const config = settings(env)
   const db = connect({...config,url:config.url.replace('libsql:','https:')})
-  return createApp(db,undefined,{store,deliver,google,reservedEmail,customerHost:true})
+  return createApp(db,undefined,{store,deliver,google,reservedEmail,customerHost:true,allowSamples:env.VITE_INVENTORY==='accounts'})
 }
 
 export function customerHandler(getApp) {

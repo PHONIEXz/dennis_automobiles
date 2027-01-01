@@ -1,3 +1,4 @@
+import {live,request} from '../inventory'
 import { useEffect, useState } from 'react'
 import { Bell, Headphones, UserRound } from 'lucide-react'
 import { customer } from './Access'
@@ -11,7 +12,7 @@ function read(field, fallback) {
   try { return JSON.parse(sessionStorage.getItem(key(field))) ?? fallback }
   catch { return fallback }
 }
-export const profile = () => read('profile', {})
+export const profile = () => live ? customer() : read('profile', {})
 function save(field, data) {
   try { sessionStorage.setItem(key(field), JSON.stringify(data)); return true }
   catch { return false }
@@ -20,22 +21,34 @@ function save(field, data) {
 export function Profile({ onSave }) {
   const [message, setMessage] = useState('')
   const data = profile()
-  function submit(event) {
+  const [busy,setBusy] = useState(false)
+  async function submit(event) {
     event.preventDefault()
     const values = Object.fromEntries(new FormData(event.currentTarget))
     if (!values.name.trim()) return setMessage('Enter a name.')
+    if (live) {
+      setBusy(true)
+      try {
+        const updated = await request('account/profile',values)
+        Object.assign(customer(),updated)
+        onSave(updated.name)
+        setMessage('Profile saved to your account.')
+      } catch (error) { setMessage(error.message) }
+      finally { setBusy(false) }
+      return
+    }
     if (!save('profile', values)) return setMessage('Enable tab storage to save changes.')
     onSave(values.name)
     setMessage('Profile saved in this tab.')
   }
   return <form className="service-form" onSubmit={submit}>
-    <p>Use sample details for this preview. Your delivery state will be selected for new home deliveries.</p>
-    <label>First name<input name="name" required maxLength={35} defaultValue={data.name || customer().name}/></label>
+    <p>{live?'Phone and delivery details are optional. Your account email stays the same.':'Use sample details for this preview. Your delivery state will be selected for new home deliveries.'}</p>
+    <label>First name<input name="name" required maxLength={100} defaultValue={data.name || customer().name}/></label>
     <label>Account email<input readOnly value={customer().email}/></label>
     <label>Mobile number<input name="phone" type="tel" pattern="(0|[+]234)[789][0-9]{9}" placeholder="08012345678" defaultValue={data.phone}/></label>
     <label>Street and town<input name="address" maxLength={160} defaultValue={data.address}/></label>
     <label>Delivery state<select name="state" defaultValue={data.state || ''}><option value="">Choose a state</option><option>Lagos</option><option>Oyo</option><option>Ogun</option></select></label>
-    <button className="primary-btn">Save profile</button><p role="status">{message}</p>
+    <button disabled={busy} className="primary-btn">Save profile</button><p role="status">{message}</p>
   </form>
 }
 
@@ -46,13 +59,34 @@ function events() {
   } catch { return null }
 }
 
-export function useNotificationState() {
-  return useState(() => read('seen', []))
+export function useNotificationState(section) {
+  const [seen,setSeen] = useState(()=>read('seen',[]))
+  const [activity,setActivity] = useState(undefined)
+  useEffect(()=>{
+    if (!live) return
+    let active = true
+    async function refresh() {
+      try {
+        const [enquiries,bookings,requests] = await Promise.all(
+          ['enquiries','inspections','vehicle-requests'].map(path=>request(path)))
+        if (active) setActivity({enquiries:enquiries.items,bookings:bookings.items,requests:requests.items})
+      } catch { if (active) setActivity(null) }
+    }
+    if (section==='Overview' || section==='Notifications') refresh()
+    window.addEventListener('focus',refresh)
+    return ()=>{active=false;window.removeEventListener('focus',refresh)}
+  },[section])
+  return [seen,setSeen,activity]
 }
 
 export function Services({ section, change, panel=false, notifications }) {
-  const [seen, setSeen] = notifications
-  const items = events()
+  const [seen, setSeen,activity] = notifications
+  const items = !live ? events() : activity && [
+    ...activity.enquiries.map(e=>[e.resolvedAt || e.createdAt,'Enquiry · '+(e.resolvedAt?'Resolved':'Open'),e.id]),
+    ...activity.bookings.map(e=>[e.cancelledAt || e.confirmedAt || e.createdAt,'Inspection · '+e.date+' · '+e.status,e.id]),
+    ...activity.requests.map(e=>[e.updatedAt,e.vehicle+' · '+e.status,e.id])
+  ].sort((a,b)=>Date.parse(b[0])-Date.parse(a[0])).map(([date,label,id])=>
+    label+' · '+new Date(date).toLocaleString('en-NG',{timeZone:'Africa/Lagos'})+' WAT · '+id.slice(-6))
   const unread = items?.filter(item => !seen.includes(item)).length
   const [error, setError] = useState('')
   return <>
@@ -63,7 +97,7 @@ export function Services({ section, change, panel=false, notifications }) {
     </nav>}
     {panel && section === 'Notifications' && <section className="service-form">
 
-      {!items ? <p>Unable to read activity.</p> : !items.length ? <p>Your order and reservation updates will appear here.</p> :
+      {items===undefined ? <p>Loading activity…</p> : !items ? <p>Unable to read activity.</p> : !items.length ? <p>{live?'Your enquiries, inspections and sourcing updates will appear here.':'Your order and reservation updates will appear here.'}</p> :
         items.map(item => <p key={item}>{!seen.includes(item) && <strong>New · </strong>}{item}</p>)}
       {unread > 0 && <button className="primary-btn" onClick={() => save('seen',items) ? setSeen(items) : setError('Unable to save read status.')}>Mark all as read</button>}
       <span role="status">{error}</span>
@@ -73,7 +107,7 @@ export function Services({ section, change, panel=false, notifications }) {
 
 export function Support() {
   const phone = import.meta.env.VITE_DEALERSHIP_WHATSAPP?.replace(/[ +()-]/g,'')
-  const email = import.meta.env.VITE_DEALERSHIP_EMAIL
+  const email = import.meta.env.VITE_DEALERSHIP_EMAIL || (live?'paulexdavid15@gmail.com':null)
   const [text,setText] = useState('Hello Dennis Automobiles, I need help with ')
   const [status,setStatus] = useState('')
   return <div className="service-form">

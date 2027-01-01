@@ -1,0 +1,12 @@
+CREATE TABLE "CustomerProfile" (
+  "customerId" TEXT NOT NULL PRIMARY KEY REFERENCES "Customer"("id") ON DELETE CASCADE ON UPDATE CASCADE,
+  "phone" TEXT NOT NULL,
+  "address" TEXT NOT NULL,
+  "state" TEXT NOT NULL
+);
+CREATE TABLE "Favourite" (
+  "customerId" TEXT NOT NULL REFERENCES "Customer"("id") ON DELETE CASCADE ON UPDATE CASCADE,
+  "listing" TEXT NOT NULL,
+  "savedAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY ("customerId","listing")
+);

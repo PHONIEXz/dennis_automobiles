@@ -68,6 +68,8 @@ model VehicleMedia {
 }
 
 model Customer {
+  profile CustomerProfile?
+  favourites Favourite[]
   passwordHash String?
   sessions LoginSession[]
   id          String           @id @default(cuid())
@@ -192,4 +194,20 @@ model EmailCode {
 model OwnerStep {
   version String @id
   step Int
+}
+
+model CustomerProfile {
+  customerId String @id
+  customer Customer @relation(fields:[customerId], references:[id], onDelete:Cascade)
+  phone String
+  address String
+  state String
+}
+
+model Favourite {
+  customerId String
+  customer Customer @relation(fields:[customerId], references:[id], onDelete:Cascade)
+  listing String
+  savedAt DateTime @default(now())
+  @@id([customerId,listing])
 }

@@ -1,3 +1,4 @@
+import {live} from '../inventory'
 import { CalendarDays, ShoppingBag } from 'lucide-react'
 import { readOrders } from '../components/Order'
 import { readReservations } from '../components/Reservation'
@@ -41,16 +42,23 @@ function stored(key) {
   } catch { return [] }
 }
 
-export default function Overview({shortlist,change}) {
+export default function Overview({shortlist,change,activity}) {
   const recent = stored('recent').map(id=>vehicles.find(v=>v.id===id)).filter(Boolean)
   const picks = shortlist.length ? shortlist : recent.length ? recent : vehicles.filter(v=>v.availability==='Available')
   const more = shortlist.length ? 'Saved vehicles' : recent.length ? 'Recently viewed' : null
   const today = new Date().toLocaleDateString('sv-SE',{timeZone:'Africa/Lagos'})
-  const inspection = stored('inspections').filter(item=>item.date>=today).sort((a,b)=>a.date.localeCompare(b.date))[0]
+  const inspection = (live ? (activity?.bookings || []).filter(b=>!b.cancelledAt) : stored('inspections')).filter(item=>item.date>=today).sort((a,b)=>a.date.localeCompare(b.date))[0]
   let active
-  try { active = requests().find(row=>row.status!=='Closed') } catch { active = null }
+  try { active = live ? activity?.requests.find(r=>r.status!=='CLOSED') : requests().find(row=>row.status!=='Closed') } catch { active = null }
   return <>
-    <div className="activity-grid"><Summary /><Summary reservation /></div>
+    <div className="activity-grid">{live ? <>
+      <article className="activity-card"><header><Search size={20}/>Latest enquiry</header>
+        <p>{activity===undefined?'Loading…':activity===null?'Activity unavailable':activity.enquiries[0]?.message.slice(0,100) || 'No enquiries yet.'}</p>
+        <button className="text-link" onClick={()=>change('Enquiries')}>View enquiries →</button></article>
+      <article className="activity-card"><header><CalendarDays size={20}/>Saved vehicles</header>
+        <p>{shortlist.length ? shortlist.length+' saved to your account' : 'Tap the heart on a vehicle to save it.'}</p>
+        <button className="text-link" onClick={()=>change('Saved vehicles')}>View saved vehicles →</button></article>
+    </> : <><Summary /><Summary reservation /></>}</div>
     <div className="desk-actions">
       <button onClick={()=>change('Requests')}><Search/><span>Vehicle requests<small>{active ? active.vehicle+' · '+(active.status || 'Received') : 'Find a car outside the catalogue'}</small></span><ArrowUpRight/></button>
       <button onClick={()=>change('Inspections')}><CalendarCheck/><span>Inspections<small>{inspection ? inspection.date+' · '+inspection.area : 'View your inspection schedule'}</small></span><ArrowUpRight/></button>

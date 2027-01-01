@@ -1,5 +1,5 @@
 {
-  "installCommand": "npm ci && cd backend && npm ci && npm run generate",
+  "installCommand": "npm ci && cd backend && npm ci && npm run generate && node src/prepare-customer.js",
   "functions": {"api/index.js":{"includeFiles":"backend/node_modules/.prisma/client/**"}},
   "headers": [{"source":"/(.*)","headers":[
     {"key":"X-Content-Type-Options","value":"nosniff"},

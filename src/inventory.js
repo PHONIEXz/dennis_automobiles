@@ -16,7 +16,9 @@ export async function request(path,data) {
 export async function loadInventory() {
   profile = (await request('auth/session'))?.profile
   const path = profile?'catalogue':'catalogue/preview'
-  items = (await request(path)).items
+  const [catalogue,account] = await Promise.all([request(path),profile ? request('account') : null])
+  items = catalogue.items
+  if (account) Object.assign(profile,account.details,{saved:account.saved})
   const snapshot = JSON.stringify(items)
   async function refresh() {
     if (document.hidden) return

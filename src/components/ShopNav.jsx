@@ -1,9 +1,10 @@
+import {live} from '../inventory'
 import { CarFront, ClipboardList, Heart, House, LayoutDashboard } from 'lucide-react'
 import './shopNav.css'
 
 const links = [
   ['Catalogue', '/catalogue', CarFront],
-  ['Orders', '/orders', ClipboardList],
+  live ? ['Enquiries','/customer?section=enquiries',ClipboardList] : ['Orders', '/orders', ClipboardList],
   ['Saved', '/customer?section=saved', Heart]
 ]
 

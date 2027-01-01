@@ -42,6 +42,7 @@ function Choices({ title, label, value, options, change }) {
 }
 
 export function OrderPage() {
+  if (live) return <Shell><a href="/customer">Go to your dashboard →</a></Shell>
   return <Shell>
     <section className="shop-panel">
       <h1>My orders</h1>

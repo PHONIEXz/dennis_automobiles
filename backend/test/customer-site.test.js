@@ -23,7 +23,7 @@ test('customer origin, browser sessions, Google binding and email recovery',asyn
   const client = 'demo.apps.googleusercontent.com'
   const {publicKey,privateKey} = await generateKeyPair('RS256')
   let mail
-  const app = createApp(db,undefined,{google:googleProvider(client,publicKey),customerHost:true,
+  const app = createApp(db,undefined,{google:googleProvider(client,publicKey),customerHost:true,allowSamples:true,
     reservedEmail:'owner@example.com',deliver:async data=>{mail=data}})
   const server = createServer(customerHandler(()=>app)).listen(0,'127.0.0.1')
   await once(server,'listening')
@@ -78,6 +78,31 @@ test('customer origin, browser sessions, Google binding and email recovery',asyn
     return res.json()
   }
   bearer = (await staff('auth/owner/login',{email:owner.id,password,otp:owner.otp.generate()})).token
+  await call('account/customers',404,null,account.cookie)
+  await call('account',401)
+  const details = {name:'Ayo',phone:'08012345678',address:'Lekki',state:'Lagos'}
+  await call('account/profile',400,{...details,email:'changed@example.com'},account.cookie)
+  await call('account/profile',200,details,account.cookie)
+  const favourite = {listing:2,saved:true}
+  await call('account/favourites',404,{listing:'unknown',saved:true},account.cookie)
+  await call('account/favourites',200,favourite,account.cookie)
+  await call('account/favourites',200,favourite,account.cookie)
+  const second = await call('auth/login',200,{email,password})
+  const persisted = (await call('account',200,null,second.cookie)).body
+  assert.deepEqual(persisted.saved,[2])
+  assert.equal(persisted.details.address,'Lekki')
+  const alternate = await call('auth/google/challenge',200,{})
+  const other = await call('auth/google',200,{credential:await sign({nonce:alternate.body.nonce})},alternate.cookie)
+  assert.deepEqual((await call('account',200,null,other.cookie)).body,{saved:[],details:{}})
+  await call('account/profile',400,{...details,customerId:'another'},other.cookie)
+  const directory = (await staff('account/customers?page=1')).items
+  const row = directory.find(item=>item.email===email)
+  assert.equal(row.name,'Ayo')
+  assert.equal(row.profile.phone,details.phone)
+  assert.equal(row.profile.address,undefined)
+  assert.equal(row.passwordHash,undefined)
+  await call('account/favourites',200,{...favourite,saved:false},account.cookie)
+  assert.deepEqual((await call('account',200,null,second.cookie)).body.saved,[])
   const submit = async (path,data)=>(await call(path,201,data,account.cookie)).body
   const history = async path=>(await call(path,200,null,account.cookie)).body.items[0]
   const message = '[Sample reference: Toyota Corolla] Please find a similar car'

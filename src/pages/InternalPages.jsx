@@ -30,7 +30,7 @@ const sections = [
   ['reservations','Reservations',CalendarDays], ['saved','Saved vehicles',Heart],
   ['recent','Recently viewed',History], ['requests','Requests',Search],
   ['inspections','Inspections',CalendarCheck], ['enquiries','Enquiries',MessagesSquare]
-]
+].filter(([key])=>!live || !['orders','reservations'].includes(key))
 const accounts = ['Notifications','Profile','Support']
 const links = [...sections,...accounts.map(label=>[label.toLowerCase(),label])]
 
@@ -61,7 +61,7 @@ function PageFrame({section,change,name,children,notifications}) {
           <a href="/request-vehicle">Request a vehicle</a></div>
         </div>}
         {children}
-        <p className="desk-note">{live?'Enquiries, inspections and sourcing requests go to the dealership. Orders and holds remain in demo mode.':'Demo account · Activity stays in this tab. No payments or holds are made. Enquiries are examples.'}</p>
+        <p className="desk-note">{live?'Enquiries, inspections and sourcing requests go to the dealership. Sample vehicles are for illustration only.':'Demo account · Activity stays in this tab. No payments or holds are made. Enquiries are examples.'}</p>
       </div>
     </main>
   </div>
@@ -85,12 +85,12 @@ function RecordList({ records }) {
 }
 
 export function CustomerPage() {
-  const notifications = useNotificationState()
   const [name,setName] = useState(() => profile().name || customer().name)
   const [section, setSection] = useState(() => {
     const tab = new URLSearchParams(location.search).get('section')
     return links.find(([key])=>key===tab)?.[1] || 'Overview'
   })
+  const notifications = useNotificationState(section)
   function change(next) {
     const key = links.find(([,label])=>label===next)[0]
     window.history.replaceState(null,'','/customer?section='+key)
@@ -112,7 +112,7 @@ export function CustomerPage() {
         {section==='Notifications' && <Services notifications={notifications} section={section} change={change} panel />}
         {section === 'Profile' && <Profile onSave={setName} />}
         {section === 'Support' && <Support />}
-        {section === 'Overview' && <Overview shortlist={shortlist} change={change} />}
+        {section === 'Overview' && <Overview activity={notifications[2]} shortlist={shortlist} change={change} />}
         {section === 'Orders' && <><a className="text-link" href="/orders">Open orders page →</a><Orders /></>}
         {section === 'Recently viewed' && <Recent />}
         {section === 'Saved vehicles' && (shortlist.length ? (

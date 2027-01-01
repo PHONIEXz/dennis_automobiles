@@ -1,3 +1,4 @@
+import {accounts} from './accounts.js'
 import { catalogue } from './catalogue.js'
 import { authentication } from './auth.js'
 import { inspections } from './inspections.js'
@@ -40,6 +41,7 @@ export function createApp(db, sessions, options = {}) {
     keyGenerator:(_req,res)=>res.locals.session.customerId || 'owner',
     message:{error:'Too many submissions. Please try again later.'}
   }))
+  app.use('/api/v1/account',accounts(db,access,options.allowSamples))
   app.use('/api/v1/enquiries', enquiries(db, access, options.ownerOnly))
   app.use('/api/v1/vehicle-requests', sourcing(db, access, options.ownerOnly))
   app.use('/api/v1/inspections', inspections(db, access, options.ownerOnly))

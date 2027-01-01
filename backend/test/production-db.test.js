@@ -17,3 +17,15 @@ test('empty database, repeat verification and unexpected schema',async t=>{
   await assert.rejects(provision(db),/Unexpected/)
   await db.execute('SELECT * FROM unrelated')
 })
+
+test('account upgrade preserves the existing customer database',async t=>{
+  const db = createClient({url:'file::memory:'})
+  t.after(()=>db.close())
+  const {readFile} = await import('node:fs/promises')
+  for (const name of ['0001_foundation','0002_auth','0003_catalogue'])
+    await db.executeMultiple(await readFile(new URL('../prisma/migrations/'+name+'/migration.sql',import.meta.url),'utf8'))
+  await db.execute("INSERT INTO Customer(id,name,email) VALUES ('existing','Buyer','buyer@example.com')")
+  assert.equal(await provision(db),'upgraded')
+  assert.equal(await provision(db),'verified')
+  assert.equal((await db.execute('SELECT name FROM Customer')).rows[0].name,'Buyer')
+})

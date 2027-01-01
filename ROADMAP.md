@@ -28,7 +28,7 @@ The client reviewed the first prototype and asked for a more colourful site. Kee
 | 3.5 · Catalogue and buyer experience | Sample frontend complete | Buyer and local owner walkthroughs passed in Chromium. See the review below for scope and limitations. |
 | 04 · Backend and database | In progress | Design the REST API, test Prisma with Turso, configure persistent vehicle, customer and enquiry records, select image storage and implement server-side validation and error handling. |
 | 05 · Customer accounts | In progress | Registration, login, password hashing and recovery, session management, profiles, saved vehicles and enquiry, purchase and reservation history. |
-| 06 · Administration | Pending | Separate owner app for inventory, pricing, customers, enquiries, inspections, sourcing, orders, reservations, fulfilment, support, analytics, finances, settings and audit history. |
+| 06 · Administration | In progress | Separate owner app for inventory, pricing, customers, enquiries, inspections, sourcing, orders, reservations, fulfilment, support, analytics, finances, settings and audit history. |
 | 07 · Reservations and fulfilment | Pending | Verify prior dealership use and eligibility. The owner approves or rejects requests. Enforce a maximum 30-day reservation, expire holds and update availability. Support garage collection, home delivery, order tracking and notifications. |
 | 08 · Payments | Deferred | Once core operations are tested, select a provider and establish policies. Implement deposits, full payments, verification, transaction records, receipts and refunds. Test payment security and processing. |
 | 09 · Security and quality | Pending | Review account, API, database and admin security. Validate inputs, apply rate limits, assess vulnerabilities, test backups and monitor errors. Check accessibility, performance, mobile and cross-browser behaviour and SEO. Prepare privacy and terms documents and review applicable Nigerian data protection requirements. |
@@ -247,3 +247,10 @@ Compare two sample vehicles side by side, including the naira price difference. 
 - [x] Separate customer Vercel entry, origin checks, Google Identity Services popup with server-side verification, email registration, password login and recovery. Local provider simulations and session tests.
 - [ ] [Customer activation](backend/CUSTOMER.md) — configure Google, SMTP, database and read-only R2 credentials, confirm retention and published listings, switch to live mode, and verify provider sign-ins and customer-to-owner delivery on the hosted site.
 - [x] Added accounts mode for real customer sessions alongside sample vehicles. Verified customer submission, owner MFA, resolution, sourcing, proposals and inspection confirmation against a shared disposable database. Published vehicles alone accept real bookings.
+
+### Customer accounts and owner directory
+
+- [x] Customer confirmed Google sign-in. Profiles and favourites use authenticated storage. The private preview keeps its own browser data. Existing browser-only saves are not imported.
+- [x] Owner customer directory with enquiry, inspection and sourcing counts. Read-only, MFA protected. Street addresses and favourites remain private.
+- [x] Customer overview and notifications show current service records. Simulated checkout and reservations are confined to the preview. Sample vehicles remain labelled.
+- [ ] Persist read receipts and browsing history across devices, implement account deletion and agree contact retention. Verify backup restoration before launch.
