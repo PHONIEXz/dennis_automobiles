@@ -1,3 +1,4 @@
+import Security from './Security'
 import DashboardNav,{useDashboardSection,heading} from './DashboardNav'
 import SalesQueue from '../SalesQueue'
 import LiveOrder from '../components/LiveOrder'
@@ -86,6 +87,7 @@ export function CustomerPage() {
           <button className="text-link" onClick={()=>change('Overview')}>Back to overview</button>
         </div>}
         {section==='Notifications' && <Services notifications={notifications} section={section} change={change} panel />}
+        {section === 'Security' && <Security/>}
         {section === 'Profile' && <Profile onSave={setName} />}
         {section === 'Support' && <Support />}
         {section === 'Overview' && <Overview activity={notifications[2]} shortlist={shortlist} change={change} />}

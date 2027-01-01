@@ -1,11 +1,13 @@
+import {live} from '../inventory'
 import {useEffect,useState} from 'react'
-import {LayoutGrid,Heart,History,Search,MessagesSquare,CalendarCheck,ShoppingBag,CalendarDays} from 'lucide-react'
+import {LayoutGrid,ShieldCheck,Heart,History,Search,MessagesSquare,CalendarCheck,ShoppingBag,CalendarDays} from 'lucide-react'
 
 const groups=[
   ['Dashboard',[['overview','Overview',LayoutGrid]]],
   ['My vehicles',[['saved','Saved vehicles',Heart],['recent','Recently viewed',History]]],
   ['Dealership',[['requests','Requests',Search],['enquiries','Enquiries',MessagesSquare],['inspections','Inspections',CalendarCheck]]],
-  ['Purchases',[['orders','Orders',ShoppingBag],['reservations','Reservations',CalendarDays]]]
+  ['Purchases',[['orders','Orders',ShoppingBag],['reservations','Reservations',CalendarDays]]],
+  ...(live?[['Account security',[['security','Security',ShieldCheck]]]]:[])
 ]
 const account=['Notifications','Profile','Support'].map(label=>[label.toLowerCase(),label])
 const all=[...groups,['Account',account]]

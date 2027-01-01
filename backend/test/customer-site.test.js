@@ -55,6 +55,7 @@ test('customer origin, browser sessions, Google binding and email recovery',asyn
   const google = await login(credential,200)
   assert.equal(google.body.token,undefined)
   assert.equal((await call('auth/session',200,null,google.cookie)).body.profile.email,'buyer@gmail.com')
+  assert.equal((await call('auth/security',200,null,google.cookie)).body.google,true)
   await login(credential,401)
   await call('auth/logout',204,{},google.cookie)
   await call('auth/session',401,null,google.cookie)
@@ -109,6 +110,13 @@ test('customer origin, browser sessions, Google binding and email recovery',asyn
   assert.equal(row.passwordHash,undefined)
   await call('account/favourites',200,{...favourite,saved:false},account.cookie)
   assert.deepEqual((await call('account',200,null,second.cookie)).body.saved,[])
+  const security=(await call('auth/security',200,null,account.cookie)).body
+  assert.equal(security.others,1)
+  assert.equal(security.digest,undefined)
+  await call('auth/logout-others',204,{},account.cookie)
+  await call('auth/security',401,null,second.cookie)
+  await call('auth/security',200,null,other.cookie)
+  assert.equal((await call('auth/security',200,null,account.cookie)).body.others,0)
   const submit = async (path,data)=>(await call(path,201,data,account.cookie)).body
   const history = async path=>(await call(path,200,null,account.cookie)).body.items[0]
   const message = '[Sample reference: Toyota Corolla] Please find a similar car'

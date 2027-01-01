@@ -218,9 +218,24 @@ export function authentication(db,{owner,ownerOnly,deliver,google,customerHost,r
     })
     res.sendStatus(204)
   })
+  api.get('/security',async (_req,res)=>{
+    const {customerId,role,digest}=res.locals.session
+    if (role!=='customer' || !customerId) return denied(res)
+    const current=await db.loginSession.findUnique({where:{digest},select:{expiresAt:true,customer:{select:{email:true}}}})
+    if (!current) return denied(res)
+    const others=await db.loginSession.count({where:{customerId,digest:{not:digest},expiresAt:{gt:new Date()}}})
+    res.json({email:current.customer.email,google:customerId.startsWith('google:'),expiresAt:current.expiresAt,others})
+  })
+  api.post('/logout-others',async (_req,res)=>{
+    const {customerId,role,digest}=res.locals.session
+    if (role!=='customer'||!customerId) return denied(res)
+    await db.loginSession.deleteMany({where:{customerId,digest:{not:digest}}})
+    res.sendStatus(204)
+  })
   api.post('/logout-all',async (_req,res)=>{
     const {customerId} = res.locals.session
     await db.loginSession.deleteMany({where:{customerId:customerId ?? null}})
+    res.clearCookie('__Host-dennis',{httpOnly:true,secure:true,sameSite:'lax',path:'/'})
     res.sendStatus(204)
   })
   return {api,sessions}
