@@ -31,7 +31,7 @@ The client reviewed the first prototype and asked for a more colourful site. Kee
 | 06 · Administration | In progress | Separate owner app for inventory, pricing, customers, enquiries, inspections, sourcing, orders, reservations, fulfilment, support, analytics, finances, settings and audit history. |
 | 07 · Reservations and fulfilment | Implemented | Verify prior dealership use and eligibility. The owner approves or rejects requests. Enforce a maximum 30-day reservation, expire holds and update availability. Support garage collection, home delivery, order tracking and notifications. |
 | 08 · Payments | Deferred | Once core operations are tested, select a provider and establish policies. Implement deposits, full payments, verification, transaction records, receipts and refunds. Test payment security and processing. |
-| 09 · Security and quality | Pending | Review account, API, database and admin security. Validate inputs, apply rate limits, assess vulnerabilities, test backups and monitor errors. Check accessibility, performance, mobile and cross-browser behaviour and SEO. Prepare privacy and terms documents and review applicable Nigerian data protection requirements. |
+| 09 · Security and quality | In progress | Review account, API, database and admin security. Validate inputs, apply rate limits, assess vulnerabilities, test backups and monitor errors. Check accessibility, performance, mobile and cross-browser behaviour and SEO. Prepare privacy and terms documents and review applicable Nigerian data protection requirements. |
 | 10 · Production launch | Pending | Register and configure the domain. Deploy the production database and backend, upload verified inventory, configure administrators, train the owner and complete acceptance testing. Obtain client approval, launch, monitor and maintain the service. |
 
 ## Milestone 3.5 · Delivery checklist
@@ -254,7 +254,9 @@ Compare two sample vehicles side by side, including the naira price difference. 
 - [x] Owner customer directory with enquiry, inspection and sourcing counts. Read-only, MFA protected. Street addresses and favourites remain private.
 - [x] Customer overview and notifications show current service records. Simulated checkout and reservations are confined to the preview. Sample vehicles remain labelled.
 - [x] Sync the last eight vehicle views across devices, manage sessions and passwords, verify deletion by email and download approved or completed order confirmations.
-- [ ] Finish cross-device read receipts for non-order activity, agree contact retention and verify backup restoration before launch.
+- [x] Sync non-order read receipts across sessions on focus and periodic refresh.
+- [x] Add counts-only retention review and an isolated local database recovery drill. See [operations](backend/OPERATIONS.md).
+- [ ] Approve retention periods and holds, verify hosted Turso and R2 recovery, and record recovery time and data loss window before launch.
 
 ### Milestone 07 · Orders and reservations
 - [x] Signed-in customers can request garage collection or home delivery for published, available owner inventory. Samples remain browse-only for sales. Customers can review statuses and cancel pending requests.

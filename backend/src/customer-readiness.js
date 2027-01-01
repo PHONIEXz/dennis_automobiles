@@ -22,7 +22,7 @@ async function database() {
   const config = settings(env)
   const db = connect({...config,url:config.url.replace('libsql:','https:')})
   try {
-    await Promise.all(['customer','loginSession','emailCode','enquiry','inspection','vehicleRequest'].map(name=>db[name].count()))
+    await Promise.all(['customer','loginSession','emailCode','enquiry','inspection','vehicleRequest','receipt'].map(name=>db[name].count()))
     const listings = await db.vehicle.findMany({where:{collections:{not:null},status:'AVAILABLE'},
       select:{media:{select:{position:true}}}})
     const complete = listings.filter(v=>[0,1,2,3,4,5].every(i=>v.media.some(m=>m.position===i)))
