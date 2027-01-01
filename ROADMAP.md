@@ -254,3 +254,10 @@ Compare two sample vehicles side by side, including the naira price difference. 
 - [x] Owner customer directory with enquiry, inspection and sourcing counts. Read-only, MFA protected. Street addresses and favourites remain private.
 - [x] Customer overview and notifications show current service records. Simulated checkout and reservations are confined to the preview. Sample vehicles remain labelled.
 - [ ] Persist read receipts and browsing history across devices, implement account deletion and agree contact retention. Verify backup restoration before launch.
+
+### Milestone 07 · Orders and reservations
+- [x] Signed-in customers can request garage collection or home delivery for published, available owner inventory. Samples remain browse-only for sales. Customers can review statuses and cancel pending requests.
+- [x] Reservations require a completed order or a previous purchase verified by the owner in Customers. Holds last 1–30 days from approval. The holder can release the car or submit an order. Approving that order converts the reservation.
+- [x] Owner approval reserves the car and declines competing pending requests. Owners can release approved vehicles or complete an order after handover to mark it sold. Orders do not expire.
+- [x] Expired holds release automatically on catalogue and sales access, with a daily Vercel sweep through the public preview for idle periods. Dashboard dates use Lagos time.
+- [ ] Collection scheduling and delivery tracking remain separate follow-up work. Payments are out of scope.

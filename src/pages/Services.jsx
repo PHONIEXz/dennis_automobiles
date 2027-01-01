@@ -67,9 +67,9 @@ export function useNotificationState(section) {
     let active = true
     async function refresh() {
       try {
-        const [enquiries,bookings,requests] = await Promise.all(
-          ['enquiries','inspections','vehicle-requests'].map(path=>request(path)))
-        if (active) setActivity({enquiries:enquiries.items,bookings:bookings.items,requests:requests.items})
+        const [enquiries,bookings,requests,orders,holds] = await Promise.all(
+          ['enquiries','inspections','vehicle-requests','orders','reservations'].map(path=>request(path)))
+        if (active) setActivity({enquiries:enquiries.items,bookings:bookings.items,requests:requests.items,sales:[...orders.items,...holds.items]})
       } catch { if (active) setActivity(null) }
     }
     if (section==='Overview' || section==='Notifications') refresh()
@@ -84,6 +84,7 @@ export function Services({ section, change, panel=false, notifications }) {
   const items = !live ? events() : activity && [
     ...activity.enquiries.map(e=>[e.resolvedAt || e.createdAt,'Enquiry · '+(e.resolvedAt?'Resolved':'Open'),e.id]),
     ...activity.bookings.map(e=>[e.cancelledAt || e.confirmedAt || e.createdAt,'Inspection · '+e.date+' · '+e.status,e.id]),
+    ...activity.sales.map(e=>[e.updatedAt,(e.days?"Reservation":"Order")+" · "+e.title+" · "+e.status,e.id]),
     ...activity.requests.map(e=>[e.updatedAt,e.vehicle+' · '+e.status,e.id])
   ].sort((a,b)=>Date.parse(b[0])-Date.parse(a[0])).map(([date,label,id])=>
     label+' · '+new Date(date).toLocaleString('en-NG',{timeZone:'Africa/Lagos'})+' WAT · '+id.slice(-6))

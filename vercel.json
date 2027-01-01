@@ -7,6 +7,7 @@
     {"key":"Referrer-Policy","value":"strict-origin-when-cross-origin"},
     {"key":"Cross-Origin-Opener-Policy","value":"same-origin-allow-popups"}
   ]}],
+  "crons": [{"path":"/api/v1/catalogue/preview","schedule":"0 2 * * *"}],
   "rewrites": [
     {"source":"/api/v1/:path*","destination":"/api?customerPath=:path*"},
     {

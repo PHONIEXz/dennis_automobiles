@@ -1,3 +1,4 @@
+import LiveOrder from './LiveOrder'
 import {live} from '../inventory'
 import { Tracking, profile } from '../pages/Services'
 import Reservation from './Reservation'
@@ -39,7 +40,7 @@ export function Orders() {
 }
 
 export default function Order({car}) {
-  return live ? null : <DemoOrder car={car}/>
+  return live ? (car.managed && car.availability==="Available" ? <LiveOrder car={car}/> : null) : <DemoOrder car={car}/>
 }
 
 function DemoOrder({ car }) {

@@ -1,3 +1,5 @@
+import SalesQueue from '../SalesQueue'
+import LiveOrder from '../components/LiveOrder'
 import {live} from '../inventory'
 import WorkQueue from '../WorkQueue'
 import {customerApi} from '../workflows'
@@ -30,7 +32,7 @@ const sections = [
   ['reservations','Reservations',CalendarDays], ['saved','Saved vehicles',Heart],
   ['recent','Recently viewed',History], ['requests','Requests',Search],
   ['inspections','Inspections',CalendarCheck], ['enquiries','Enquiries',MessagesSquare]
-].filter(([key])=>!live || !['orders','reservations'].includes(key))
+]
 const accounts = ['Notifications','Profile','Support']
 const links = [...sections,...accounts.map(label=>[label.toLowerCase(),label])]
 
@@ -113,7 +115,7 @@ export function CustomerPage() {
         {section === 'Profile' && <Profile onSave={setName} />}
         {section === 'Support' && <Support />}
         {section === 'Overview' && <Overview activity={notifications[2]} shortlist={shortlist} change={change} />}
-        {section === 'Orders' && <><a className="text-link" href="/orders">Open orders page →</a><Orders /></>}
+        {section === 'Orders' && (live ? <SalesQueue kind="orders"/> : <><a className="text-link" href="/orders">Open orders page →</a><Orders /></>)}
         {section === 'Recently viewed' && <Recent />}
         {section === 'Saved vehicles' && (shortlist.length ? (
           <div className="vehicle-grid">
@@ -135,7 +137,9 @@ export function CustomerPage() {
           return car && <Inspection car={car} sourcingRef={reference}/>
         }}/> : <Requests />)}
         {section === 'Enquiries' && (live ? <WorkQueue api={customerApi} cars={vehicles} path="enquiries"/> : <RecordList records={exampleEnquiries.slice(0, 1)} />)}
-        {section === 'Reservations' && <><Reservations /><Countdown /></>}
+        {section === 'Reservations' && (live ?
+          <SalesQueue kind="reservations" renderOrder={row=><LiveOrder orderOnly car={{id:row.vehicleId,name:row.title,price:row.price}}/>}/> :
+          <><Reservations /><Countdown /></>)}
       </section>
       <VehicleModal vehicle={selected} onClose={() => setSelected(null)} onEnquire={vehicle => {
         setSelected(null)

@@ -29,6 +29,7 @@ enum Region {
 }
 
 model Vehicle {
+  sales SaleRequest[]
   collections String?
   featured Boolean @default(false)
   id           String         @id @default(cuid())
@@ -68,6 +69,8 @@ model VehicleMedia {
 }
 
 model Customer {
+  priorPurchase PriorPurchase?
+  sales SaleRequest[]
   profile CustomerProfile?
   favourites Favourite[]
   passwordHash String?
@@ -210,4 +213,33 @@ model Favourite {
   listing String
   savedAt DateTime @default(now())
   @@id([customerId,listing])
+}
+
+model PriorPurchase {
+  customerId String @id
+  customer Customer @relation(fields:[customerId], references:[id], onDelete:Cascade)
+  verifiedAt DateTime @default(now())
+}
+
+model SaleRequest {
+  id String @id
+  customerId String
+  customer Customer @relation(fields:[customerId], references:[id])
+  vehicleId String
+  vehicle Vehicle @relation(fields:[vehicleId], references:[id])
+  kind String
+  status String @default("PENDING")
+  title String
+  price BigInt
+  days Int?
+  method String?
+  state String?
+  address String?
+  phone String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  approvedAt DateTime?
+  expiresAt DateTime?
+  @@index([status,expiresAt])
+  @@index([customerId,kind])
 }

@@ -24,13 +24,22 @@ export default function Customers({api}) {
     {error && <p role="alert">{error}</p>}
     {busy && <p role="status">Loading customers…</p>}
     {data?.items.length===0 && <p>No customer accounts yet.</p>}
-    <div className="staff-grid">{data?.items.map(({name,email,profile,createdAt,_count})=>
+    <div className="staff-grid">{data?.items.map(({id,priorPurchase,name,email,profile,createdAt,_count})=>
       <article key={email}>
         <small>Joined {new Date(createdAt).toLocaleDateString('en-NG',{dateStyle:'medium',timeZone:'Africa/Lagos'})}</small>
         <h3>{name}</h3>
         <p>{email}</p>
         <p>{[profile?.phone,profile?.state].filter(Boolean).join(' · ')}</p>
         <p>Enquiries {_count.enquiries} · Inspections {_count.inspections} · Sourcing requests {_count.requests}</p>
+        <p>Completed orders {_count.sales}</p>
+        {!_count.sales && <button disabled={busy} onClick={async ()=>{
+          if (!confirm((priorPurchase?'Remove prior purchase verification for ':'Confirm a previous purchase by ')+email+'?')) return
+          setBusy(true)
+          try {
+            await api('account/eligibility','PATCH',{customerId:id,verified:!priorPurchase})
+            await load(data.page)
+          } catch(e) { setError(e.message); setBusy(false) }
+        }}>{priorPurchase?'Previous purchase verified · Undo':'Verify previous purchase'}</button>}
       </article>)}</div>
   </section>
 }

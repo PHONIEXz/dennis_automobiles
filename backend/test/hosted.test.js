@@ -24,6 +24,10 @@ async function prepare(config, initialise) {
       await sql.executeMultiple('BEGIN IMMEDIATE;\n'+script+'\nCOMMIT;')
     }
     const tables = await sql.execute("SELECT name FROM sqlite_master WHERE type='table'")
+    if (initialise && !tables.rows.some(row=>row.name==="SaleRequest")) {
+      const sales = await readFile(new URL("../prisma/migrations/0005_sales/migration.sql",import.meta.url),"utf8")
+      await sql.executeMultiple("BEGIN IMMEDIATE;"+sales+"COMMIT;")
+    }
     for (const name of ['Vehicle','VehicleMedia','Customer','Enquiry','VehicleRequest','RequestEvent','Proposal','Inspection']) {
       assert.ok(tables.rows.some(row => row.name === name), 'Missing table ' + name)
     }

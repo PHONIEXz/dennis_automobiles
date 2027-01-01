@@ -18,7 +18,7 @@ export async function loadInventory() {
   const path = profile?'catalogue':'catalogue/preview'
   const [catalogue,account] = await Promise.all([request(path),profile ? request('account') : null])
   items = catalogue.items
-  if (account) Object.assign(profile,account.details,{saved:account.saved})
+  if (account) Object.assign(profile,account.details,{saved:account.saved,returning:account.returning})
   const snapshot = JSON.stringify(items)
   async function refresh() {
     if (document.hidden) return

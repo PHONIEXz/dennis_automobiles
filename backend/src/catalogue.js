@@ -97,7 +97,7 @@ export function catalogue(db,sessions,store) {
     const version = z.iso.datetime().safeParse(req.get('If-Match'))
     if (!version.success) return bad(res,'Missing version')
     const result = await db.vehicle.updateMany({where:{id:req.params.id,collections:{not:null},
-      updatedAt:new Date(version.data),status:{not:'ARCHIVED'}},data:{status:'ARCHIVED'}})
+      sales:{none:{status:'APPROVED'}},updatedAt:new Date(version.data),status:{not:'ARCHIVED'}},data:{status:'ARCHIVED'}})
     if (!result.count) return conflict(res)
     res.sendStatus(204)
   })
@@ -139,7 +139,7 @@ export function catalogue(db,sessions,store) {
     const saved = await db.$transaction(async tx=>{
       if (!old) await tx.vehicle.create({data:{id,...data}})
       else {
-        const updated = await tx.vehicle.updateMany({where:{id,updatedAt:old.updatedAt},data})
+        const updated = await tx.vehicle.updateMany({where:{id,updatedAt:old.updatedAt,sales:{none:{status:'APPROVED'}}},data})
         if (!updated.count) return false
         const retained = media.filter(m=>d.views[m.position]==='keep').map(m=>m.objectKey)
         await tx.vehicleMedia.deleteMany({where:{vehicleId:id,objectKey:{notIn:retained}}})

@@ -1,3 +1,4 @@
+import SalesQueue from '../src/SalesQueue'
 import Customers from './Customers'
 import WorkQueue from '../src/WorkQueue'
 import { useEffect,useState } from 'react'
@@ -6,7 +7,7 @@ import { formatPrice } from '../src/data/vehicles'
 import './owner.css'
 import logo from '../public/dennis-logo.webp'
 
-const sections = {inventory:'Vehicle inventory',customers:'Customers',enquiries:'Enquiries',inspections:'Inspections','vehicle-requests':'Vehicle sourcing'}
+const sections = {inventory:'Vehicle inventory',orders:'Orders',reservations:'Reservations',customers:'Customers',enquiries:'Enquiries',inspections:'Inspections','vehicle-requests':'Vehicle sourcing'}
 const path = 'catalogue/owner'
 export default function Inventory() {
   const [section,select] = useState("inventory")
@@ -46,8 +47,8 @@ export default function Inventory() {
   }
   const reload = async ()=>setRows((await api(path)).items)
   useEffect(()=>{
-    if (session) run(reload)
-  },[session])
+    if (session && (section==='inventory' || !rows)) run(reload)
+  },[session,section])
   async function save(item) {
     const {id,image,managed,availability,name,...data} = item
     data.views = data.views.map(view=>view.startsWith('data:')?view:view?'keep':'')
@@ -76,7 +77,7 @@ export default function Inventory() {
       <nav className="work-nav">{Object.entries(sections).map(([key,label])=>
         <button key={key} aria-pressed={section===key} onClick={()=>select(key)}>{label}</button>)}</nav>
       <h1>{sections[section]}</h1>
-      {section==='customers' ? <Customers api={api}/> : section!=='inventory' ? <WorkQueue key={section} path={section} cars={rows} api={api} owner/> : <>
+      {['orders','reservations'].includes(section) ? <SalesQueue key={section} kind={section} api={api} owner/> : section==='customers' ? <Customers api={api}/> : section!=='inventory' ? <WorkQueue key={section} path={section} cars={rows} api={api} owner/> : <>
       <p>Save hidden drafts or publish with six photos. Sign in again after 15 minutes.</p>
       <div className="owner-shortcuts">
         <button className="save-listing" disabled={busy || !rows} onClick={()=>edit(blank())}>Add vehicle</button>

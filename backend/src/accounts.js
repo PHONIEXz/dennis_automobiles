@@ -1,3 +1,4 @@
+import {eligible} from './sales.js'
 import {Router} from 'express'
 import {z} from 'zod'
 import {visible} from './inventory.js'
@@ -26,11 +27,20 @@ export function accounts(db,access,allowSamples) {
     const page = Number(new URL(req.url,'https://localhost').searchParams.get('page') || 1)
     if (!Number.isInteger(page) || page<1 || page>99999) return invalid(res)
     const rows = await db.customer.findMany({
-      select:{name:true,email:true,createdAt:true,profile:{select:{phone:true,state:true}},
-        _count:{select:{enquiries:true,requests:true,inspections:true}}},
+      select:{id:true,name:true,email:true,createdAt:true,priorPurchase:true,profile:{select:{phone:true,state:true}},
+        _count:{select:{enquiries:true,requests:true,inspections:true,sales:{where:{kind:'orders',status:'COMPLETED'}}}}},
       orderBy:[{createdAt:'desc'},{id:'asc'}],skip:(page-1)*20,take:21
     })
     res.json({items:rows.slice(0,20),hasMore:rows.length>20,page})
+  })
+  api.patch('/eligibility',async (req,res)=>{
+    if (!res.locals.owner) return denied(res)
+    const parsed = z.strictObject({customerId:z.string().min(1).max(300),verified:z.boolean()}).safeParse(req.body)
+    if (!parsed.success) return invalid(res)
+    const {customerId,verified} = parsed.data
+    if (verified) await db.priorPurchase.upsert({where:{customerId},create:{customerId},update:{}})
+    else await db.priorPurchase.deleteMany({where:{customerId}})
+    res.json({verified})
   })
   api.use((_req,res,next)=>{
     const {role,customerId} = res.locals.session
@@ -41,7 +51,7 @@ export function accounts(db,access,allowSamples) {
   api.get('/',async (_req,res)=>{
     const customerId = res.locals.id
     const details = await db.customerProfile.findUnique({where:{customerId},select:{phone:true,address:true,state:true}})
-    res.json({details:details || {},saved:await saved(db,customerId)})
+    res.json({returning:await eligible(db,customerId),details:details || {},saved:await saved(db,customerId)})
   })
   api.post('/profile',async (req,res)=>{
     const parsed = profile.safeParse(req.body)

@@ -1,3 +1,4 @@
+import SalesQueue from '../SalesQueue'
 import { live } from '../inventory'
 import { useSubmission } from '../workflows'
 import { requests, storeRequest } from '../data/sourcing'
@@ -42,7 +43,7 @@ function Choices({ title, label, value, options, change }) {
 }
 
 export function OrderPage() {
-  if (live) return <Shell><a href="/customer">Go to your dashboard →</a></Shell>
+  if (live) return <Shell><section className="shop-panel customer-space"><h1>My orders</h1><SalesQueue kind="orders"/></section></Shell>
   return <Shell>
     <section className="shop-panel">
       <h1>My orders</h1>

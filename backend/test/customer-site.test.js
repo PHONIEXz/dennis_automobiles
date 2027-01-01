@@ -93,7 +93,7 @@ test('customer origin, browser sessions, Google binding and email recovery',asyn
   assert.equal(persisted.details.address,'Lekki')
   const alternate = await call('auth/google/challenge',200,{})
   const other = await call('auth/google',200,{credential:await sign({nonce:alternate.body.nonce})},alternate.cookie)
-  assert.deepEqual((await call('account',200,null,other.cookie)).body,{saved:[],details:{}})
+  assert.deepEqual((await call('account',200,null,other.cookie)).body,{returning:false,saved:[],details:{}})
   await call('account/profile',400,{...details,customerId:'another'},other.cookie)
   const directory = (await staff('account/customers?page=1')).items
   const row = directory.find(item=>item.email===email)
