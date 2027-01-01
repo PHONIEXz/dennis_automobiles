@@ -63,9 +63,9 @@ export function Comparison() {
   const specs = [
     ['Price', car => formatPrice(car.price)],
     ['Availability', car => car.availability],
-    ['Engine', car => car.illustratedVariant],
-    ['Drive', car => car.drive],
-    ['Reference consumption', car => car.consumption ? car.consumption+' L/100 km' : 'On request'],
+    ['Engine', car => car.managed ? car.details?.engine || "On request" : car.illustratedVariant],
+    ['Drive', car => car.managed ? car.details?.drive || "On request" : car.drive],
+    ['Reference consumption', car => (car.details?.consumption ?? car.consumption) ? (car.details?.consumption ?? car.consumption)+' L/100 km' : 'On request'],
     ['Condition', car => car.condition],
     ['State', car => car.location],
     ['Model year', car => car.year],

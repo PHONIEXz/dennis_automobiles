@@ -1,3 +1,4 @@
+import {listingDetails} from './listing-details.js'
 import express from 'express'
 import { randomUUID } from 'node:crypto'
 import sharp from 'sharp'
@@ -31,7 +32,7 @@ const schema = z.strictObject({
   type:text,condition:z.enum(['Foreign Used','Locally Used','Brand New']),
   fuel:text,transmission:text,mileage:z.int().min(0).max(2147483647).nullable(),
   status:z.enum(['Available','Reserved','Sold']),hidden:z.boolean(),featured:z.boolean(),
-  description:z.string().max(1500),groups:z.array(text).max(6),
+  details:listingDetails.optional(),description:z.string().max(1500),groups:z.array(text).max(6),
   views:z.array(z.union([z.literal('keep'),z.literal(''),z.string().max(2000000).regex(/^data:image\/webp;base64,[A-Za-z0-9+/]+=*$/)])).length(6),
   version:z.iso.datetime().optional()
 })
@@ -66,10 +67,10 @@ export function catalogue(db,sessions,store) {
       const basic = {id:v.id,name:v.make+' '+v.model,make:v.make,model:v.model,year:v.year,
         condition:title(v.condition),location:title(v.state),featured:v.featured,views,image:views[0],managed:true}
       if (guest) return {...basic,groups:[]}
-      const {groups,status:draftStatus} = JSON.parse(v.collections)
+      const {groups,status:draftStatus,details={}} = JSON.parse(v.collections)
       const status = v.status==='DRAFT'?draftStatus:title(v.status)
       return {...basic,version:v.updatedAt,price:Number(v.priceNaira),hidden:v.status==='DRAFT',
-        town:v.town,type:v.bodyType,description:v.description,groups,
+        town:v.town,type:v.bodyType,description:v.description,groups,details,
         mileage:owner?v.mileageKm??'':v.mileageKm===null?'On request':v.mileageKm.toLocaleString('en-NG')+' km',
         fuel:v.fuel,transmission:v.transmission,status,availability:status}
     }))
@@ -124,7 +125,7 @@ export function catalogue(db,sessions,store) {
     const data = {make:d.make,model:d.model,year:d.year,priceNaira:BigInt(d.price),town:d.town,state:d.location.toUpperCase(),
       bodyType:d.type,condition:d.condition.toUpperCase().replaceAll(' ','_'),mileageKm:d.mileage,
       fuel:d.fuel,transmission:d.transmission,description:d.description,featured:d.featured,
-      collections:JSON.stringify({groups:d.groups,status:d.status}),status:d.hidden?'DRAFT':d.status.toUpperCase()}
+      collections:JSON.stringify({groups:d.groups,status:d.status,details:d.details ?? (old ? JSON.parse(old.collections).details : undefined)}),status:d.hidden?'DRAFT':d.status.toUpperCase()}
     const discard = async keys=>{
       const results = await Promise.allSettled(keys.map(key=>store.remove(key)))
       if (results.some(r=>r.status==='rejected')) console.error('Photo cleanup required')

@@ -29,3 +29,5 @@
  .alternatives>div a {grid-template-columns:32% 1fr;align-items:center;gap:4px 12px}
  .alternatives img {grid-row:span 2}
 }
+.vehicle-record dd{white-space:pre-wrap;overflow-wrap:anywhere;margin:4px 0;line-height:1.5}
+.vehicle-record dl div{display:block;min-width:0}

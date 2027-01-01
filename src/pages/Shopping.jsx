@@ -1,3 +1,4 @@
+import VehicleDetails from '../components/VehicleDetails'
 import SalesQueue from '../SalesQueue'
 import { live } from '../inventory'
 import { useSubmission } from '../workflows'
@@ -193,7 +194,7 @@ export function Listing() {
         {available && <Inspection car={car} />}
       </div>
     </article>
-    {!car.managed && <><div className="report-grid">
+    {car.managed ? <VehicleDetails details={car.details}/> : <><div className="report-grid">
       <Report car={car} />
       <Estimate car={car} compact={!available} />
     </div>

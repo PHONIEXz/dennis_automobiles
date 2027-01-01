@@ -69,9 +69,20 @@ test('managed inventory and private photo access',async t=>{
     assert.equal(objects.size,0)
     assert.equal(await db.vehicle.count(),0)
   })
-  const {id} = await call(path,owner,201,{...data,hidden:true})
+  const details={engine:'2.0L',drive:'Front-wheel drive',consumption:7.2,owners:0,
+    inspected:'2025-04-12',findings:'Brakes checked',faults:'Damaged trim',history:'Ex-showroom',
+    registration:'Verified by dealership',reviewed:'2025-04-12'}
+  await t.test('validate reports and manual document checks',async ()=>{
+    for (const invalid of [{owners:-1},{inspected:'2020-01-01'},{findings:'ok'},{vin:'private'},
+      {registration:'Verified by dealership'},{reviewed:'2999-01-01'},{registration:'Issue found',reviewed:'2025-04-12'},
+      {inspected:'2025-02-30',findings:'test'},{faults:'x'.repeat(1201)}])
+      await call(path,owner,400,{...data,details:invalid})
+    assert.equal(objects.size,0)
+  })
+  const {id} = await call(path,owner,201,{...data,details,hidden:true})
   const edit = path+'/'+id
   const draft = await row()
+  assert.deepEqual(draft.details,details)
   const update = {...data,views:Array(6).fill('keep'),version:draft.version}
   await t.test('draft isolation and publication',async ()=>{
     assert.equal((await call(root,buyer,200)).items.length,0)
@@ -82,12 +93,24 @@ test('managed inventory and private photo access',async t=>{
     const preview = (await call(root+'/preview',null,200)).items[0]
     assert.equal(preview.views.filter(Boolean).length,1)
     assert.equal(preview.price,undefined)
+    assert.equal(preview.details,undefined)
     await call(preview.image,null,302)
     const car = (await call(root,buyer,200)).items[0]
+    assert.deepEqual(car.details,details)
     assert.equal(car.views.filter(Boolean).length,6)
     await call(car.views[4],null,401)
     await call(car.views[4].replace('photo','front'),null,404)
     await call(car.views[4],buyer,302)
+  })
+  await t.test('only owner can edit or clear reports without replacing media',async ()=>{
+    const before=await row()
+    const editData={...update,details:{...details,faults:'Repaired trim'},version:before.version}
+    await call(edit,buyer,403,editData,'PUT')
+    await call(edit,owner,200,editData,'PUT')
+    assert.equal((await call(root,buyer,200)).items[0].details.faults,'Repaired trim')
+    await call(edit,owner,200,{...update,details:{},version:(await row()).version},'PUT')
+    assert.deepEqual((await row()).details,{})
+    assert.deepEqual((await row()).views,before.views)
   })
   await t.test('replace one view, hide, archive and retain an empty catalogue',async ()=>{
     const before = await row()

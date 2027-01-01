@@ -263,3 +263,9 @@ Compare two sample vehicles side by side, including the naira price difference. 
 - [x] Garage collection. Customers can suggest a future WAT time. Owners confirm the address and appointment, reschedule, mark ready and complete handover. Only one active booking per exact collection minute. Cancellation, rescheduling and handover release the slot.
 - [x] Home delivery. Owners post dispatch, estimated arrival and progress notes before confirming delivery. Tracking uses dealership updates without live GPS.
 - [x] Customer dashboard notifications. The latest 100 order updates include read status shared across sessions. Order cards retain the full timeline. The dashboard refreshes on focus and every minute while visible. Payments remain out of scope.
+
+### Milestone 06 · Owner-managed vehicle records
+
+- [x] Add, preview, edit and clear specifications, ownership and service history, accidents, inspection findings and known faults. Details use the existing listing metadata and version checks. Price and photo edits preserve saved details.
+- [x] Record dealership checks for registration, proof of ownership, customs clearance and roadworthiness. Verification requires a review date. Issues require explanatory notes. No identity documents or scans are requested. These are manual dealership assessments.
+- [x] Signed-in customers see records for published vehicles and can compare engine, drivetrain and fuel consumption. Guest previews omit reports. Missing data carries no assurance of inspection or condition.

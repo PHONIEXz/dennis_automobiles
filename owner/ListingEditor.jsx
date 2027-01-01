@@ -1,3 +1,6 @@
+import ListingDetails,{readDetails} from './ListingDetails'
+import {detailError} from '../backend/src/listing-fields'
+import VehicleDetails from '../src/components/VehicleDetails'
 import { useEffect, useRef, useState } from 'react'
 import { viewNames } from '../src/data/vehicles'
 import CarViews from '../src/components/CarViews'
@@ -54,11 +57,15 @@ export default function ListingEditor({car,lock,save,close,storageError,managed=
   async function submit(event) {
     event.preventDefault()
     const form=new FormData(event.currentTarget)
+    const details=managed?readDetails(form):undefined
     const item={...car,...Object.fromEntries(form),views,featured:form.has('featured'),hidden:form.has('hidden'),groups:form.getAll('groups')}
     item.year=Number(item.year)
     item.price=Number(item.price)
     item.name=item.name.trim()
     if(managed) {
+      item.details=details
+      setError('')
+      if (detailError(details)) return setError(detailError(details))
       if (!item.hidden && views.some(v=>!v)) return setError('Add all six photos or keep the listing hidden.')
       if (event.nativeEvent.submitter?.value==='preview') {
         setPreview({...item,managed:true,name:item.make+' '+item.model})
@@ -82,6 +89,7 @@ export default function ListingEditor({car,lock,save,close,storageError,managed=
       <h3>{formatPrice(preview.price)}</h3>
       <CarViews car={preview}/>
       <p>{preview.description}</p>
+      <VehicleDetails details={preview.details}/>
       <button type="button" onClick={()=>setPreview(null)}>Back to editor</button>
     </section>}
     <form hidden={!!preview} onSubmit={submit}>
@@ -96,6 +104,7 @@ export default function ListingEditor({car,lock,save,close,storageError,managed=
             max={key==='year'?new Date().getFullYear()+1:999999999999} maxLength={80}/>}
         </label>)}</div>
       <label>Listing description<textarea rows={3} name="description" defaultValue={car.description} maxLength={1500}/></label>
+      {managed && <ListingDetails details={car.details}/>}
       <fieldset><legend>Collections</legend>{['Recent arrivals','First cars','Family cars','Executive','Luxury','Fuel-efficient'].map(g=>
         <label key={g}><input type="checkbox" name="groups" defaultChecked={car.groups.includes(g)} value={g}/>{g}</label>)}</fieldset>
       <h3>Photos · {views.filter(Boolean).length} of {views.length}</h3>

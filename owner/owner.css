@@ -81,3 +81,10 @@ body:has(.staff){background:linear-gradient(135deg,#dbf3ea,#e7effe 65%,#ece8fa);
 .staff .owner-preview .view-main{padding:0;border:none}
 .staff .owner-preview .view-picker button{padding:4px}
 .listing-editor footer{flex-wrap:wrap}
+.listing-record{margin:18px 0}
+.listing-record details{border:1px solid #afcdc4;border-radius:10px;padding:12px;margin-top:10px}
+.listing-record summary{font-weight:700;color:#11664b;cursor:pointer}
+.listing-record .full-field{grid-column:1/-1}
+.listing-record label{min-width:0}
+.listing-record input,.listing-record textarea{min-width:0;box-sizing:border-box}
+.owner-preview .vehicle-record{grid-template-columns:minmax(0,1fr)}
