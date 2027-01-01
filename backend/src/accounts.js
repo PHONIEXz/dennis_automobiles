@@ -48,6 +48,17 @@ export function accounts(db,access,allowSamples) {
     res.locals.id = customerId
     next()
   })
+  api.get('/updates',async (_req,res)=>{
+    const items=await db.orderEvent.findMany({where:{sale:{customerId:res.locals.id}},
+      include:{sale:{select:{title:true}}},orderBy:{id:'desc'},take:100})
+    res.json({items})
+  })
+  api.post('/updates',async (req,res)=>{
+    const parsed=z.strictObject({ids:z.array(z.int().positive()).max(100)}).safeParse(req.body)
+    if (!parsed.success) return invalid(res)
+    await db.orderEvent.updateMany({where:{id:{in:parsed.data.ids},sale:{customerId:res.locals.id},readAt:null},data:{readAt:new Date()}})
+    res.json({ok:true})
+  })
   api.get('/',async (_req,res)=>{
     const customerId = res.locals.id
     const details = await db.customerProfile.findUnique({where:{customerId},select:{phone:true,address:true,state:true}})

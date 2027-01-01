@@ -7,6 +7,7 @@ import {z} from 'zod'
 
 const origin = 'https://dennisautomobiles.vercel.app'
 export function customerRoute(path,method) {
+  if (path==='account/updates') return method==='GET' || method==='POST'
   if (method==='GET' && path==='account') return true
   if (method==='POST' && ['account/profile','account/favourites'].includes(path)) return true
   if (method==='GET' && /^(auth\/session|catalogue(\/preview|\/(photo|front)\/[\w-]+)?)$/.test(path)) return true

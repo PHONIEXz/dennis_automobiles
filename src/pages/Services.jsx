@@ -1,3 +1,4 @@
+import {describe} from '../fulfilment'
 import {live,request} from '../inventory'
 import { useEffect, useState } from 'react'
 import { Bell, Headphones, UserRound } from 'lucide-react'
@@ -66,15 +67,17 @@ export function useNotificationState(section) {
     if (!live) return
     let active = true
     async function refresh() {
+      if (document.hidden) return
       try {
-        const [enquiries,bookings,requests,orders,holds] = await Promise.all(
-          ['enquiries','inspections','vehicle-requests','orders','reservations'].map(path=>request(path)))
-        if (active) setActivity({enquiries:enquiries.items,bookings:bookings.items,requests:requests.items,sales:[...orders.items,...holds.items]})
+        const [enquiries,bookings,requests,orders,holds,updates] = await Promise.all(
+          ['enquiries','inspections','vehicle-requests','orders','reservations','account/updates'].map(path=>request(path)))
+        if (active) setActivity({enquiries:enquiries.items,bookings:bookings.items,requests:requests.items,updates:updates.items,sales:[...orders.items.filter(o=>!o.events?.length),...holds.items]})
       } catch { if (active) setActivity(null) }
     }
-    if (section==='Overview' || section==='Notifications') refresh()
+    refresh()
+    const timer=setInterval(refresh,60000)
     window.addEventListener('focus',refresh)
-    return ()=>{active=false;window.removeEventListener('focus',refresh)}
+    return ()=>{active=false;clearInterval(timer);window.removeEventListener('focus',refresh)}
   },[section])
   return [seen,setSeen,activity]
 }
@@ -84,12 +87,27 @@ export function Services({ section, change, panel=false, notifications }) {
   const items = !live ? events() : activity && [
     ...activity.enquiries.map(e=>[e.resolvedAt || e.createdAt,'Enquiry · '+(e.resolvedAt?'Resolved':'Open'),e.id]),
     ...activity.bookings.map(e=>[e.cancelledAt || e.confirmedAt || e.createdAt,'Inspection · '+e.date+' · '+e.status,e.id]),
+    ...activity.updates.map(e=>[e.createdAt,e.sale.title+' · '+describe(e),e.saleId,e]),
     ...activity.sales.map(e=>[e.updatedAt,(e.days?"Reservation":"Order")+" · "+e.title+" · "+e.status,e.id]),
     ...activity.requests.map(e=>[e.updatedAt,e.vehicle+' · '+e.status,e.id])
-  ].sort((a,b)=>Date.parse(b[0])-Date.parse(a[0])).map(([date,label,id])=>
-    label+' · '+new Date(date).toLocaleString('en-NG',{timeZone:'Africa/Lagos'})+' WAT · '+id.slice(-6))
-  const unread = items?.filter(item => !seen.includes(item)).length
+  ].sort((a,b)=>Date.parse(b[0])-Date.parse(a[0])).map(([date,label,id,event])=>{
+    const text=label+' · '+new Date(date).toLocaleString('en-NG',{timeZone:'Africa/Lagos'})+' WAT · '+id.slice(0,10).toUpperCase()
+    return {text,key:event?'order-'+event.id:text,read:event?.readAt,order:!!event}
+  })
+  const rows=live?items:items?.map(text=>({text,key:text}))
+  const isNew=item=>!item.read && !seen.includes(item.key)
+  const unread = rows?.filter(isNew).length
   const [error, setError] = useState('')
+  async function markRead() {
+    try {
+      const ids=activity?.updates.filter(e=>!e.readAt).map(e=>e.id)
+      if (ids?.length) await request('account/updates',{ids})
+      const keys=rows.map(item=>item.key)
+      if (!save('seen',keys)) throw Error()
+      setSeen(keys)
+      setError('')
+    } catch { setError('Unable to save read status.') }
+  }
   return <>
     {!panel && <nav className="service-nav" aria-label="Customer services">
       <button aria-pressed={section==='Notifications'} onClick={() => change('Notifications')}><Bell/>Notifications {unread > 0 && '(' + unread + ')'}</button>
@@ -98,9 +116,9 @@ export function Services({ section, change, panel=false, notifications }) {
     </nav>}
     {panel && section === 'Notifications' && <section className="service-form">
 
-      {items===undefined ? <p>Loading activity…</p> : !items ? <p>Unable to read activity.</p> : !items.length ? <p>{live?'Your enquiries, inspections and sourcing updates will appear here.':'Your order and reservation updates will appear here.'}</p> :
-        items.map(item => <p key={item}>{!seen.includes(item) && <strong>New · </strong>}{item}</p>)}
-      {unread > 0 && <button className="primary-btn" onClick={() => save('seen',items) ? setSeen(items) : setError('Unable to save read status.')}>Mark all as read</button>}
+      {items===undefined ? <p>Loading activity…</p> : !items ? <p>Unable to read activity.</p> : !items.length ? <p>{live?'Order, reservation and service updates will appear here.':'Your order and reservation updates will appear here.'}</p> :
+        rows.map(item => <p key={item.key}>{isNew(item) && <strong>New · </strong>}{item.text} {item.order && <a className="text-link" href="/orders">View orders →</a>}</p>)}
+      {unread > 0 && <button className="primary-btn" onClick={markRead}>Mark all as read</button>}
       <span role="status">{error}</span>
     </section>}
   </>

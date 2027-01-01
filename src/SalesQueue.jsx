@@ -1,3 +1,4 @@
+import Fulfilment from './Fulfilment'
 import {useState,useEffect,useRef} from 'react'
 import {formatPrice} from './data/vehicles'
 import {customerApi} from './workflows'
@@ -18,7 +19,7 @@ export default function SalesQueue({kind,api=customerApi,owner=false,renderOrder
     setBusy(true)
     setError('')
     try {
-      if (row) await api(kind+'/'+row.id,'PATCH',{action})
+      if (row) await api(kind+'/'+row.id,'PATCH',typeof action==='string'?{action}:action)
       const query = '?page='+target+(status?'&status='+status:'')
       setData(await api(kind+query))
       setFilter(status)
@@ -59,6 +60,8 @@ export default function SalesQueue({kind,api=customerApi,owner=false,renderOrder
         {owner && <p>{row.customer.name} · {row.customer.email}</p>}
         <p>{row.phone}</p>
         <p>{hold ? row.days+' day(s) from approval' : [row.method,row.address,row.state].filter(Boolean).join(' · ')}</p>
+        {!hold && <Fulfilment row={row} owner={owner} busy={busy} send={data=>load(page,filter,row,data)}
+          complete={button(row,'complete','Complete handover','This marks the vehicle sold.')}/>}
         {row.status==='PENDING' && <>
           <p>Awaiting approval. This request does not hold the vehicle.</p>
           {owner ? <>
@@ -69,7 +72,6 @@ export default function SalesQueue({kind,api=customerApi,owner=false,renderOrder
         {row.status==='APPROVED' && <>
           <p>{hold?'Reserved until '+date(row.expiresAt):'Approved '+date(row.approvedAt)}</p>
           {hold && renderOrder?.(row)}
-          {owner && !hold && button(row,'complete','Complete handover','This marks the vehicle sold.')}
           {(owner || hold) && button(row,'cancel',hold?'Release reservation':'Cancel order','This releases the vehicle.')}
         </>}
         {!['APPROVED','PENDING'].includes(row.status) && <p>Updated {date(row.updatedAt)}</p>}

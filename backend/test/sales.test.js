@@ -65,13 +65,52 @@ test('sales approval, privacy, eligibility, expiry, conversion and handover',asy
   const results=await Promise.all(ids.map(id=>call('c','orders/'+id,{action:'approve'},null)))
   assert.deepEqual(results.slice().sort(),[200,409])
   assert.equal((await call('c','orders?status=DECLINED')).items.length,1)
-  await call('c','orders/'+ids[results.indexOf(200)],{action:'cancel'})
+  const user=['a','b'][results.indexOf(200)]
+  const pathFor='orders/'+ids[results.indexOf(200)]
+  const latest=async path=>(await call('c','orders?status=APPROVED')).items.find(r=>'orders/'+r.id===path).events[0].id
+  const at=new Date(Date.now()+86400000).toISOString().slice(0,16)+':00Z'
+  const note='Garage 1, Lekki'
+  const suggest={action:'suggest',at,version:await latest(pathFor)}
+  await call(user,pathFor,{...suggest,action:'schedule',note},403)
+  await call(user,pathFor,suggest)
+  await call('c',pathFor,{action:'schedule',at,note,version:suggest.version},409)
+  await call('c',pathFor,{action:'schedule',at,note,version:await latest(pathFor)})
+  await call('c',pathFor,{action:'ready',version:await latest(pathFor)})
+  assert.equal(await db.orderEvent.count({where:{activeSlot:at.replace('Z','.000Z')}}),1)
+  const other=await db.vehicle.create({data:{make:'Honda',model:'Civic',year:2020,bodyType:'Sedan',
+    priceNaira:10000000n,condition:'FOREIGN_USED',state:'LAGOS',town:'Lekki',status:'AVAILABLE',collections:'{"groups":[]}'}})
+  const another='orders/'+(await call('a','orders',{...order,vehicleId:other.id})).id
+  await call('c',another,{action:'approve'})
+  const slot={action:'schedule',at,note,version:await latest(another)}
+  await call('c',another,slot,409)
+  await call('c',another,{...slot,at:'2020-01-01T10:00:00Z'},409)
+  await call('c',pathFor,{action:'cancel'})
+  assert.equal(await db.orderEvent.count({where:{activeSlot:{not:null}}}),0)
+  await call('c',another,slot)
+  await call('c',another,{...slot,version:await latest(another),at:new Date(Date.parse(at)+3600000).toISOString().replace('.000Z','Z')})
+  assert.equal(await db.orderEvent.count({where:{activeSlot:{not:null}}}),1)
+  await call('c',another,{action:'ready',version:await latest(another)})
+  await call('c',another,{action:'complete'})
+  assert.equal(await db.orderEvent.count({where:{activeSlot:{not:null}}}),0)
   const third=await call('a','reservations',hold)
   await call('c','reservations/'+third.id,{action:'approve'})
   const delivery=await call('a','orders',{...base,method:'Home delivery',state:'Lagos',address:'Lekki'})
   await call('c','orders/'+delivery.id,{action:'approve'})
   assert.equal((await call('a','reservations?status=CONVERTED')).items[0].id,third.id)
-  await call('c','orders/'+delivery.id,{action:'complete'})
+  const route='orders/'+delivery.id
+  await call('c',route,{action:'complete'},409)
+  await call('c',route,{action:'dispatch',version:await latest(route),at,note:'Leaving dealership'})
+  await call('c',route,{action:'progress',version:await latest(route),at,note:'Arrived in Lekki'})
+  await call('c',route,{action:'complete'})
+  const updates=async who=>(await call(who,'account/updates')).items.filter(item=>item.saleId===delivery.id)
+  const history=await updates('a')
+  assert.deepEqual(history.map(e=>e.stage),['delivered','progress','dispatch','approved'])
+  assert.equal((await updates('b')).length,0)
+  const idsRead={ids:history.map(e=>e.id)}
+  await call('b','account/updates',idsRead)
+  assert.ok((await updates('a')).every(e=>!e.readAt))
+  await call('a','account/updates',idsRead)
+  assert.ok((await updates('a')).every(e=>e.readAt))
   assert.equal(await availability(),'SOLD')
   await db.priorPurchase.deleteMany()
   assert.equal((await call('a','account')).returning,true)

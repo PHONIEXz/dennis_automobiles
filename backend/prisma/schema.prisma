@@ -222,6 +222,7 @@ model PriorPurchase {
 }
 
 model SaleRequest {
+  events OrderEvent[]
   id String @id
   customerId String
   customer Customer @relation(fields:[customerId], references:[id])
@@ -242,4 +243,17 @@ model SaleRequest {
   expiresAt DateTime?
   @@index([status,expiresAt])
   @@index([customerId,kind])
+}
+
+model OrderEvent {
+  id Int @id @default(autoincrement())
+  saleId String
+  sale SaleRequest @relation(fields:[saleId], references:[id], onDelete:Cascade)
+  stage String
+  at DateTime?
+  note String?
+  activeSlot String? @unique
+  createdAt DateTime @default(now())
+  readAt DateTime?
+  @@index([saleId,id])
 }

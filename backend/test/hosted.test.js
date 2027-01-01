@@ -28,6 +28,10 @@ async function prepare(config, initialise) {
       const sales = await readFile(new URL("../prisma/migrations/0005_sales/migration.sql",import.meta.url),"utf8")
       await sql.executeMultiple("BEGIN IMMEDIATE;"+sales+"COMMIT;")
     }
+    if (initialise && !tables.rows.some(row=>row.name==="OrderEvent")) {
+      const events = await readFile(new URL("../prisma/migrations/0006_fulfilment/migration.sql",import.meta.url),"utf8")
+      await sql.executeMultiple("BEGIN IMMEDIATE;"+events+"COMMIT;")
+    }
     for (const name of ['Vehicle','VehicleMedia','Customer','Enquiry','VehicleRequest','RequestEvent','Proposal','Inspection']) {
       assert.ok(tables.rows.some(row => row.name === name), 'Missing table ' + name)
     }

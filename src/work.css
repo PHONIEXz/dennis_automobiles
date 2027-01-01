@@ -8,3 +8,11 @@
 .customer-space .work article{background:#f7fbfa;border:1px solid #d3e7df;border-radius:18px;margin:14px 0;padding:18px}
 .customer-space .work article header{display:flex;justify-content:space-between;flex-wrap:wrap;color:#126444}
 .customer-space .work :is(button,select){padding:10px 14px;background:#def4eb;color:#125338;border-radius:12px;margin:6px 0}
+.work .fulfilment{margin:14px 0;border-left:3px solid var(--accent);padding-left:14px}
+.work .fulfilment strong{color:var(--accent)}
+.work .fulfilment summary{cursor:pointer;font-weight:700;margin:10px 0}
+.work .fulfilment ol{padding-left:18px}
+.work .fulfilment li{margin-bottom:10px}
+.work .fulfilment small{display:block;margin-top:3px}
+.work .fulfilment label{display:grid;gap:6px;margin:12px 0}
+.work .fulfilment input{box-sizing:border-box;width:100%;min-width:0;padding:10px;border:1px solid #abc6c9;border-radius:10px;background:white;color:#18352d;font:inherit}
