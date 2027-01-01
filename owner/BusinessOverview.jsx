@@ -32,6 +32,7 @@ function Ranking({title,items,caption}) {
 }
 
 export default function BusinessOverview({api,select}) {
+  const [series,setSeries]=useState('sales')
   const [data,setData]=useState(null)
   const [busy,setBusy]=useState(true)
   const [error,setError]=useState('')
@@ -45,6 +46,7 @@ export default function BusinessOverview({api,select}) {
   useEffect(()=>{refresh()},[])
   const current=data?.months.at(-1)
   const stock=data?.inventory
+  const peak=Math.max(1,...(data?.months || []).map(m=>m[series]))
   return <section className="business work" aria-busy={busy}>
     <header><p>{data?'Updated '+wat(data.asOf):'Dealership activity'}</p>
       <button disabled={busy} onClick={refresh}>{busy?'Updating…':'Refresh overview'}</button></header>
@@ -62,7 +64,17 @@ export default function BusinessOverview({api,select}) {
       <div className="staff-grid">
         <article>
           <h2>Sales and customer growth</h2>
-          <p>Order value at handover, before any delivery charges. The current month is still in progress.</p>
+          <div className="series">{[['sales','Vehicles sold'],['joined','New accounts']].map(([key,label])=>
+            <button key={key} aria-pressed={series===key} onClick={()=>setSeries(key)}>{label}</button>)}</div>
+          <div className="plot" aria-label="Monthly totals">
+            {data.months.map(m=><div key={m.month}>
+              <div className="column"><b>{m[series]}</b>
+                <svg width="100%" height={Math.max(2,Math.round(94*m[series]/peak))} aria-hidden="true"><rect width="100%" height="100%" rx="3"/></svg>
+              </div>
+              <small>{month(m.month).split(' ')[0]}</small>
+            </div>)}
+          </div>
+          <p>Order values exclude delivery charges. The current month is still in progress.</p>
           <table>
             <thead><tr><th>Month</th><th>Sold</th><th>Order value</th><th>New accounts</th></tr></thead>
             <tbody>{data.months.map(m=><tr key={m.month}>
@@ -74,7 +86,7 @@ export default function BusinessOverview({api,select}) {
         <article>
           <h2>Pending activities</h2>
           <ul>{tasks.map(([key,label,target])=><li key={key}>
-            <button onClick={()=>select(target)}><span>{label}</span><b>{data.pending[key]}</b><ArrowUpRight size={16}/></button>
+            <button onClick={()=>select(target)}><span>{label}</span><b className={data.pending[key]?'due':''}>{data.pending[key]}</b><ArrowUpRight size={16}/></button>
           </li>)}</ul>
         </article>
         <Ranking title="Most viewed vehicles" items={data.popular} caption="Last 30 days · One view per customer per listing each day."/>

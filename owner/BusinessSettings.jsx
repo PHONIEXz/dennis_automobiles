@@ -22,7 +22,7 @@ export default function BusinessSettings({api}) {
   }
   useEffect(()=>{run()},[])
   return <section className="work">
-    <p>These details appear on the storefront and customer support page. They do not change your owner login.</p>
+    <p>Your owner sign-in email stays private unless you enter it as the support address.</p>
     {data && <form key={data.version} onSubmit={e=>{e.preventDefault();run(e.currentTarget)}}>
       <div className="listing-fields">
         <label>Support email<input required type="email" name="email" maxLength={254} defaultValue={data.email}/></label>

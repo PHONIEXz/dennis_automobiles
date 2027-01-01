@@ -1,4 +1,4 @@
-import {LayoutDashboard,CarFront,ShoppingBag,Users,Settings} from 'lucide-react'
+import {LayoutDashboard,CarFront,ShoppingBag,Users,Settings,CalendarDays,MessagesSquare,History,Search,Headphones,ClipboardCheck,Bookmark,LogOut,ArrowUpRight,ShieldCheck,ChevronRight,Plus} from 'lucide-react'
 import {ownerRequest,useOwnerSession} from './useOwnerSession'
 import SupportInbox from '../src/SupportInbox'
 import BusinessSettings from './BusinessSettings'
@@ -14,30 +14,38 @@ import logo from '../public/dennis-logo.webp'
 
 const sections = {overview:'Business overview',inventory:'Vehicle inventory',orders:'Orders',reservations:'Reservations',customers:'Customers',enquiries:'Enquiries',inspections:'Inspections','vehicle-requests':'Vehicle sourcing',support:'Support',business:'Business settings',activity:'Activity log'}
 const groups=[
-  ['Overview',LayoutDashboard,['overview']],
-  ['Inventory',CarFront,['inventory']],
-  ['Sales',ShoppingBag,['orders','reservations']],
-  ['Customers',Users,['customers','enquiries','inspections','vehicle-requests','support']],
-  ['Management',Settings,['business','activity']]
+  ['Dealership',['overview','inventory']],
+  ['Sales',['orders','reservations']],
+  ['Customers',['customers','enquiries','inspections','vehicle-requests','support']],
+  ['Management',['business','activity']]
 ]
-
+const icons={overview:LayoutDashboard,inventory:CarFront,orders:ShoppingBag,reservations:Bookmark,customers:Users,enquiries:MessagesSquare,inspections:ClipboardCheck,'vehicle-requests':Search,support:Headphones,business:Settings,activity:History}
+const hints={
+  overview:'Stock, sales and customer activity across the dealership.',
+  inventory:'Prepare private drafts and publish vehicles with all six photos.',
+  orders:'Review orders, arrange collection and track deliveries.',
+  reservations:'Approve holds and keep track of expiry dates.',
+  customers:'Review customer accounts, purchase history and reservation eligibility.',
+  enquiries:'Reply to buyers and close conversations once their questions are answered.',
+  inspections:'Review viewing requests and confirm appointments in West Africa Time.',
+  'vehicle-requests':'Review buyer preferences, schedule follow-ups and propose matching vehicles.',
+  support:'Follow up on customer questions and resolve support requests.',
+  business:'Manage the contact details customers see on the website.',
+  activity:'Review changes made by the owner, starting with the most recent.'
+}
 function OwnerNavigation({section,select}) {
-  const [label,,links]=groups.find(([, ,keys])=>keys.includes(section))
-  return <nav className="owner-strip" aria-label="Owner dashboard">
-    <div className="owner-tabs">{groups.map(([name,Icon,keys])=>
-      <button key={name} aria-pressed={label===name} onClick={()=>select(keys[0])}>
-        <Icon size={18} aria-hidden="true"/>{name}
-      </button>)}</div>
-    {links.length>1 && <div className="owner-links">{links.map(key=>
-      <button key={key} aria-current={key===section?'page':undefined} onClick={()=>select(key)}>{sections[key]}</button>
-    )}</div>}
-    <label className="owner-picker">Go to section
-      <select value={section} onChange={event=>select(event.target.value)}>
-        {groups.map(([name,,keys])=><optgroup key={name} label={name}>
-          {keys.map(key=><option key={key} value={key}>{sections[key]}</option>)}
-        </optgroup>)}
-      </select>
-    </label>
+  return <nav className="rail" aria-label="Owner dashboard">
+    <div className="brand"><img src={logo} alt="Dennis Automobiles"/></div>
+    {groups.map(([name,keys])=><div key={name}>
+      <small>{name}</small>
+      {keys.map(key=>{
+        const Icon=icons[key]
+        return <button key={key} aria-current={key===section?'page':undefined} onClick={()=>select(key)}>
+          <Icon size={18}/>{key==="overview"?"Overview":sections[key]}{key===section && <ChevronRight size={15}/>}
+        </button>
+      })}
+    </div>)}
+    <a href="https://dennisautomobiles.vercel.app/" target="_blank" rel="noopener noreferrer">View storefront <ArrowUpRight size={16}/></a>
   </nav>
 }
 const path = 'catalogue/owner'
@@ -53,6 +61,9 @@ function Workspace({session,changed}) {
   function select(key) {
     window.history.replaceState(null,'','#'+key)
     setSection(key)
+    setNotice('')
+    setError('')
+    window.scrollTo(0,0)
   }
   const [rows,setRows] = useState(null)
   const [notice,setNotice]=useState('')
@@ -86,38 +97,51 @@ function Workspace({session,changed}) {
     await run(reload)
     setNotice(data.make+' '+data.model+(data.hidden?' saved as a private draft.':' published with all six photos. Open catalogue pages refresh within a minute.'))
   }
-  return <main className="staff">
-    <header><img src={logo} alt="Dennis Automobiles"/>
+  const Icon=icons[section]
+  const group=groups.find(([,keys])=>keys.includes(section))[0]
+  return <main className={'staff '+(session?'console':'entry')} data-page={section}>
+    {session && <OwnerNavigation section={section} select={select}/>}
+    <div className="workspace">
+    {session && <header className="mast">
+      <span><ShieldCheck size={18}/>Owner workspace <ChevronRight size={14}/>{group}</span>
+      <time><CalendarDays size={16}/>{new Date().toLocaleDateString('en-NG',{timeZone:'Africa/Lagos',weekday:'short',day:'numeric',month:'short',year:'numeric'})}</time>
       {session && <button disabled={busy} onClick={()=>run(async ()=>{
         await api('auth/logout','POST',{})
         select('overview')
         changed(false)
       })}>Sign out</button>}
-    </header>
-    {error && <p role="alert">{error}</p>}
+    </header>}
     {!session ? <form className="owner-login" onSubmit={e=>{
       e.preventDefault()
       const data = Object.fromEntries(new FormData(e.currentTarget))
       run(async ()=>{await api('auth/owner/login','POST',data);changed(true)})
     }}>
+      <img src={logo} alt="Dennis Automobiles"/>
       <h1>Owner sign in</h1>
+      <p>Use your owner account and authenticator code.</p>
+      {error && <p role="alert">{error}</p>}
       <label>Email<input required name="email" type="email" autoComplete="username"/></label>
       <label>Password<input required name="password" type="password" autoComplete="current-password"/></label>
       <label>Authenticator code<input required name="otp" inputMode="numeric" pattern="[0-9]{6}" autoComplete="one-time-code"/></label>
       <button disabled={busy} className="save-listing">Sign in</button>
     </form> : <>
-      <OwnerNavigation section={section} select={select}/>
-      <h1>{sections[section]}</h1>
+      <label className="jump">Go to section<select value={section} onChange={e=>select(e.target.value)}>
+        {groups.map(([name,keys])=><optgroup key={name} label={name}>{keys.map(key=><option key={key} value={key}>{sections[key]}</option>)}</optgroup>)}
+      </select></label>
+      <div className="page-heading"><div><h1>{sections[section]}</h1><p>{hints[section]}</p></div>
+        {section==='overview' && <button className="save-listing" onClick={()=>select('inventory')}><CarFront size={18}/>Manage stock</button>}
+      </div>
+      {error && <p role="alert">{error}</p>}
       {section==='business' ? <BusinessSettings api={api}/> :
        ['activity','support'].includes(section) ? <SupportInbox key={section} owner api={api} activity={section==='activity'}/> :
        section==='overview' ? <BusinessOverview api={api} select={select}/> : ['orders','reservations'].includes(section) ? <SalesQueue key={section} kind={section} api={api} owner/> : section==='customers' ? <Customers api={api}/> : section!=='inventory' ? <WorkQueue key={section} path={section} cars={rows} api={api} owner/> : <>
-      <p role="status">{notice || "Save hidden drafts or publish with six photos."}</p>
+      {notice && <p role="status">{notice}</p>}
       <div className="owner-shortcuts">
-        <button className="save-listing" disabled={busy || !rows} onClick={()=>{setNotice('');edit(blank())}}>Add vehicle</button>
+        <button className="save-listing" disabled={busy || !rows} onClick={()=>{setNotice('');edit(blank())}}><Plus size={16}/>Add vehicle</button>
         <button disabled={busy} onClick={()=>run(reload)}>Refresh</button>
         <a href="https://dennisautomobiles.vercel.app/" target="_blank" rel="noopener noreferrer">View customer website ↗</a>
       </div>
-      {rows?.length===0 && <p>No vehicles yet. Add your first listing above.</p>}
+      {rows?.length===0 && <div className="vacant"><Icon/><h2>No vehicles yet</h2><p>Add a vehicle to start building your catalogue.</p></div>}
       <div className="managed-grid">{rows?.map(car=><article key={car.id}>
         {car.image && <img className="stock-photo" alt={car.name} src={car.image}/>}
         <h3>{car.year} {car.name}</h3>
@@ -136,5 +160,6 @@ function Workspace({session,changed}) {
       {editing && <ListingEditor managed car={editing} save={save} close={()=>edit(null)}/>}
       </>}
     </>}
+    </div>
   </main>
 }
