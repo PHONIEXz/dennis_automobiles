@@ -338,3 +338,7 @@ model EnquiryReply {
   createdAt DateTime @default(now())
   @@index([enquiryId,id])
 }
+
+model HiddenSample {
+  id Int @id
+}

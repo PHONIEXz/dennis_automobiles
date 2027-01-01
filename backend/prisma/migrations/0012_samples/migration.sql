@@ -1,0 +1,3 @@
+CREATE TABLE "HiddenSample" (
+  "id" INTEGER NOT NULL PRIMARY KEY CHECK ("id" BETWEEN 1 AND 9)
+);

@@ -1,6 +1,6 @@
-import { samples,items } from '../inventory.js'
+import { samples,items,hiddenSamples } from '../inventory.js'
 import { listingDetails } from './listingDetails.js'
-const listings = [
+export const listings = [
   {
     id: 1, illustratedVariant: '3.0L inline-six', name: 'Mercedes-Benz GLE 450', year: 2022, condition: 'Foreign Used',
     type: 'SUV', transmission: 'Automatic', fuel: 'Petrol', mileage: '18,400 km',
@@ -59,7 +59,7 @@ const listings = [
 
 export const viewNames = ['Front', 'Side', 'Rear', 'Interior', 'Dashboard', 'Engine']
 
-export const vehicles = !samples ? items : items.concat(listings.map(car => {
+export const vehicles = !samples ? items : items.concat(listings.filter(car=>!hiddenSamples.includes(car.id)).map(car => {
   const views = viewNames.map(angle => '/cars/' + car.id + '-' + angle.toLowerCase() + '.webp')
   return {...car, ...listingDetails(car.id,car.year), views, image:views[0]}
 }))

@@ -93,7 +93,7 @@ export function accounts(db,access,allowSamples) {
     if (!input.success) return invalid(res)
     const customerId=res.locals.id
     const id=input.data.listing
-    if (!input.data.clear && (typeof id==='number' ? !allowSamples :
+    if (!input.data.clear && (typeof id==='number' ? !allowSamples || await db.hiddenSample.findUnique({where:{id}}) :
       !await db.vehicle.findFirst({where:{id,collections:{not:null},status:{in:visible}},select:{id:true}})))
       return res.status(404).json({error:'Listing unavailable'})
     const rows=await db.$transaction(async tx=>{
@@ -130,7 +130,7 @@ export function accounts(db,access,allowSamples) {
     const sample = typeof id==='number'
     const key = {customerId,listing:sample?'sample:'+id:'car:'+id}
     if (input.data.saved) {
-      if (sample ? !allowSamples : !await db.vehicle.findFirst({where:{id,collections:{not:null},status:{in:visible}},select:{id:true}}))
+      if (sample ? !allowSamples || await db.hiddenSample.findUnique({where:{id}}) : !await db.vehicle.findFirst({where:{id,collections:{not:null},status:{in:visible}},select:{id:true}}))
         return res.status(404).json({error:'Listing unavailable'})
       await db.favourite.upsert({where:{customerId_listing:key},create:key,update:{}})
     } else await db.favourite.deleteMany({where:key})

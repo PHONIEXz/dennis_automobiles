@@ -53,6 +53,7 @@ export function catalogue(db,sessions,store) {
     if (!store) return res.status(503).json({error:'Photo storage is not configured.'})
     next()
   })
+  const hiddenSamples=async client=>(await client.hiddenSample.findMany({orderBy:{id:'asc'}})).map(row=>row.id)
   const list = mode=>async (req,res)=>{
     const guest = mode==='guest', owner = mode==='owner'
     const rows = await db.vehicle.findMany({
@@ -75,7 +76,7 @@ export function catalogue(db,sessions,store) {
         mileage:owner?v.mileageKm??'':v.mileageKm===null?'On request':v.mileageKm.toLocaleString('en-NG')+' km',
         fuel:v.fuel,transmission:v.transmission,status,availability:status}
     }))
-    res.json({items})
+    res.json({items,hiddenSamples:await hiddenSamples(db)})
   }
   const redirect = guest=>async (req,res)=>{
     const media = await db.vehicleMedia.findFirst({where:{id:req.params.id,
@@ -95,6 +96,22 @@ export function catalogue(db,sessions,store) {
   api.get('/',list('customer'))
   api.use('/owner',(_req,res,next)=>res.locals.owner?next():res.status(403).json({error:'Owner access required'}))
   api.get('/owner',list('owner'))
+  api.patch('/owner/samples',express.json({limit:'1kb'}),async (req,res)=>{
+    const parsed=z.strictObject({id:z.union([z.int().min(1).max(9),z.literal('all')]),hidden:z.boolean()}).safeParse(req.body)
+    if (!parsed.success) return bad(res,'Choose a sample vehicle.')
+    const {id,hidden}=parsed.data
+    const ids=id==='all' ? Array.from({length:9},(_,i)=>i+1) : [id]
+    const result=await db.$transaction(async tx=>{
+      if (hidden) {
+        const current=await hiddenSamples(tx)
+        const data=ids.filter(n=>!current.includes(n)).map(id=>({id}))
+        if (data.length) await tx.hiddenSample.createMany({data})
+      } else await tx.hiddenSample.deleteMany({where:{id:{in:ids}}})
+      await audit(tx,'Inventory',hidden?'Removed sample listings':'Restored sample listings',String(id))
+      return hiddenSamples(tx)
+    })
+    res.json({hiddenSamples:result})
+  })
   api.delete('/owner/:id',async (req,res)=>{
     const version = z.iso.datetime().safeParse(req.get('If-Match'))
     if (!version.success) return bad(res,'Missing version')

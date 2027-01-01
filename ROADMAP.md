@@ -297,3 +297,6 @@ Compare two sample vehicles side by side, including the naira price difference. 
 - [x] Retire the owner demo portal, demo sessions and simulated customer workflows. Keep labelled reference vehicles available for enquiries and sourcing. Only dealership stock can be ordered, reserved or booked for inspection.
 - [x] Private enquiry replies on both dashboards, stale reply protection, owner resolution and customer notification updates. Replies are removed with the enquiry.
 - [x] Group owner navigation by task. Separate viewing the latest five completed orders from manual verification of offline purchases and undo.
+
+### Sample inventory handover
+- [x] In Vehicle inventory, expand Sample vehicles to remove or restore individual examples or all nine together. Visibility is saved in Turso. The control affects only built-in examples and works with zero or one published vehicle. No code changes or redeployment required in accounts mode.

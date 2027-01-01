@@ -112,6 +112,25 @@ test('managed inventory and private photo access',async t=>{
       assert.ok(objects.has(media[i].objectKey))
     }
   })
+  await t.test('only owners can retire and restore samples without touching the single real car',async ()=>{
+    const route=path+'/samples'
+    const one={id:1,hidden:true}
+    await call(route,buyer,403,one,'PATCH')
+    await call(route,null,401,one,'PATCH')
+    await call(route,owner,400,{id,hidden:true},'PATCH')
+    await call(route,owner,200,one,'PATCH')
+    assert.deepEqual((await call(root,buyer,200)).hiddenSamples,[1])
+    await call(route,owner,200,{id:'all',hidden:true},'PATCH')
+    await db.$disconnect()
+    const guest=await call(root+'/preview',null,200)
+    assert.equal(guest.hiddenSamples.length,9)
+    assert.deepEqual(guest.items.map(car=>car.id),[id])
+    assert.equal(objects.size,6)
+    await call(route,owner,200,{id:1,hidden:false},'PATCH')
+    assert.equal((await call(root,buyer,200)).hiddenSamples.length,8)
+    await call(route,owner,200,{id:'all',hidden:false},'PATCH')
+    assert.deepEqual((await call(root,buyer,200)).hiddenSamples,[])
+  })
   await t.test('only owner can edit or clear reports without replacing media',async ()=>{
     const before=await row()
     const editData={...update,details:{...details,faults:'Repaired trim'},version:before.version}

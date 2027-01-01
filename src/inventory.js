@@ -1,6 +1,7 @@
 const mode = import.meta.env?.VITE_INVENTORY
 export const live = true
 export const samples = mode!=='live'
+export let hiddenSamples = []
 export let business=null
 export const whatsapp=()=>business?business.whatsapp.replace(/^0/,'234').replace(/^\+/,''):import.meta.env.VITE_DEALERSHIP_WHATSAPP?.replace(/[ +()-]/g,'')
 export let items = []
@@ -21,13 +22,14 @@ export async function loadInventory() {
   const [catalogue,account,contact] = await Promise.all([request(path),profile ? request('account') : null,request('business').catch(()=>null)])
   business=contact
   items = catalogue.items
+  hiddenSamples = catalogue.hiddenSamples || []
   if (account) Object.assign(profile,account.details,{recent:account.recent,saved:account.saved,returning:account.returning})
-  const snapshot = JSON.stringify(items)
+  const snapshot = JSON.stringify(catalogue)
   async function refresh() {
     if (document.hidden) return
     try {
       const next = (await request('auth/session'))?.profile
-      if (next?.email!==profile?.email || JSON.stringify((await request(path)).items)!==snapshot) location.reload()
+      if (next?.email!==profile?.email || JSON.stringify(await request(path))!==snapshot) location.reload()
     } catch { location.reload() }
   }
   window.addEventListener('focus',refresh)

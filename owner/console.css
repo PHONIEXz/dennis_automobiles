@@ -123,3 +123,11 @@ body:has(.staff){background:#f4f6f8}
 .console .workspace .work>p:has(+.staff-grid:empty):not(:empty):not([role])::after{content:var(--empty);display:block;font-size:14px;font-weight:400;color:#566974;margin:6px auto;max-width:380px}
 .console .rail svg{flex-shrink:0}
 .console .workspace .listing-editor .view-main{padding:0}
+.sample-panel{background:white;border:1px solid var(--line);border-radius:16px;margin:16px 0;padding:14px 18px}
+.sample-panel summary{cursor:pointer;color:#10593d;font-weight:700}
+.sample-panel[open] summary{margin-bottom:12px}
+.sample-actions,.sample-row{display:flex;gap:10px;align-items:center}
+.sample-actions{margin:15px 0;flex-wrap:wrap}
+.sample-row{justify-content:space-between;border-top:1px solid var(--line);padding:12px 0;font-weight:600}
+.sample-row small{display:block;font-weight:400;color:#536778}
+.console .workspace .sample-actions button:first-child{color:#922938;background:#fff2f1;border-color:#f4cacc}

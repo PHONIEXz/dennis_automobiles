@@ -144,7 +144,7 @@ export default function App() {
           <div className="inventory-count" role="status">Showing {visibleVehicles.length} of {filtered.length} vehicles</div>
           {filtered.length ? <div className="vehicle-grid" id="vehicle-results">
             {visibleVehicles.map(vehicle => <VehicleCard key={vehicle.id} vehicle={vehicle} favourite={favourites.includes(vehicle.id)} onFavourite={toggleFavourite} onView={car => window.location.assign('/vehicles/' + car.id)} />)}
-          </div> : <div className="empty-state"><SlidersHorizontal size={26} /><h3>No matching vehicles</h3><p>Try changing your search or filters.</p><button className="text-link" onClick={resetFilters}>Clear filters <ArrowRight size={16}/></button></div>}
+          </div> : <div className="empty-state"><SlidersHorizontal size={26} />{vehicles.length ? <><h3>No matching vehicles</h3><p>Try changing your search or filters.</p><button className="text-link" onClick={resetFilters}>Clear filters <ArrowRight size={16}/></button></> : <><h3>No vehicles listed yet</h3><p>Request a vehicle below and we’ll help you find one.</p></>}</div>}
           {filtered.length > previewSize && (
             <div className="inventory-more">
               <button
@@ -165,7 +165,7 @@ export default function App() {
               condition: condition === 'All vehicles' ? '' : condition
             })}>Request a Vehicle <ArrowUpRight size={16} /></a>
           </div>
-          {import.meta.env.VITE_INVENTORY!=='live' && <div className="inventory-note">Vehicles labelled Sample are for illustration only. Contact us to source a similar vehicle.</div>}
+          {vehicles.some(car=>!car.managed) && <div className="inventory-note">Vehicles labelled Sample are for illustration only. Contact us to source a similar vehicle.</div>}
         </section>
 
         : <Featured />}

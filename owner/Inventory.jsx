@@ -8,7 +8,7 @@ import Customers from './Customers'
 import WorkQueue from '../src/WorkQueue'
 import { useEffect,useState } from 'react'
 import ListingEditor,{blank} from './ListingEditor'
-import { formatPrice } from '../src/data/vehicles'
+import { formatPrice, listings } from '../src/data/vehicles'
 import './owner.css'
 import logo from '../public/dennis-logo.webp'
 
@@ -85,7 +85,21 @@ function Workspace({session,changed}) {
     catch(e) { setError(e.message) }
     finally { setBusy(false) }
   }
-  const reload = async ()=>setRows((await api(path)).items)
+  const [hiddenSamples,setHiddenSamples]=useState([])
+  const reload = async ()=>{
+    const result=await api(path)
+    setRows(result.items)
+    setHiddenSamples(result.hiddenSamples || [])
+  }
+  function manageSample(id,hidden) {
+    const label=id==='all'?'all sample vehicles':listings.find(car=>car.id===id).name
+    if (!confirm((hidden?'Remove '+label+' from':'Restore '+label+' to')+' the customer website? Your uploaded vehicles will stay unchanged.')) return
+    run(async ()=>{
+      const result=await api(path+'/samples','PATCH',{id,hidden})
+      setHiddenSamples(result.hiddenSamples)
+      setNotice('Sample listings updated. Open catalogue pages refresh within a minute.')
+    })
+  }
   useEffect(()=>{
     if (session && ['inventory','inspections','enquiries','vehicle-requests'].includes(section)) run(reload)
   },[session,section])
@@ -141,7 +155,22 @@ function Workspace({session,changed}) {
         <button disabled={busy} onClick={()=>run(reload)}>Refresh</button>
         <a href="https://dennisautomobiles.vercel.app/" target="_blank" rel="noopener noreferrer">View customer website ↗</a>
       </div>
-      {rows?.length===0 && <div className="vacant"><Icon/><h2>No vehicles yet</h2><p>Add a vehicle to start building your catalogue.</p></div>}
+      {rows && <details className="sample-panel">
+        <summary>Sample vehicles · {listings.length-hiddenSamples.length} of {listings.length} shown</summary>
+        <p>These examples are separate from your stock. Remove them at any time, even before your first upload.</p>
+        <div className="sample-actions">
+          <button disabled={busy || hiddenSamples.length===listings.length} onClick={()=>manageSample('all',true)}>Remove all samples</button>
+          <button disabled={busy || !hiddenSamples.length} onClick={()=>manageSample('all',false)}>Restore all samples</button>
+        </div>
+        {listings.map(car=>{
+          const hidden=hiddenSamples.includes(car.id)
+          return <div className="sample-row" key={car.id}>
+            <span>{car.year} {car.name}<small>{hidden?'Removed':'Shown'} · {formatPrice(car.price)}</small></span>
+            <button disabled={busy} onClick={()=>manageSample(car.id,!hidden)}>{hidden?'Restore':'Remove'}</button>
+          </div>
+        })}
+      </details>}
+      {rows?.length===0 && <div className="vacant"><Icon/><h2>No uploaded vehicles yet</h2><p>Add a vehicle to start building your catalogue.</p></div>}
       <div className="managed-grid">{rows?.map(car=><article key={car.id}>
         {car.image && <img className="stock-photo" alt={car.name} src={car.image}/>}
         <h3>{car.year} {car.name}</h3>
