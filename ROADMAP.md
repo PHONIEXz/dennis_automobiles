@@ -269,3 +269,9 @@ Compare two sample vehicles side by side, including the naira price difference. 
 - [x] Add, preview, edit and clear specifications, ownership and service history, accidents, inspection findings and known faults. Details use the existing listing metadata and version checks. Price and photo edits preserve saved details.
 - [x] Record dealership checks for registration, proof of ownership, customs clearance and roadworthiness. Verification requires a review date. Issues require explanatory notes. No identity documents or scans are requested. These are manual dealership assessments.
 - [x] Signed-in customers see records for published vehicles and can compare engine, drivetrain and fuel consumption. Guest previews omit reports. Missing data carries no assurance of inspection or condition.
+
+### Milestone 06 · Owner business overview
+
+- [x] Owner-only landing page with available and reserved asking values in naira. Six Lagos calendar months of completed handovers, order values and new customer accounts. No payment, cash receipt or profit calculations.
+- [x] Activity shortcuts to enquiries, sourcing, inspections, orders, reservations, collections and deliveries. Expiring reservations cover the next 72 hours. Refresh on entry or with Refresh overview.
+- [x] Thirty-day rankings for published inventory and recognised brands from sourcing requests. Count a signed-in listing view once per account, listing and Lagos calendar day from deployment. Exclude sample cars. No historical view estimates. The analytics API omits customer identities and raw requests.

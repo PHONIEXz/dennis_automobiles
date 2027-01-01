@@ -1,5 +1,6 @@
 // The private host can review and update requests, never submit as a buyer.
 export function ownerRoute(path,method) {
+  if (path==='/api/v1/overview') return method==='GET'
   if (method==='PATCH' && path==='/api/v1/account/eligibility') return true
   if (method==='GET' && path==='/api/v1/account/customers') return true
   if (/^\/api\/v1\/(auth\/(owner\/login|logout|demo)|catalogue\/owner(\/[a-zA-Z0-9-]+)?)$/.test(path)) return true

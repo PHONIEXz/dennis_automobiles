@@ -29,6 +29,7 @@ enum Region {
 }
 
 model Vehicle {
+  listingViews ListingView[]
   sales SaleRequest[]
   collections String?
   featured Boolean @default(false)
@@ -256,4 +257,12 @@ model OrderEvent {
   createdAt DateTime @default(now())
   readAt DateTime?
   @@index([saleId,id])
+}
+
+model ListingView {
+  id String @id
+  vehicleId String
+  vehicle Vehicle @relation(fields:[vehicleId],references:[id],onDelete:Cascade)
+  day String
+  @@index([day,vehicleId])
 }

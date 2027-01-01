@@ -1,7 +1,7 @@
 import VehicleDetails from '../components/VehicleDetails'
 import SalesQueue from '../SalesQueue'
 import { live } from '../inventory'
-import { useSubmission } from '../workflows'
+import { customerApi, useSubmission } from '../workflows'
 import { requests, storeRequest } from '../data/sourcing'
 import { Alternatives, Estimate, Report, RunningCosts, Tour } from '../components/ListingInfo'
 import ShopNav from '../components/ShopNav'
@@ -160,6 +160,7 @@ export function Listing() {
   const [open, setOpen] = useState(false)
   useEffect(() => {
     if (car) document.title = car.year + ' ' + car.name + ' | Dennis Automobiles'
+    if (live && car?.managed) customerApi('listing-view','POST',{vehicleId:car.id}).catch(()=>{})
   }, [car])
   if (!car) return <Shell><h1>Listing unavailable</h1><a href="/catalogue">Browse vehicles</a> · <a href="/request-vehicle">Request a Vehicle</a></Shell>
   const available = car.availability==='Available'

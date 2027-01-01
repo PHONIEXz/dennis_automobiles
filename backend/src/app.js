@@ -1,3 +1,4 @@
+import {overview,recordView} from './overview.js'
 import {sales,expire} from './sales.js'
 import {accounts} from './accounts.js'
 import { catalogue } from './catalogue.js'
@@ -38,6 +39,10 @@ export function createApp(db, sessions, options = {}) {
     }
   })
   app.use('/api/v1', inventory(db, sessions))
+  app.get('/api/v1/overview',requireSession(sessions),overview(db))
+  if (!options.ownerOnly) app.post('/api/v1/listing-view',requireSession(sessions),rateLimit({
+    windowMs:60000,limit:60,keyGenerator:(_req,res)=>res.locals.session.customerId || 'owner'
+  }),recordView(db))
   const access = [requireSession(sessions)]
   if (options.ownerOnly) access.push((_req,res,next)=>
     res.locals.owner ? next() : res.status(403).json({error:'Owner access required'}))
