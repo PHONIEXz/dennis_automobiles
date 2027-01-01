@@ -82,6 +82,7 @@ export function Access({ signup = false, destination = '/home' }) {
     <div className="account-layout">
       <section aria-labelledby="account-heading">
         <h1 id="account-heading">{reset ? 'Reset your password' : signup ? 'Create your account' : 'Welcome back'}</h1>
+        {live && new URLSearchParams(location.search).has("changed") && <p role="status">Password updated. Sign in with your new password.</p>}
         <p>{reset ? 'Enter your email to request a single-use reset code.' : signup ? 'Explore the full catalogue, save cars and book inspections.' : 'Log in to see your saved cars and upcoming inspections.'}</p>
         {live && !reset && !sent && <GoogleLogin destination={destination}/>}
         <form onSubmit={submit} onChange={() => setError('')}>

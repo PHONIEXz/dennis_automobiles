@@ -226,6 +226,28 @@ export function authentication(db,{owner,ownerOnly,deliver,google,customerHost,r
     const others=await db.loginSession.count({where:{customerId,digest:{not:digest},expiresAt:{gt:new Date()}}})
     res.json({email:current.customer.email,google:customerId.startsWith('google:'),expiresAt:current.expiresAt,others})
   })
+  api.post('/password',throttle(5),async (req,res)=>{
+    const {role,customerId,digest:session}=res.locals.session
+    if (role!=='customer' || !customerId || customerId.startsWith('google:')) return res.status(403).json({error:'Use Google to manage your password.'})
+    const parsed=z.strictObject({current:password,password}).safeParse(req.body)
+    if (!parsed.success || parsed.data.current===parsed.data.password)
+      return res.status(400).json({error:'Choose a different password of 15–128 characters.'})
+    const user=await db.customer.findUnique({where:{id:customerId}})
+    if (!user?.passwordHash || !await verify(user.passwordHash,parsed.data.current))
+      return res.status(403).json({error:'Current password is incorrect.'})
+    const passwordHash=await hashPassword(parsed.data.password)
+    const changed=await db.$transaction(async tx=>{
+      if (!await tx.loginSession.findFirst({where:{digest:session,customerId,expiresAt:{gt:new Date()}}})) return false
+      const result=await tx.customer.updateMany({where:{id:customerId,passwordHash:user.passwordHash},data:{passwordHash}})
+      if (!result.count) return false
+      await tx.emailCode.deleteMany({where:{email:user.email}})
+      await tx.loginSession.deleteMany({where:{customerId}})
+      return true
+    })
+    if (!changed) return denied(res)
+    res.clearCookie('__Host-dennis',{httpOnly:true,secure:true,sameSite:'lax',path:'/'})
+    res.sendStatus(204)
+  })
   api.post('/logout-others',async (_req,res)=>{
     const {customerId,role,digest}=res.locals.session
     if (role!=='customer'||!customerId) return denied(res)
