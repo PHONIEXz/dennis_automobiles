@@ -1,3 +1,4 @@
+import {deletion} from './delete-account.js'
 import {audit} from './activity.js'
 import { createHash, randomBytes } from 'node:crypto'
 import { Router } from 'express'
@@ -183,6 +184,7 @@ export function authentication(db,{owner,ownerOnly,deliver,google,customerHost,r
     res.json({expiresAt:row.expiresAt})
   })
   api.use(requireSession(sessions))
+  if (!ownerOnly) deletion(api,db,deliver,throttle)
   api.get('/owner/session',async (req,res)=>{
     const {role,digest}=res.locals.session
     if (!browser(req) || role!=='owner') return denied(res)

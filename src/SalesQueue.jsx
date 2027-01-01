@@ -57,7 +57,7 @@ export default function SalesQueue({kind,api=customerApi,owner=false,renderOrder
         <h3>{row.title}</h3>
         <strong>{formatPrice(row.price)}</strong>
         <p>Requested {date(row.createdAt)}</p>
-        {owner && <p>{row.customer.name} · {row.customer.email}</p>}
+        {owner && <p>{row.customer.name}{row.customer.email && " · "+row.customer.email}</p>}
         <p>{row.phone}</p>
         <p>{hold ? row.days+' day(s) from approval' : [row.method,row.address,row.state].filter(Boolean).join(' · ')}</p>
         {!hold && <Fulfilment row={row} owner={owner} busy={busy} send={data=>load(page,filter,row,data)}

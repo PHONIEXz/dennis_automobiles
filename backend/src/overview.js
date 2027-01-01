@@ -1,3 +1,4 @@
+import {archiveId} from './delete-account.js'
 import {createHash} from 'node:crypto'
 import {z} from 'zod'
 import {expire} from './sales.js'
@@ -47,8 +48,8 @@ export async function report(db,now=new Date()) {
   const [stock,sold,customers,joined,views,requests,enquiries,sourcing,inspections,active,support]=await Promise.all([
     db.vehicle.groupBy({by:['status'],where:{collections:{not:null},status:{not:'ARCHIVED'}},_count:true,_sum:{priceNaira:true}}),
     db.saleRequest.findMany({where:{kind:'orders',status:'COMPLETED',updatedAt:{gte:start}},select:{updatedAt:true,price:true}}),
-    db.customer.count(),
-    db.customer.findMany({where:{createdAt:{gte:start}},select:{createdAt:true}}),
+    db.customer.count({where:{id:{not:archiveId}}}),
+    db.customer.findMany({where:{id:{not:archiveId},createdAt:{gte:start}},select:{createdAt:true}}),
     db.listingView.groupBy({by:['vehicleId'],where:{day:{gte:since},vehicle:published},_count:true,
       orderBy:[{_count:{vehicleId:'desc'}},{vehicleId:'asc'}],take:5}),
     db.vehicleRequest.findMany({where:{createdAt:{gte:new Date(since+'T00:00:00+01:00')}},select:{vehicle:true}}),

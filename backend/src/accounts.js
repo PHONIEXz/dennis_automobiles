@@ -1,3 +1,4 @@
+import {archiveId} from './delete-account.js'
 import {rateLimit} from 'express-rate-limit'
 import {audit} from './activity.js'
 import {eligible} from './sales.js'
@@ -28,7 +29,7 @@ export function accounts(db,access,allowSamples) {
     if (!res.locals.owner) return denied(res)
     const page = Number(new URL(req.url,'https://localhost').searchParams.get('page') || 1)
     if (!Number.isInteger(page) || page<1 || page>99999) return invalid(res)
-    const rows = await db.customer.findMany({
+    const rows = await db.customer.findMany({where:{id:{not:archiveId}},
       select:{id:true,name:true,email:true,createdAt:true,priorPurchase:true,profile:{select:{phone:true,state:true}},
         _count:{select:{enquiries:true,requests:true,inspections:true,sales:{where:{kind:'orders',status:'COMPLETED'}}}}},
       orderBy:[{createdAt:'desc'},{id:'asc'}],skip:(page-1)*20,take:21
