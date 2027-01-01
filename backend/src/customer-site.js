@@ -13,7 +13,7 @@ export function customerRoute(path,method) {
   if (path==='listing-view') return method==='POST'
   if (path==='account/updates') return method==='GET' || method==='POST'
   if (method==='GET' && path==='account') return true
-  if (method==='POST' && ['account/profile','account/favourites'].includes(path)) return true
+  if (method==='POST' && ['account/profile','account/favourites','account/recent'].includes(path)) return true
   if (method==='GET' && /^(auth\/session|catalogue(\/preview|\/(photo|front)\/[\w-]+)?)$/.test(path)) return true
   if (method==='POST' && /^auth\/(email|register|reset|login|logout|logout-all|google|google\/challenge)$/.test(path)) return true
   const match = /^(orders|reservations|enquiries|inspections|vehicle-requests)(\/[\w-]+)?$/.exec(path)

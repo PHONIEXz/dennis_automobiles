@@ -70,6 +70,7 @@ model VehicleMedia {
 }
 
 model Customer {
+  recent RecentView[]
   tickets Ticket[]
   priorPurchase PriorPurchase?
   sales SaleRequest[]
@@ -306,4 +307,12 @@ model TicketMessage {
   body String
   createdAt DateTime @default(now())
   @@index([ticketId,id])
+}
+
+model RecentView {
+  id Int @id @default(autoincrement())
+  customerId String
+  customer Customer @relation(fields:[customerId],references:[id],onDelete:Cascade)
+  listing String
+  @@unique([customerId,listing])
 }

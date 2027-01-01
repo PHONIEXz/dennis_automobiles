@@ -1,4 +1,4 @@
-import { live } from '../inventory'
+import { live,profile,request } from '../inventory'
 import { useSubmission } from '../workflows'
 import { customerKey } from '../pages/Access'
 import { useEffect, useState } from 'react'
@@ -24,7 +24,9 @@ function writeList(key, items) {
 
 export function useRecent(car) {
   useEffect(() => {
-    if (car) {
+    if (car && live) {
+      request('account/recent',{listing:car.id}).then(data=>{profile.recent=data.recent}).catch(()=>{})
+    } else if (car) {
       const ids = readList('recent').filter(id => id !== car.id)
       writeList('recent', [car.id, ...ids].slice(0, 8))
     }
@@ -32,13 +34,23 @@ export function useRecent(car) {
 }
 
 export function Recent() {
-  const [ids, setIds] = useState(() => readList('recent'))
+  const [ids, setIds] = useState(() => live ? profile.recent || [] : readList('recent'))
+  const [error,setError]=useState('')
+  async function clear() {
+    if (!live) {if (writeList('recent',[])) setIds([]); return}
+    try {
+      await request('account/recent',{clear:true})
+      profile.recent=[]
+      setIds([])
+    } catch(e) {setError(e.message)}
+  }
   const recent = ids.map(id => vehicles.find(car => car.id === id)).filter(Boolean)
-  if (!recent.length) return <p>Open a vehicle listing to see it here.</p>
+  if (!ids.length) return <p>Open a vehicle listing to see it here.</p>
   return <>
-    <div className="shop-row"><span>Viewed in this tab</span>
-      <button onClick={() => { if (writeList('recent', [])) setIds([]) }}>Clear history</button>
+    <div className="shop-row"><span>{live?'Last eight vehicles across your devices':'Viewed in this tab'}</span>
+      <button onClick={clear}>Clear history</button>
     </div>
+    {error && <p role="alert">{error}</p>}
     <div className="recent-cars">{recent.map(car =>
       <a key={car.id} href={'/vehicles/' + car.id}>
         <img loading="lazy" src={car.image.replace('w=1400', 'w=360')} alt="" />

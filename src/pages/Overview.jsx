@@ -62,7 +62,7 @@ function stored(key) {
 }
 
 export default function Overview({shortlist,change,activity}) {
-  const recent = stored('recent').map(id=>vehicles.find(v=>v.id===id)).filter(Boolean)
+  const recent = (live ? customer().recent || [] : stored('recent')).map(id=>vehicles.find(v=>v.id===id)).filter(Boolean)
   const picks = shortlist.length ? shortlist : recent.length ? recent : vehicles.filter(v=>v.availability==='Available')
   const more = shortlist.length ? 'Saved vehicles' : recent.length ? 'Recently viewed' : null
   const today = new Date().toLocaleDateString('sv-SE',{timeZone:'Africa/Lagos'})

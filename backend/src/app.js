@@ -54,7 +54,7 @@ export function createApp(db, sessions, options = {}) {
   if (options.ownerOnly) access.push((_req,res,next)=>
     res.locals.owner ? next() : res.status(403).json({error:'Owner access required'}))
   else if (auth) access.push(rateLimit({
-    windowMs:3600000,limit:30,skip:req=>req.method!=='POST',
+    windowMs:3600000,limit:30,skip:req=>req.method!=='POST' || req.path==='/recent',
     keyGenerator:(_req,res)=>res.locals.session.customerId || 'owner',
     message:{error:'Too many submissions. Please try again later.'}
   }))

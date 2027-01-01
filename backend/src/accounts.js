@@ -1,3 +1,4 @@
+import {rateLimit} from 'express-rate-limit'
 import {audit} from './activity.js'
 import {eligible} from './sales.js'
 import {Router} from 'express'
@@ -63,10 +64,35 @@ export function accounts(db,access,allowSamples) {
     await db.orderEvent.updateMany({where:{id:{in:parsed.data.ids},sale:{customerId:res.locals.id},readAt:null},data:{readAt:new Date()}})
     res.json({ok:true})
   })
+  const recent=async (client,customerId)=>(await client.recentView.findMany({
+    where:{customerId},orderBy:{id:'desc'},take:8
+  })).map(row=>JSON.parse(row.listing))
+  const history=z.union([z.strictObject({listing:change.shape.listing}),z.strictObject({clear:z.literal(true)})])
+  api.post('/recent',rateLimit({windowMs:60000,limit:90,keyGenerator:(_req,res)=>res.locals.id}),async (req,res)=>{
+    const input=history.safeParse(req.body)
+    if (!input.success) return invalid(res)
+    const customerId=res.locals.id
+    const id=input.data.listing
+    if (!input.data.clear && (typeof id==='number' ? !allowSamples :
+      !await db.vehicle.findFirst({where:{id,collections:{not:null},status:{in:visible}},select:{id:true}})))
+      return res.status(404).json({error:'Listing unavailable'})
+    const rows=await db.$transaction(async tx=>{
+      if (input.data.clear) await tx.recentView.deleteMany({where:{customerId}})
+      else {
+        const data={customerId,listing:JSON.stringify(id)}
+        await tx.recentView.deleteMany({where:data})
+        const keep=await tx.recentView.findMany({where:{customerId},orderBy:{id:'desc'},take:7,select:{id:true}})
+        if (keep.length===7) await tx.recentView.deleteMany({where:{customerId,id:{lt:keep[6].id}}})
+        await tx.recentView.create({data})
+      }
+      return recent(tx,customerId)
+    })
+    res.json({recent:rows})
+  })
   api.get('/',async (_req,res)=>{
     const customerId = res.locals.id
     const details = await db.customerProfile.findUnique({where:{customerId},select:{phone:true,address:true,state:true}})
-    res.json({returning:await eligible(db,customerId),details:details || {},saved:await saved(db,customerId)})
+    res.json({recent:await recent(db,customerId),returning:await eligible(db,customerId),details:details || {},saved:await saved(db,customerId)})
   })
   api.post('/profile',async (req,res)=>{
     const parsed = profile.safeParse(req.body)
