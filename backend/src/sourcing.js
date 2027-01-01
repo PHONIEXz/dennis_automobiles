@@ -1,3 +1,4 @@
+import {audit} from './activity.js'
 import { validateList } from './workflow-query.js'
 import { duplicate } from './constraints.js'
 import { Router } from 'express'
@@ -158,6 +159,7 @@ export function sourcing(db,access,ownerOnly) {
           note='Customer updated preferences'
         }
       }
+      if (res.locals.owner) await audit(tx,'Sourcing',action,id)
       return tx.vehicleRequest.update({where:{id},data:{
         ...data,events:{create:{status:data.status,note,createdAt:new Date()}}
       },include})

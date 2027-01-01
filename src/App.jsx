@@ -1,3 +1,4 @@
+import {business,whatsapp} from './inventory'
 import Filters from './components/Filters'
 import { customer, Featured, MemberWelcome } from './pages/Access'
 import { useMemo, useState } from 'react'
@@ -221,6 +222,13 @@ export default function App() {
           <a className="text-link" href="/customer">{member ? 'Customer Dashboard' : 'Customer login'} <ArrowUpRight size={15} /></a>
           <button className="primary-btn" onClick={() => openEnquiry()}>Make an enquiry <ArrowUpRight size={16} /></button>
         </div>
+        {business && <div className="business-contact">
+          <a href={'mailto:'+business.email}>{business.email}</a>
+          {business.phone && <a href={'tel:'+business.phone}>{business.phone}</a>}
+          {business.whatsapp && <a href={'https://wa.me/'+whatsapp()}>WhatsApp</a>}
+          {business.address && <span>{business.address}</span>}
+          {business.hours && <span>{business.hours} (WAT)</span>}
+        </div>}
         <div className="footer-bottom" id="contact"><span>© {new Date().getFullYear()} Dennis Automobiles. All rights reserved.</span><span>Serving Oyo · Lagos · Ogun</span></div>
       </footer>
       <VehicleModal vehicle={selected} onClose={() => setSelected(null)} onEnquire={openEnquiry} />

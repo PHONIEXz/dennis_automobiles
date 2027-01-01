@@ -1,5 +1,6 @@
+import SupportInbox from '../SupportInbox'
 import {describe} from '../fulfilment'
-import {live,request} from '../inventory'
+import {live,request,business,whatsapp} from '../inventory'
 import { useEffect, useState } from 'react'
 import { Bell, Headphones, UserRound } from 'lucide-react'
 import { customer } from './Access'
@@ -69,9 +70,9 @@ export function useNotificationState(section) {
     async function refresh() {
       if (document.hidden) return
       try {
-        const [enquiries,bookings,requests,orders,holds,updates] = await Promise.all(
-          ['enquiries','inspections','vehicle-requests','orders','reservations','account/updates'].map(path=>request(path)))
-        if (active) setActivity({enquiries:enquiries.items,bookings:bookings.items,requests:requests.items,updates:updates.items,sales:[...orders.items.filter(o=>!o.events?.length),...holds.items]})
+        const [enquiries,bookings,requests,orders,holds,updates,support] = await Promise.all(
+          ['enquiries','inspections','vehicle-requests','orders','reservations','account/updates','support/updates'].map(path=>request(path)))
+        if (active) setActivity({support:support.items,enquiries:enquiries.items,bookings:bookings.items,requests:requests.items,updates:updates.items,sales:[...orders.items.filter(o=>!o.events?.length),...holds.items]})
       } catch { if (active) setActivity(null) }
     }
     refresh()
@@ -85,14 +86,15 @@ export function useNotificationState(section) {
 export function Services({ section, change, panel=false, notifications }) {
   const [seen, setSeen,activity] = notifications
   const items = !live ? events() : activity && [
+    ...activity.support.map(e=>[e.updatedAt,'Support · '+(e.status==='OPEN'?'Awaiting dealership':e.status.toLowerCase()),e.id,null,e.version]),
     ...activity.enquiries.map(e=>[e.resolvedAt || e.createdAt,'Enquiry · '+(e.resolvedAt?'Resolved':'Open'),e.id]),
     ...activity.bookings.map(e=>[e.cancelledAt || e.confirmedAt || e.createdAt,'Inspection · '+e.date+' · '+e.status,e.id]),
     ...activity.updates.map(e=>[e.createdAt,e.sale.title+' · '+describe(e),e.saleId,e]),
     ...activity.sales.map(e=>[e.updatedAt,(e.days?"Reservation":"Order")+" · "+e.title+" · "+e.status,e.id]),
     ...activity.requests.map(e=>[e.updatedAt,e.vehicle+' · '+e.status,e.id])
-  ].sort((a,b)=>Date.parse(b[0])-Date.parse(a[0])).map(([date,label,id,event])=>{
+  ].sort((a,b)=>Date.parse(b[0])-Date.parse(a[0])).map(([date,label,id,event,revision])=>{
     const text=label+' · '+new Date(date).toLocaleString('en-NG',{timeZone:'Africa/Lagos'})+' WAT · '+id.slice(0,10).toUpperCase()
-    return {text,key:event?'order-'+event.id:text,read:event?.readAt,order:!!event}
+    return {text,support:!!revision,key:revision?'support-'+id+'-'+revision:event?'order-'+event.id:text,read:event?.readAt,order:!!event}
   })
   const rows=live?items:items?.map(text=>({text,key:text}))
   const isNew=item=>!item.read && !seen.includes(item.key)
@@ -117,7 +119,7 @@ export function Services({ section, change, panel=false, notifications }) {
     {panel && section === 'Notifications' && <section className="service-form">
 
       {items===undefined ? <p>Loading activity…</p> : !items ? <p>Unable to read activity.</p> : !items.length ? <p>{live?'Order, reservation and service updates will appear here.':'Your order and reservation updates will appear here.'}</p> :
-        rows.map(item => <p key={item.key}>{isNew(item) && <strong>New · </strong>}{item.text} {item.order && <a className="text-link" href="/orders">View orders →</a>}</p>)}
+        rows.map(item => <p key={item.key}>{isNew(item) && <strong>New · </strong>}{item.text} {item.support && <a className="text-link" href="/customer?section=support">View support →</a>} {item.order && <a className="text-link" href="/orders">View orders →</a>}</p>)}
       {unread > 0 && <button className="primary-btn" onClick={markRead}>Mark all as read</button>}
       <span role="status">{error}</span>
     </section>}
@@ -125,10 +127,20 @@ export function Services({ section, change, panel=false, notifications }) {
 }
 
 export function Support() {
-  const phone = import.meta.env.VITE_DEALERSHIP_WHATSAPP?.replace(/[ +()-]/g,'')
-  const email = import.meta.env.VITE_DEALERSHIP_EMAIL || (live?'paulexdavid15@gmail.com':null)
+  const phone = whatsapp()
+  const email = business?.email || import.meta.env.VITE_DEALERSHIP_EMAIL || (live?'paulexdavid15@gmail.com':null)
   const [text,setText] = useState('Hello Dennis Automobiles, I need help with ')
   const [status,setStatus] = useState('')
+  if (live) return <>
+    <div className="business-contact">
+      <a href={'mailto:'+email}>{email}</a>
+      {business?.phone && <a href={'tel:'+business.phone}>{business.phone}</a>}
+      {phone && <a href={'https://wa.me/'+phone}>WhatsApp</a>}
+      {business?.address && <span>{business.address}</span>}
+      {business?.hours && <span>{business.hours} (WAT)</span>}
+    </div>
+    <SupportInbox/>
+  </>
   return <div className="service-form">
     <label>Message to the dealership<textarea rows={4} value={text} onChange={e=>setText(e.target.value)}/></label>
     <p>Include your reference if you have one. Leave out payment details.</p>

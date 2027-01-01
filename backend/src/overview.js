@@ -44,7 +44,7 @@ export async function report(db,now=new Date()) {
   }))
   const start=new Date(months[0].month+'-01T00:00:00+01:00')
   const since=wat(now-29*day)
-  const [stock,sold,customers,joined,views,requests,enquiries,sourcing,inspections,active]=await Promise.all([
+  const [stock,sold,customers,joined,views,requests,enquiries,sourcing,inspections,active,support]=await Promise.all([
     db.vehicle.groupBy({by:['status'],where:{collections:{not:null},status:{not:'ARCHIVED'}},_count:true,_sum:{priceNaira:true}}),
     db.saleRequest.findMany({where:{kind:'orders',status:'COMPLETED',updatedAt:{gte:start}},select:{updatedAt:true,price:true}}),
     db.customer.count(),
@@ -55,7 +55,8 @@ export async function report(db,now=new Date()) {
     db.enquiry.count({where:{resolvedAt:null}}),
     db.vehicleRequest.count({where:{status:{not:'CLOSED'}}}),
     db.inspection.findMany({where:{cancelledAt:null},select:{confirmedAt:true,preferredAt:true}}),
-    db.saleRequest.findMany({where:{status:{in:['PENDING','APPROVED']}},select:{kind:true,status:true,method:true,expiresAt:true}})
+    db.saleRequest.findMany({where:{status:{in:['PENDING','APPROVED']}},select:{kind:true,status:true,method:true,expiresAt:true}}),
+    db.ticket.count({where:{status:'OPEN'}})
   ])
   const cars=await db.vehicle.findMany({where:{id:{in:views.map(v=>v.vehicleId)},...published},select:{id:true,year:true,make:true,model:true}})
   const popular=views.flatMap(v=>{
@@ -74,7 +75,7 @@ export async function report(db,now=new Date()) {
   const inventory=Object.fromEntries(stock.map(s=>[s.status,{count:s._count,value:String(s._sum.priceNaira)}]))
   const count=predicate=>active.filter(predicate).length
   return {asOf:now,inventory,customers,months:months.map(m=>({...m,value:String(m.value)})),popular,brands:requestedBrands(requests),
-    pending:{enquiries,sourcing,inspections:inspections.filter(i=>!i.confirmedAt).length,
+    pending:{support,enquiries,sourcing,inspections:inspections.filter(i=>!i.confirmedAt).length,
       scheduled:inspections.filter(i=>i.confirmedAt && wat(i.preferredAt)>=today).length,
       orders:count(r=>r.kind==='orders' && r.status==='PENDING'),
       reservations:count(r=>r.kind==='reservations' && r.status==='PENDING'),

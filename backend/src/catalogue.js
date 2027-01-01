@@ -1,3 +1,4 @@
+import {audit} from './activity.js'
 import {listingDetails} from './listing-details.js'
 import express from 'express'
 import { randomUUID } from 'node:crypto'
@@ -97,8 +98,12 @@ export function catalogue(db,sessions,store) {
   api.delete('/owner/:id',async (req,res)=>{
     const version = z.iso.datetime().safeParse(req.get('If-Match'))
     if (!version.success) return bad(res,'Missing version')
-    const result = await db.vehicle.updateMany({where:{id:req.params.id,collections:{not:null},
+    const result = await db.$transaction(async tx=>{
+      const result=await tx.vehicle.updateMany({where:{id:req.params.id,collections:{not:null},
       sales:{none:{status:'APPROVED'}},updatedAt:new Date(version.data),status:{not:'ARCHIVED'}},data:{status:'ARCHIVED'}})
+      if (result.count) await audit(tx,'Inventory','Archived',req.params.id)
+      return result
+    })
     if (!result.count) return conflict(res)
     res.sendStatus(204)
   })
@@ -145,6 +150,7 @@ export function catalogue(db,sessions,store) {
         const retained = media.filter(m=>d.views[m.position]==='keep').map(m=>m.objectKey)
         await tx.vehicleMedia.deleteMany({where:{vehicleId:id,objectKey:{notIn:retained}}})
       }
+      await audit(tx,'Inventory',(old?'Updated':'Added')+' · '+data.status,id)
       if (uploads.length) await tx.vehicleMedia.createMany({data:media.filter(m=>d.views[m.position]!=='keep').map(m=>({...m,vehicleId:id}))})
       return true
     })

@@ -1,6 +1,8 @@
 const mode = import.meta.env?.VITE_INVENTORY
 export const live = mode==='live' || mode==='accounts'
 export const samples = mode!=='live'
+export let business=null
+export const whatsapp=()=>business?business.whatsapp.replace(/^0/,'234').replace(/^\+/,''):import.meta.env.VITE_DEALERSHIP_WHATSAPP?.replace(/[ +()-]/g,'')
 export let items = []
 export let profile = null
 export async function request(path,data) {
@@ -16,7 +18,8 @@ export async function request(path,data) {
 export async function loadInventory() {
   profile = (await request('auth/session'))?.profile
   const path = profile?'catalogue':'catalogue/preview'
-  const [catalogue,account] = await Promise.all([request(path),profile ? request('account') : null])
+  const [catalogue,account,contact] = await Promise.all([request(path),profile ? request('account') : null,request('business').catch(()=>null)])
+  business=contact
   items = catalogue.items
   if (account) Object.assign(profile,account.details,{saved:account.saved,returning:account.returning})
   const snapshot = JSON.stringify(items)

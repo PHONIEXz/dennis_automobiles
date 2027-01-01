@@ -1,3 +1,4 @@
+import {audit} from './activity.js'
 import { validateList } from './workflow-query.js'
 import { createHash } from 'node:crypto'
 import { Router } from 'express'
@@ -110,6 +111,7 @@ export function inspections(db,access,ownerOnly) {
         if (row.confirmedAt || !await tx.vehicle.findFirst({where:{id:vehicleId,status:'AVAILABLE'}})) return false
         if (await tx.inspection.findFirst({where:{vehicleId,preferredAt,cancelledAt:null,confirmedAt:{not:null}}})) return false
       }
+      if (res.locals.owner) await audit(tx,'Inspections',confirm?'Confirmed':'Cancelled',row.id)
       return tx.inspection.update({where:{id:row.id},data:confirm ? {confirmedAt:now} : {cancelledAt:now}})
     })
     if (result===null) return missing(res)

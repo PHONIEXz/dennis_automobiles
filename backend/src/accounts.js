@@ -1,3 +1,4 @@
+import {audit} from './activity.js'
 import {eligible} from './sales.js'
 import {Router} from 'express'
 import {z} from 'zod'
@@ -38,8 +39,11 @@ export function accounts(db,access,allowSamples) {
     const parsed = z.strictObject({customerId:z.string().min(1).max(300),verified:z.boolean()}).safeParse(req.body)
     if (!parsed.success) return invalid(res)
     const {customerId,verified} = parsed.data
-    if (verified) await db.priorPurchase.upsert({where:{customerId},create:{customerId},update:{}})
-    else await db.priorPurchase.deleteMany({where:{customerId}})
+    await db.$transaction(async tx=>{
+      if (verified) await tx.priorPurchase.upsert({where:{customerId},create:{customerId},update:{}})
+      else await tx.priorPurchase.deleteMany({where:{customerId}})
+      await audit(tx,'Customers',verified?'Verified previous purchase':'Removed purchase verification',customerId)
+    })
     res.json({verified})
   })
   api.use((_req,res,next)=>{

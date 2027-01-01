@@ -1,3 +1,5 @@
+import SupportInbox from '../src/SupportInbox'
+import BusinessSettings from './BusinessSettings'
 import BusinessOverview from './BusinessOverview'
 import SalesQueue from '../src/SalesQueue'
 import Customers from './Customers'
@@ -8,7 +10,7 @@ import { formatPrice } from '../src/data/vehicles'
 import './owner.css'
 import logo from '../public/dennis-logo.webp'
 
-const sections = {overview:'Business overview',inventory:'Vehicle inventory',orders:'Orders',reservations:'Reservations',customers:'Customers',enquiries:'Enquiries',inspections:'Inspections','vehicle-requests':'Vehicle sourcing'}
+const sections = {overview:'Business overview',inventory:'Vehicle inventory',orders:'Orders',reservations:'Reservations',customers:'Customers',enquiries:'Enquiries',inspections:'Inspections','vehicle-requests':'Vehicle sourcing',support:'Support',business:'Business settings',activity:'Activity log'}
 const path = 'catalogue/owner'
 export default function Inventory() {
   const [section,select] = useState("overview")
@@ -78,7 +80,9 @@ export default function Inventory() {
       <nav className="work-nav">{Object.entries(sections).map(([key,label])=>
         <button key={key} aria-pressed={section===key} onClick={()=>select(key)}>{label}</button>)}</nav>
       <h1>{sections[section]}</h1>
-      {section==='overview' ? <BusinessOverview api={api} select={select}/> : ['orders','reservations'].includes(section) ? <SalesQueue key={section} kind={section} api={api} owner/> : section==='customers' ? <Customers api={api}/> : section!=='inventory' ? <WorkQueue key={section} path={section} cars={rows} api={api} owner/> : <>
+      {section==='business' ? <BusinessSettings api={api}/> :
+       ['activity','support'].includes(section) ? <SupportInbox key={section} owner api={api} activity={section==='activity'}/> :
+       section==='overview' ? <BusinessOverview api={api} select={select}/> : ['orders','reservations'].includes(section) ? <SalesQueue key={section} kind={section} api={api} owner/> : section==='customers' ? <Customers api={api}/> : section!=='inventory' ? <WorkQueue key={section} path={section} cars={rows} api={api} owner/> : <>
       <p>Save hidden drafts or publish with six photos. Sign in again after 15 minutes.</p>
       <div className="owner-shortcuts">
         <button className="save-listing" disabled={busy || !rows} onClick={()=>edit(blank())}>Add vehicle</button>

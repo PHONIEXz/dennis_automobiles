@@ -5,6 +5,7 @@ import {wat} from '../src/fulfilment'
 import './overview.css'
 
 const tasks=[
+  ['support','Support awaiting reply','support'],
   ['orders','Orders awaiting approval','orders'],
   ['reservations','Reservation requests','reservations'],
   ['expiring','Holds expiring within 72 hours','reservations'],

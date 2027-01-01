@@ -16,3 +16,11 @@
 .work .fulfilment small{display:block;margin-top:3px}
 .work .fulfilment label{display:grid;gap:6px;margin:12px 0}
 .work .fulfilment input{box-sizing:border-box;width:100%;min-width:0;padding:10px;border:1px solid #abc6c9;border-radius:10px;background:white;color:#18352d;font:inherit}
+.inbox details{width:100%;margin-top:12px}
+.inbox summary{cursor:pointer;color:var(--accent);font-weight:700}
+.inbox details section{padding:12px 0;border-bottom:1px solid #c5ded6}
+.inbox textarea{display:block;width:100%;max-width:100%;padding:12px;border-radius:10px;border:1px solid #abc6c9;font:inherit;background:white;color:#163434}
+.inbox article button{margin-right:8px}
+.inbox label{display:grid;gap:6px;margin:12px 0}
+.business-contact{display:flex;gap:12px 22px;flex-wrap:wrap;margin:16px 0;font-size:15px;overflow-wrap:anywhere}
+.business-contact a{color:inherit;text-decoration:underline}

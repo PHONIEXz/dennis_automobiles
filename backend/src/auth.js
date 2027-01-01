@@ -1,3 +1,4 @@
+import {audit} from './activity.js'
 import { createHash, randomBytes } from 'node:crypto'
 import { Router } from 'express'
 import { rateLimit,ipKeyGenerator } from 'express-rate-limit'
@@ -150,6 +151,7 @@ export function authentication(db,{owner,deliver,google,customerHost,reservedEma
           await tx.ownerStep.upsert({where:{version},create:{version,step:0},update:{}})
           const taken = await tx.ownerStep.updateMany({where:{version,step:{lt:step}},data:{step}})
           if (!taken.count) return false
+          await audit(tx,'Security','Signed in with MFA')
         } else if (!await tx.customer.findFirst({where:{id:account.id,passwordHash:account.passwordHash}})) return false
         await tx.loginSession.create({data:{digest:digest(raw),expiresAt,
           ...(isOwner ? {ownerVersion:owner.version} : {customerId:account.id})}})
@@ -188,7 +190,10 @@ export function authentication(db,{owner,deliver,google,customerHost,reservedEma
   api.post('/logout',async (_req,res)=>{
     if (res.locals.session.role==='owner') res.clearCookie(previewCookie,flags)
     res.clearCookie('__Host-dennis',{httpOnly:true,secure:true,sameSite:'lax',path:'/'})
-    await db.loginSession.deleteMany({where:{digest:res.locals.session.digest}})
+    await db.$transaction(async tx=>{
+      await tx.loginSession.deleteMany({where:{digest:res.locals.session.digest}})
+      if (res.locals.session.role==='owner') await audit(tx,'Security','Signed out')
+    })
     res.sendStatus(204)
   })
   api.post('/logout-all',async (_req,res)=>{

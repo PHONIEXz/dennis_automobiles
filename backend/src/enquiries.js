@@ -1,3 +1,4 @@
+import {audit} from './activity.js'
 import { validateList } from './workflow-query.js'
 import { duplicate } from './constraints.js'
 import { Router } from 'express'
@@ -110,9 +111,10 @@ export function enquiries(db,access,ownerOnly) {
     const id = req.params.id
     const resolve = parsed.data.status==='resolved'
     const row = await db.$transaction(async tx=>{
-      await tx.enquiry.updateMany({
+      const result=await tx.enquiry.updateMany({
         where:{id,resolvedAt:resolve ? null : {not:null}},data:{resolvedAt:resolve ? new Date() : null}
       })
+      if (result.count) await audit(tx,'Enquiries',resolve?'Resolved':'Reopened',id)
       return tx.enquiry.findUnique({where:{id},select:receipt})
     })
     if (!row) return missing(res)

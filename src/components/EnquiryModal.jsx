@@ -1,9 +1,8 @@
-import { live, profile as account } from '../inventory'
+import { live, whatsapp, profile as account } from '../inventory'
 import { useSubmission } from '../workflows'
 import { useState } from 'react'
 import { X, Send } from 'lucide-react'
 
-const whatsappNumber = import.meta.env.VITE_DEALERSHIP_WHATSAPP?.replace(/[ +()-]/g, '')
 const emailAddress = import.meta.env.VITE_DEALERSHIP_EMAIL
 
 export default function EnquiryModal({ open, onClose, vehicle }) {
@@ -11,6 +10,7 @@ export default function EnquiryModal({ open, onClose, vehicle }) {
   return <Form onClose={onClose} vehicle={vehicle}/>
 }
 function Form({onClose,vehicle}) {
+  const whatsappNumber=whatsapp()
   const submission = useSubmission('enquiries')
   const [submitted, setSubmitted] = useState(false)
   const [form, setForm] = useState({ name: '', email: '', phone: '', message: '' })

@@ -1,3 +1,4 @@
+import {audit} from './activity.js'
 import {command,advance,releaseSlot} from './fulfilment.js'
 import {Router} from 'express'
 import {createHash} from 'node:crypto'
@@ -96,6 +97,7 @@ export function sales(db,access,ownerOnly,kind) {
       const row = await tx.saleRequest.findFirst({where:{id:req.params.id,...res.locals.scope},include:{events:{orderBy:{id:"desc"},take:1}}})
       if (!row) conflict('Request unavailable.')
       const {id,status,vehicleId,customerId,price} = row
+      if (res.locals.owner) await audit(tx,hold?'Reservations':'Orders',action,id)
       const now = new Date()
       const update = data=>tx.saleRequest.update({where:{id,status},data})
       if (status==='PENDING') {

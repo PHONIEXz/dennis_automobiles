@@ -275,3 +275,9 @@ Compare two sample vehicles side by side, including the naira price difference. 
 - [x] Owner-only landing page with available and reserved asking values in naira. Six Lagos calendar months of completed handovers, order values and new customer accounts. No payment, cash receipt or profit calculations.
 - [x] Activity shortcuts to enquiries, sourcing, inspections, orders, reservations, collections and deliveries. Expiring reservations cover the next 72 hours. Refresh on entry or with Refresh overview.
 - [x] Thirty-day rankings for published inventory and recognised brands from sourcing requests. Count a signed-in listing view once per account, listing and Lagos calendar day from deployment. Exclude sample cars. No historical view estimates. The analytics API omits customer identities and raw requests.
+
+### Milestone 06 · Administration and support
+
+- [x] The sole owner can review successful MFA sign-ins, explicit sign-outs and changes to inventory, purchase eligibility, enquiries, inspections, sourcing, orders, reservations, fulfilment, settings and support. The activity log starts at deployment and records actions and references in the same transaction as the change. No API edits or deletes log entries. Customer messages, contact values and credentials are excluded.
+- [x] Business settings publish the support email, Nigerian phone and WhatsApp numbers, address and opening hours on the storefront and customer support page. The public email defaults to the existing support inbox. Owner credentials and authentication email delivery are independent.
+- [x] Customers can open private support threads, reply, resolve and reopen. The owner inbox filters by status. The overview counts requests awaiting a dealership reply. Dashboard notifications show the latest status for up to 30 recent threads. No outbound messaging service or payment workflow added.

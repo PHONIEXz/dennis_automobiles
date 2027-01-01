@@ -70,6 +70,7 @@ model VehicleMedia {
 }
 
 model Customer {
+  tickets Ticket[]
   priorPurchase PriorPurchase?
   sales SaleRequest[]
   profile CustomerProfile?
@@ -265,4 +266,44 @@ model ListingView {
   vehicle Vehicle @relation(fields:[vehicleId],references:[id],onDelete:Cascade)
   day String
   @@index([day,vehicleId])
+}
+
+model OwnerActivity {
+  id Int @id @default(autoincrement())
+  area String
+  action String
+  reference String?
+  createdAt DateTime @default(now())
+}
+
+model Business {
+  id Int @id
+  email String
+  phone String
+  whatsapp String
+  address String
+  hours String
+  version Int @default(1)
+}
+
+model Ticket {
+  id String @id
+  customerId String
+  customer Customer @relation(fields:[customerId],references:[id])
+  subject String
+  status String @default("OPEN")
+  version Int @default(1)
+  updatedAt DateTime @updatedAt
+  messages TicketMessage[]
+  @@index([customerId,updatedAt])
+}
+
+model TicketMessage {
+  id Int @id @default(autoincrement())
+  ticketId String
+  ticket Ticket @relation(fields:[ticketId],references:[id],onDelete:Cascade)
+  author String
+  body String
+  createdAt DateTime @default(now())
+  @@index([ticketId,id])
 }

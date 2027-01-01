@@ -1,0 +1,33 @@
+CREATE TABLE "OwnerActivity" (
+ "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+ "area" TEXT NOT NULL,
+ "action" TEXT NOT NULL,
+ "reference" TEXT,
+ "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE "Business" (
+ "id" INTEGER NOT NULL PRIMARY KEY,
+ "email" TEXT NOT NULL,
+ "phone" TEXT NOT NULL,
+ "whatsapp" TEXT NOT NULL,
+ "address" TEXT NOT NULL,
+ "hours" TEXT NOT NULL,
+ "version" INTEGER NOT NULL DEFAULT 1
+);
+CREATE TABLE "Ticket" (
+ "id" TEXT NOT NULL PRIMARY KEY,
+ "customerId" TEXT NOT NULL REFERENCES "Customer"("id") ON DELETE RESTRICT ON UPDATE CASCADE,
+ "subject" TEXT NOT NULL,
+ "status" TEXT NOT NULL DEFAULT 'OPEN',
+ "version" INTEGER NOT NULL DEFAULT 1,
+ "updatedAt" DATETIME NOT NULL
+);
+CREATE INDEX "Ticket_customerId_updatedAt_idx" ON "Ticket"("customerId","updatedAt");
+CREATE TABLE "TicketMessage" (
+ "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+ "ticketId" TEXT NOT NULL REFERENCES "Ticket"("id") ON DELETE CASCADE ON UPDATE CASCADE,
+ "author" TEXT NOT NULL,
+ "body" TEXT NOT NULL,
+ "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX "TicketMessage_ticketId_id_idx" ON "TicketMessage"("ticketId","id");
