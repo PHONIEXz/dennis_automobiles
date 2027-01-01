@@ -55,7 +55,10 @@ export function authentication(db,{owner,deliver,google,customerHost,reservedEma
     let identity
     try { identity = await google.verify(req.body.credential,digest(raw)) }
     catch { return denied(res) }
-    if (identity.email===reservedEmail) return denied(res)
+    // Only disclose the restriction after verifying the signed identity and nonce.
+    if (identity.email===reservedEmail) return res.status(403).json({
+      code:'OWNER_ACCOUNT',error:'This Google account is reserved for the owner dashboard. Choose another Google account to continue as a customer.'
+    })
     const session = token()
     const expiresAt = new Date(Date.now()+480*minute)
     const issued = await db.$transaction(async tx=>{
