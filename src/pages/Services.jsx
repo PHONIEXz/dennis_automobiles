@@ -62,7 +62,7 @@ function events() {
 }
 
 export function useNotificationState(section) {
-  const [seen,setSeen] = useState(()=>read('seen',[]))
+  const [seen,setSeen] = useState(()=>live ? [] : read('seen',[]))
   const [activity,setActivity] = useState(undefined)
   useEffect(()=>{
     if (!live) return
@@ -74,7 +74,11 @@ export function useNotificationState(section) {
       const paths={enquiries:'enquiries',bookings:'inspections',requests:'vehicle-requests',orders:'orders',
         holds:'reservations',updates:'account/updates',support:'support/updates'}
       const results=await Promise.all(Object.entries(paths).map(async ([key,path])=>{
-        try {return [key,(await request(path)).items]}
+        try {
+          const data=await request(path)
+          if (active && key==='updates') setSeen(data.seen || [])
+          return [key,data.items]
+        }
         catch {return [key,null]}
       }))
       loading=false
@@ -116,9 +120,13 @@ export function Services({ section, change, panel=false, notifications }) {
   async function markRead() {
     try {
       const ids=activity?.updates?.filter(e=>!e.readAt).map(e=>e.id)
-      if (ids?.length) await request('account/updates',{ids})
+
       const keys=rows.map(item=>item.key)
-      if (!save('seen',keys)) throw Error()
+      if (live) {
+        const pending=rows.filter(item=>isNew(item) && !item.key.startsWith('order-')).map(item=>item.key)
+        for (let i=0;i<Math.max(1,pending.length);i+=100)
+          await request('account/updates',{ids:i ? [] : ids || [],keys:pending.slice(i,i+100)})
+      } else if (!save('seen',keys)) throw Error()
       setSeen(keys)
       setError('')
     } catch { setError('Unable to save read status.') }

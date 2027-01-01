@@ -57,12 +57,25 @@ export function accounts(db,access,allowSamples) {
   api.get('/updates',async (_req,res)=>{
     const items=await db.orderEvent.findMany({where:{sale:{customerId:res.locals.id}},
       include:{sale:{select:{title:true}}},orderBy:{id:'desc'},take:100})
-    res.json({items})
+    const receipts=await db.receipt.findMany({where:{customerId:res.locals.id},select:{key:true}})
+    res.json({items,seen:receipts.map(row=>row.key)})
   })
   api.post('/updates',async (req,res)=>{
-    const parsed=z.strictObject({ids:z.array(z.int().positive()).max(100)}).safeParse(req.body)
+    const key=z.string().max(160).regex(/^(Support|Enquiries|Inspections|Orders|Reservations|Requests)-[A-Za-z0-9_.:-]+$/)
+    const parsed=z.strictObject({ids:z.array(z.int().positive()).max(100),keys:z.array(key).max(200).default([])}).safeParse(req.body)
     if (!parsed.success) return invalid(res)
-    await db.orderEvent.updateMany({where:{id:{in:parsed.data.ids},sale:{customerId:res.locals.id},readAt:null},data:{readAt:new Date()}})
+    const customerId=res.locals.id
+    await db.$transaction(async tx=>{
+      const {ids,keys}=parsed.data
+      if (ids.length) await tx.orderEvent.updateMany({where:{id:{in:ids},sale:{customerId},readAt:null},data:{readAt:new Date()}})
+      if (!keys.length) return
+      const existing=await tx.receipt.findMany({where:{customerId},select:{key:true}})
+      const fresh=new Set(keys)
+      for (const row of existing) fresh.delete(row.key)
+      if (fresh.size) await tx.receipt.createMany({data:Array.from(fresh,key=>({customerId,key}))})
+      const cutoff=await tx.receipt.findFirst({where:{customerId},orderBy:{id:'desc'},skip:999})
+      if (cutoff) await tx.receipt.deleteMany({where:{customerId,id:{lt:cutoff.id}}})
+    })
     res.json({ok:true})
   })
   const recent=async (client,customerId)=>(await client.recentView.findMany({

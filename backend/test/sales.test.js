@@ -114,6 +114,11 @@ test('sales approval, privacy, eligibility, expiry, conversion and handover',asy
   await call('c',route,{action:'complete'})
   assert.equal((await pdf('a')).status,200)
   const updates=async who=>(await call(who,'account/updates')).items.filter(item=>item.saleId===delivery.id)
+  const receipt={ids:[],keys:['Support-ticket-1']}
+  await call('a','account/updates',receipt)
+  await call('a','account/updates',receipt)
+  assert.deepEqual((await call('a','account/updates')).seen,receipt.keys)
+  assert.deepEqual((await call('b','account/updates')).seen,[])
   const history=await updates('a')
   assert.deepEqual(history.map(e=>e.stage),['delivered','progress','dispatch','approved'])
   assert.equal((await updates('b')).length,0)
