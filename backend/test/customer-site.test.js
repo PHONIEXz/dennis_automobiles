@@ -1,3 +1,5 @@
+import {ownerConfig,hashPassword} from '../src/auth.js'
+import {Secret} from 'otpauth'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {createServer} from 'node:http'
@@ -28,7 +30,7 @@ test('customer origin, browser sessions, Google binding and email recovery',asyn
   t.after(async ()=>{server.close();await db.$disconnect();sql.close();await rm(dir,{recursive:true,force:true})})
   const call = async (path,status,data,cookie='',origin='https://dennisautomobiles.vercel.app')=>{
     const res = await fetch('http://127.0.0.1:'+server.address().port+'/api?customerPath='+path,
-      {method:data?'POST':'GET',headers:{origin,cookie,'Content-Type':'application/json','X-Catalogue':'browser'},body:data?JSON.stringify(data):undefined})
+      {method:data?'POST':'GET',headers:{origin,cookie,'Idempotency-Key':crypto.randomUUID(),'Content-Type':'application/json','X-Catalogue':'browser'},body:data?JSON.stringify(data):undefined})
     const body = await res.text()
     assert.equal(res.status,status,path+' '+body.slice(0,70))
     return {cookie:res.headers.getSetCookie().at(-1)?.split(';')[0],body:body.startsWith('{')?JSON.parse(body):null}
@@ -56,6 +58,42 @@ test('customer origin, browser sessions, Google binding and email recovery',asyn
   await call('auth/register',204,{code:mail.code,name:'Customer',password})
   const account = await call('auth/login',200,{email,password})
   await call('auth/session',200,null,account.cookie)
+  // Share a disposable database between the cookie-based storefront and MFA owner API.
+  const owner = ownerConfig({OWNER_EMAIL:'owner@example.com',OWNER_PASSWORD_HASH:await hashPassword(password),
+    OWNER_TOTP_SECRET:new Secret({size:20}).base32})
+  const admin = createApp(db,undefined,{owner,ownerOnly:true}).listen(0,'127.0.0.1')
+  t.after(()=>admin.close())
+  await once(admin,'listening')
+  let bearer
+  async function staff(path,data) {
+    const res = await fetch('http://127.0.0.1:'+admin.address().port+'/api/v1/'+path,{
+      method:!data?'GET':bearer?'PATCH':'POST',body:JSON.stringify(data),
+      headers:{'Content-Type':'application/json',...(bearer?{Authorization:'Bearer '+bearer}:{})}})
+    assert.equal(res.status,200,path)
+    return res.json()
+  }
+  bearer = (await staff('auth/owner/login',{email:owner.id,password,otp:owner.otp.generate()})).token
+  const submit = async (path,data)=>(await call(path,201,data,account.cookie)).body
+  const history = async path=>(await call(path,200,null,account.cookie)).body.items[0]
+  const message = '[Sample reference: Toyota Corolla] Please find a similar car'
+  const enquiry = await submit('enquiries',{message,name:'Customer',email})
+  assert.equal((await staff('enquiries')).items[0].message,message)
+  await staff('enquiries/'+enquiry.id,{status:'resolved'})
+  assert.ok((await history('enquiries')).resolvedAt)
+  const car = await db.vehicle.create({data:{make:'Toyota',model:'Corolla',year:2020,bodyType:'Sedan',
+    priceNaira:10000000n,condition:'FOREIGN_USED',state:'LAGOS',town:'Lekki',status:'AVAILABLE',collections:'{"groups":[]}'}})
+  const sourcing = await submit('vehicle-requests',{vehicle:'Toyota Corolla',state:'LAGOS',budgetNaira:'15000000',
+    channel:'WhatsApp',contact:'08012345678',consent:true})
+  const path = 'vehicle-requests/'+sourcing.id
+  assert.equal((await staff('vehicle-requests')).items[0].id,sourcing.id)
+  await staff(path,{action:'source',followUpAt:new Date(Date.now()+86400000).toISOString()})
+  await staff(path,{action:'propose',vehicleId:car.id})
+  assert.equal((await call(path,200,null,account.cookie)).body.matches[0].id,car.id)
+  const booking = await submit('inspections',{vehicleId:car.id,requestId:sourcing.id,area:'Lekki',
+    date:new Date(Date.now()+3*86400000).toISOString().slice(0,10),time:'Morning',channel:'Email'})
+  assert.equal((await staff('inspections')).items[0].id,booking.id)
+  await staff('inspections/'+booking.id,{action:'confirm'})
+  assert.equal((await history('inspections')).status,'CONFIRMED')
   await call('auth/email',202,{email,purpose:'reset'})
   await call('auth/reset',204,{code:mail.code,password:password+' updated'})
   await call('auth/session',401,null,account.cookie)

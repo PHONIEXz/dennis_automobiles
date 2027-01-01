@@ -122,6 +122,10 @@ export function Inspection({ car, sourcingRef }) {
     if (!writeList('inspections', [record, ...records])) return setMessage('Enable browser storage to save this demo.')
     setMessage('Demo request saved · ' + record.reference + ' · Awaiting confirmation')
   }
+  if (live && !car.managed) return <div className="inspection">
+    <p>Sample vehicle · Inspections are available for dealership listings only.</p>
+    <a href={'/request-vehicle?q='+encodeURIComponent(car.name)}>Request a similar vehicle →</a>
+  </div>
   const tomorrow = new Date(today() + 'T00:00:00Z')
   tomorrow.setUTCDate(tomorrow.getUTCDate() + 1)
   return <details className="inspection">

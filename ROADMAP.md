@@ -246,3 +246,4 @@ Compare two sample vehicles side by side, including the naira price difference. 
 
 - [x] Separate customer Vercel entry, origin checks, Google Identity Services popup with server-side verification, email registration, password login and recovery. Local provider simulations and session tests.
 - [ ] [Customer activation](backend/CUSTOMER.md) — configure Google, SMTP, database and read-only R2 credentials, confirm retention and published listings, switch to live mode, and verify provider sign-ins and customer-to-owner delivery on the hosted site.
+- [x] Added accounts mode for real customer sessions alongside sample vehicles. Verified customer submission, owner MFA, resolution, sourcing, proposals and inspection confirmation against a shared disposable database. Published vehicles alone accept real bookings.

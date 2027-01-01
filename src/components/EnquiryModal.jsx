@@ -26,7 +26,12 @@ function Form({onClose,vehicle}) {
     : null
   const submit = e => {
     e.preventDefault()
-    if (live) return submission.send({...form,vehicleId:vehicle?.id},()=>setSubmitted(true))
+    if (live) {
+      const message = vehicle && !vehicle.managed
+        ? '[Sample reference: '+vehicle.year+' '+vehicle.name+'] '+form.message.trim()
+        : form.message
+      return submission.send({...form,message,vehicleId:vehicle?.managed ? vehicle.id : undefined},()=>setSubmitted(true))
+    }
     if (!emailAddress) return
     const subject = encodeURIComponent(`Vehicle enquiry${vehicle ? `: ${vehicle.name}` : ''}`)
     const body = encodeURIComponent(`Name: ${form.name}\nEmail: ${form.email}\nPhone: ${form.phone}\n\n${form.message}`)
@@ -43,6 +48,7 @@ function Form({onClose,vehicle}) {
           <div className="eyebrow">LET'S TALK</div>
           <h2>Tell us what you're looking for.</h2>
           <p className="form-intro">{vehicle ? `You're enquiring about the ${vehicle.name}.` : 'Share a few details and our team can follow up.'}</p>
+          {live && vehicle && !vehicle.managed && <p>This is a sample. Your enquiry about a similar vehicle goes to the dealership.</p>}
           {whatsappUrl && <div className="contact-options"><a className="primary-btn" href={whatsappUrl}>Continue on WhatsApp</a></div>}
           {!live && !emailAddress && <p className="form-intro">Online email enquiries will open once the dealership confirms its contact address.</p>}
           <form onSubmit={submit}>
@@ -51,7 +57,7 @@ function Form({onClose,vehicle}) {
               <label>Email address<input name="email" type="email" value={form.email} onChange={update} required placeholder="you@example.com" /></label>
               <label>Phone number<input name="phone" type="tel" autoComplete="tel" value={form.phone} onChange={update} placeholder="080… or +234 80…" /></label>
             </div>
-            <label>Message<textarea name="message" value={form.message} onChange={update} required placeholder={messageHint} rows="4" /></label>
+            <label>Message<textarea maxLength={1900} name="message" value={form.message} onChange={update} required placeholder={messageHint} rows="4" /></label>
             <button className="primary-btn full-btn" type="submit" disabled={live?submission.busy:!emailAddress}><Send size={16} /> {live?"Send enquiry":"Continue with email"}</button>
             {submission.error && <p role="alert">{submission.error}</p>}
           </form>

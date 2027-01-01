@@ -164,7 +164,7 @@ export default function App() {
               condition: condition === 'All vehicles' ? '' : condition
             })}>Request a Vehicle <ArrowUpRight size={16} /></a>
           </div>
-          {import.meta.env.VITE_INVENTORY!=='live' && <div className="inventory-note">Vehicle listings shown are sample content for the initial build. Prices, specifications and availability must be verified and replaced with dealership-approved information.</div>}
+          {import.meta.env.VITE_INVENTORY!=='live' && <div className="inventory-note">Vehicles labelled Sample are for illustration only. Contact us to source a similar vehicle.</div>}
         </section>
 
         : <Featured />}

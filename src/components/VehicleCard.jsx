@@ -7,7 +7,7 @@ export default function VehicleCard({ vehicle, favourite, onFavourite, onView })
     <article className="vehicle-card">
       <div className="vehicle-image-wrap">
         <img src={vehicle.image.replace('w=1400&q=85', 'w=640&q=75')} alt={`${vehicle.year} ${vehicle.name}`} loading="lazy" />
-        <span className="condition-tag">{vehicle.condition} · {vehicle.availability}</span>
+        <span className="condition-tag">{vehicle.condition} · {vehicle.managed ? vehicle.availability : 'Sample'}</span>
         <button className={`favourite-btn ${favourite ? 'is-favourite' : ''}`} onClick={() => onFavourite(vehicle.id)} aria-pressed={favourite} aria-label={`Save ${vehicle.name}`}>
           <Heart size={18} fill={favourite ? 'currentColor' : 'none'} />
         </button>

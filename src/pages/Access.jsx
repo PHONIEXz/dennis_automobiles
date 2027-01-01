@@ -1,5 +1,5 @@
 import GoogleLogin from './GoogleLogin'
-import { live,profile,request } from '../inventory'
+import { live,samples,profile,request } from '../inventory'
 import { useState } from 'react'
 import { ArrowLeft, ArrowRight, ArrowUpRight, CarFront, LayoutDashboard, Mail, UserRound, KeyRound } from 'lucide-react'
 import { vehicles } from '../data/vehicles'
@@ -103,6 +103,7 @@ export function Access({ signup = false, destination = '/home' }) {
           <button disabled={busy}>{(signup || reset) && live && !sent ? 'Email me a code' : reset ? 'Reset and sign in' : signup ? 'Create account' : 'Log in'} <ArrowRight size={18} /></button>
         </form>
         {live && !signup && <footer><a href={'/login?'+(reset?'':'reset=1&')+'next='+encodeURIComponent(destination)}>{reset?'Back to login':'Forgot password?'}</a></footer>}
+        {live && <small>We use your name and email for account access and your requests. Google sign-in and email passwords are separate. Use the same method each time. For privacy or deletion requests, contact <a href="mailto:paulexdavid15@gmail.com">paulexdavid15@gmail.com</a>.</small>}
         <footer>{signup ? 'Already have an account?' : 'New to Dennis Automobiles?'} <a href={other}>{signup ? 'Log in' : 'Sign up'}</a></footer>
       </section>
     </div>
@@ -120,17 +121,17 @@ export function Featured() {
     <h2>Featured vehicles</h2>
     <p>Explore our selection of SUVs and saloons. Sign in to see prices and full specifications.</p>
     <div className="vehicle-grid">
-      {vehicles.filter(car => live ? car.featured || !vehicles.some(v=>v.featured) : car.featured && photos[car.id]).slice(0, 3).map(car =>
+      {vehicles.filter(car => car.managed ? car.featured || !vehicles.some(v=>v.featured) : car.featured && photos[car.id]).slice(0, 3).map(car =>
         <a key={car.id} className="vehicle-card" href={'/login?next=/vehicles/' + car.id}>
-          <div className="vehicle-image-wrap"><img src={live ? car.image : '/featured/'+photos[car.id].file} alt={live ? car.name : photos[car.id].model+' reference photo'} loading="lazy" /></div>
+          <div className="vehicle-image-wrap"><img src={car.managed ? car.image : '/featured/'+photos[car.id].file} alt={car.managed ? car.name : photos[car.id].model+' reference photo'} loading="lazy" /></div>
           <div className="vehicle-card-body">
-            <small>{car.location} · {car.condition}</small>
+            <small>{!car.managed && 'Sample · '}{car.location} · {car.condition}</small>
             <h3>{car.year} {car.name} ↗</h3>
           </div>
         </a>)}
     </div>
     {live && !vehicles.length && <p>No vehicles are available right now.</p>}
-    {!live && <div className="featured-note">Sample listings · Reference photos may differ in year and trim.
+    {samples && <div className="featured-note">Sample listings · Reference photos may differ in year and trim.
       <details>
         <summary>Photo credits</summary>
         {Object.values(photos).map(photo=><div key={photo.file}>

@@ -1,4 +1,6 @@
-export const live = import.meta.env?.VITE_INVENTORY==='live'
+const mode = import.meta.env?.VITE_INVENTORY
+export const live = mode==='live' || mode==='accounts'
+export const samples = mode!=='live'
 export let items = []
 export let profile = null
 export async function request(path,data) {

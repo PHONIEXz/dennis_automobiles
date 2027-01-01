@@ -10,3 +10,7 @@ Only the Vercel project [dennis_automobiles](https://vercel.com/phoenixr3born/de
 6. On the canonical origin, check email registration, sign-out, password reset and Google login using separate accounts. Check private photographs and send one test enquiry to the owner. Check owner access remains blocked on the customer origin. Remove test data according to the agreed retention policy.
 
 For a read-only readiness run, use a one-deployment build command of `node backend/src/customer-readiness.js && npm run build` in the selected production project. Check the four “Customer check” build log entries. This authenticates to SMTP without sending mail, queries database counts, checks R2 listing and a signed read when possible, and checks Google public keys. It cannot prove inbox delivery, OAuth origin registration, write permissions or an end-to-end login.
+
+## Temporary sample catalogue
+
+VITE_INVENTORY=accounts enables the same real customer API and session checks as live mode. Published vehicles appear alongside the nine static examples. Example enquiries include a reference in the message without a database vehicle ID. Only published vehicles support real inspections. Switch to live and redeploy to remove static examples. The private owner preview stays separate.

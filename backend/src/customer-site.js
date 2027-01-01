@@ -15,7 +15,7 @@ export function customerRoute(path,method) {
 
 export function customerApp(env) {
   if (env.VERCEL_PROJECT_ID!=='prj_93Ytwb9AMq7QA9IjwH2OI8tTyLBG' || env.VERCEL_ENV!=='production' ||
-      env.VITE_INVENTORY!=='live' || env.LOCAL_AUTH_OUTBOX ||
+      !['live','accounts'].includes(env.VITE_INVENTORY) || env.LOCAL_AUTH_OUTBOX ||
       env.TURSO_DATABASE_URL!=='libsql://dennis-automobiles-owner-phoniexz.aws-us-east-2.turso.io')
     throw Error('Customer service disabled')
   const reservedEmail = z.email().parse(env.OWNER_EMAIL).toLowerCase()
