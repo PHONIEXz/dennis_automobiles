@@ -1,0 +1,5 @@
+## Contact retention
+
+Review monthly with the owner. Record the approved duration, legal holds and backup expiry before enabling removal. No scheduled deletions. From backend with the intended database credentials run `node scripts/retention.js YYYY-MM-DD` for counts only. The UTC cutoff is exclusive. Review again immediately before execution. Stop if any eligible record must be preserved, counts differ, or a protected recovery copy is unavailable. Append `--apply` only after separate approval for that database and cutoff. Record counts and rerun the preview.
+
+Scope includes resolved enquiries, resolved tickets with messages, cancelled inspections whose appointment has passed before cutoff and closed sourcing requests without inspection links including proposals and notes. A later pass may include requests after linked inspections are removed. Open cases, accounts, sales, owner logs and uncancelled appointments require separate review. Customer read markers retain up to 1,000 version keys and cascade on account deletion. Do not store exports or credentials in Git. Reapply deletion requests and retention rules after recovery before allowing traffic.
