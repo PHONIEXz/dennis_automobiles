@@ -1,0 +1,10 @@
+ALTER TABLE "Enquiry" ADD COLUMN "version" INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE "Enquiry" ADD COLUMN "updatedAt" DATETIME;
+CREATE TABLE "EnquiryReply" (
+  "id" INTEGER NOT NULL PRIMARY KEY AUTOINCREMENT,
+  "enquiryId" TEXT NOT NULL REFERENCES "Enquiry"("id") ON DELETE CASCADE ON UPDATE CASCADE,
+  "author" TEXT NOT NULL,
+  "body" TEXT NOT NULL,
+  "createdAt" DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX "EnquiryReply_enquiryId_id_idx" ON "EnquiryReply"("enquiryId","id");

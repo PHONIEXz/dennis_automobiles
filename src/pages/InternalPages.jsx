@@ -2,18 +2,14 @@ import Security from './Security'
 import DashboardNav,{useDashboardSection,heading} from './DashboardNav'
 import SalesQueue from '../SalesQueue'
 import LiveOrder from '../components/LiveOrder'
-import {live} from '../inventory'
 import WorkQueue from '../WorkQueue'
 import {customerApi} from '../workflows'
 import {Inspection} from './BuyerTools'
-import Requests from './Requests'
 import { House, LogOut, CarFront, ArrowLeftRight } from 'lucide-react'
-import { Services, useNotificationState, Countdown, Profile, Support, profile } from './Services'
+import { Services, useNotificationState, Profile, Support, profile } from './Services'
 import Overview from './Overview'
 import { customer, signOut } from './Access'
-import { Reservations } from '../components/Reservation'
-import { Orders } from '../components/Order'
-import { Recent, Inspections } from './BuyerTools'
+import { Recent } from './BuyerTools'
 import { useState } from 'react'
 import { ArrowUpRight, Heart } from 'lucide-react'
 import VehicleCard from '../components/VehicleCard'
@@ -21,11 +17,6 @@ import { useSavedVehicles } from '../data/savedVehicles'
 import { vehicles } from '../data/vehicles'
 import './internal.css'
 import './dashboard.css'
-
-const exampleEnquiries = [
-  { vehicleId: 2, title: 'Viewing request', note: 'Wants to inspect the vehicle in Oyo.', status: 'Awaiting reply' },
-  { vehicleId: 4, title: 'Delivery quote', note: 'Asked for a quote to Abeokuta, Ogun.', status: 'Replied' },
-]
 
 function PageFrame({section,change,name,children,notifications}) {
   return <div className="internal-page customer-space">
@@ -49,27 +40,9 @@ function PageFrame({section,change,name,children,notifications}) {
           <a href="/request-vehicle">Request a vehicle</a></div>
         </div>}
         {children}
-        {!live && <p className="desk-note">Demo account · Activity stays in this tab. No payments or holds are made.</p>}
       </div>
     </main>
   </div>
-}
-
-function RecordList({ records }) {
-  return (
-    <ul className="internal-records">
-      {records.map(record => (
-        <li key={record.title}>
-          <div>
-            <h3>{record.title}</h3>
-            <strong>{vehicles.find(vehicle => vehicle.id === record.vehicleId)?.name}</strong>
-            <p>{record.note}</p>
-          </div>
-          <span className="internal-status">{record.status}</span>
-        </li>
-      ))}
-    </ul>
-  )
 }
 
 export function CustomerPage() {
@@ -91,7 +64,7 @@ export function CustomerPage() {
         {section === 'Profile' && <Profile onSave={setName} />}
         {section === 'Support' && <Support />}
         {section === 'Overview' && <Overview activity={notifications[2]} shortlist={shortlist} change={change} />}
-        {section === 'Orders' && (live ? <SalesQueue kind="orders"/> : <><a className="text-link" href="/orders">Open orders page →</a><Orders /></>)}
+        {section === 'Orders' && <SalesQueue kind="orders"/>}
         {section === 'Recently viewed' && <Recent />}
         {section === 'Saved vehicles' && (shortlist.length ? (
           <div className="vehicle-grid">
@@ -107,15 +80,14 @@ export function CustomerPage() {
             <a className="primary-btn" href="/catalogue">Find a vehicle <ArrowUpRight size={16} /></a>
           </div>
         ))}
-        {section === 'Inspections' && (live ? <WorkQueue api={customerApi} cars={vehicles} path="inspections"/> : <Inspections />)}
-        {section === 'Requests' && (live ? <WorkQueue api={customerApi} cars={vehicles} path="vehicle-requests" booking={(id,reference)=>{
+        {section === 'Inspections' && <WorkQueue api={customerApi} cars={vehicles} path="inspections"/>}
+        {section === 'Requests' && <WorkQueue api={customerApi} cars={vehicles} path="vehicle-requests" booking={(id,reference)=>{
           const car = vehicles.find(v=>v.id===id)
           return car && <Inspection car={car} sourcingRef={reference}/>
-        }}/> : <Requests />)}
-        {section === 'Enquiries' && (live ? <WorkQueue api={customerApi} cars={vehicles} path="enquiries"/> : <RecordList records={exampleEnquiries.slice(0, 1)} />)}
-        {section === 'Reservations' && (live ?
-          <SalesQueue kind="reservations" renderOrder={row=><LiveOrder orderOnly car={{id:row.vehicleId,name:row.title,price:row.price}}/>}/> :
-          <><Reservations /><Countdown /></>)}
+        }}/>}
+        {section === 'Enquiries' && <WorkQueue api={customerApi} cars={vehicles} path="enquiries"/>}
+        {section === 'Reservations' &&
+          <SalesQueue kind="reservations" renderOrder={row=><LiveOrder orderOnly car={{id:row.vehicleId,name:row.title,price:row.price}}/>}/>}
       </section>
     </PageFrame>
   )

@@ -8,7 +8,6 @@
     "build": "vite build",
     "prebuild:owner": "node backend/src/prepare-owner.js",
     "build:owner": "vite build --config owner/vite.config.js",
-    "postbuild:owner": "node owner/build-preview.js",
     "dev:owner": "vite --config owner/vite.config.js",
     "preview": "vite preview"
   },

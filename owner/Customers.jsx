@@ -24,7 +24,7 @@ export default function Customers({api}) {
     {error && <p role="alert">{error}</p>}
     {busy && <p role="status">Loading customers…</p>}
     {data?.items.length===0 && <p>No customer accounts yet.</p>}
-    <div className="staff-grid">{data?.items.map(({id,priorPurchase,name,email,profile,createdAt,_count})=>
+    <div className="staff-grid">{data?.items.map(({id,priorPurchase,sales,name,email,profile,createdAt,_count})=>
       <article key={email}>
         <small>Joined {new Date(createdAt).toLocaleDateString('en-NG',{dateStyle:'medium',timeZone:'Africa/Lagos'})}</small>
         <h3>{name}</h3>
@@ -32,6 +32,15 @@ export default function Customers({api}) {
         <p>{[profile?.phone,profile?.state].filter(Boolean).join(' · ')}</p>
         <p>Enquiries {_count.enquiries} · Inspections {_count.inspections} · Sourcing requests {_count.requests}</p>
         <p>Completed orders {_count.sales}</p>
+        <details className="purchase-history">
+          <summary>View previous purchases</summary>
+          {sales?.length ? <>
+            {_count.sales>5 && <small>Latest five completed orders</small>}
+            {sales.map(order=><p key={order.id}>{order.title} · {order.id.slice(0,10).toUpperCase()} · {new Date(order.updatedAt).toLocaleDateString('en-NG',{timeZone:'Africa/Lagos'})}</p>)}
+          </> : <p>No completed online orders.</p>}
+          {priorPurchase && <p>Previous purchase verified by the dealership.</p>}
+          {!_count.sales && <p>Verify an earlier offline purchase only after checking your records. This enables reservation requests.</p>}
+        </details>
         {!_count.sales && <button disabled={busy} onClick={async ()=>{
           if (!confirm((priorPurchase?'Remove prior purchase verification for ':'Confirm a previous purchase by ')+email+'?')) return
           setBusy(true)

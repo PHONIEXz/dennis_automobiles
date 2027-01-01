@@ -24,3 +24,4 @@
 .inbox label{display:grid;gap:6px;margin:12px 0}
 .business-contact{display:flex;gap:12px 22px;flex-wrap:wrap;margin:16px 0;font-size:15px;overflow-wrap:anywhere}
 .business-contact a{color:inherit;text-decoration:underline}
+.customer-space .work textarea{width:100%;display:block;font:inherit;padding:10px;border-radius:10px;border:1px solid #abc6c9;margin:6px 0}

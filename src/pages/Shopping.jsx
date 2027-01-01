@@ -2,13 +2,11 @@ import VehicleDetails from '../components/VehicleDetails'
 import SalesQueue from '../SalesQueue'
 import { live } from '../inventory'
 import { customerApi, useSubmission } from '../workflows'
-import { requests, storeRequest } from '../data/sourcing'
-import { Alternatives, Estimate, Report, RunningCosts, Tour } from '../components/ListingInfo'
+import { Alternatives } from '../components/ListingInfo'
 import ShopNav from '../components/ShopNav'
-import CarViews, { VehicleChecks } from '../components/CarViews'
+import CarViews from '../components/CarViews'
 import { stock, unique, years, collections, matches } from '../data/catalogue'
 import Filters from '../components/Filters'
-import { Orders } from '../components/Order'
 import Order from '../components/Order'
 import { Comparison, Recent, Inspection, useRecent } from './BuyerTools'
 import { useState, useEffect, useLayoutEffect } from 'react'
@@ -44,15 +42,7 @@ function Choices({ title, label, value, options, change }) {
 }
 
 export function OrderPage() {
-  if (live) return <Shell><section className="shop-panel customer-space"><h1>My orders</h1><SalesQueue kind="orders"/></section></Shell>
-  return <Shell>
-    <section className="shop-panel">
-      <h1>My orders</h1>
-      <p>Demo orders saved in this tab</p>
-      <Orders />
-      <a href="/catalogue">Browse vehicles →</a>
-    </section>
-  </Shell>
+  return <Shell><section className="shop-panel customer-space"><h1>My orders</h1><SalesQueue kind="orders"/></section></Shell>
 }
 
 export function ComparePage() {
@@ -171,8 +161,6 @@ export function Listing() {
     <article className="shop-detail">
       <div>
         <CarViews car={car} />
-        {!car.managed && <Tour car={car} />}
-        {!car.managed && <RunningCosts car={car} />}
       </div>
       <div>
         <span className="availability" data-state={car.availability}>{car.availability}{!car.managed && ' · Sample'}</span>
@@ -195,11 +183,7 @@ export function Listing() {
         {available && <Inspection car={car} />}
       </div>
     </article>
-    {car.managed ? <VehicleDetails details={car.details}/> : <><div className="report-grid">
-      <Report car={car} />
-      <Estimate car={car} compact={!available} />
-    </div>
-    <VehicleChecks car={car} /></>}
+    {car.managed && <VehicleDetails details={car.details}/>}
     <Alternatives car={car} request={'/request-vehicle?' + query(preferences)} />
     <EnquiryModal open={open} onClose={() => setOpen(false)} vehicle={car} />
   </Shell>
@@ -209,66 +193,40 @@ export function VehicleRequest() {
   const submission = useSubmission('vehicle-requests')
   const [draft, setDraft] = useState(null)
   const [receipt, setReceipt] = useState('')
-  const [error, setError] = useState('')
   const limit = collections.find(group=>group.name===initial.collection)?.limit
   const budget = limit ? Math.min(limit-1, Number(initial.budget)||Infinity) : initial.budget
   const year = initial.from && initial.from===initial.to ? initial.from :
     initial.from && initial.to ? initial.from+'–'+initial.to : initial.from ? 'From '+initial.from : initial.to ? 'Up to '+initial.to : ''
   const model = [initial.make, initial.model, initial.q, initial.type].filter(Boolean).join(' ')
-  const refine = params.get('refine')
-  const [previous] = useState(() => {
-    try { return refine && requests().find(row=>row.reference===refine && row.status!=='Closed') }
-    catch { return null }
-  })
-  const [reference] = useState(()=>previous?.reference || 'DA-' + crypto.randomUUID().slice(0,8).toUpperCase())
-  const [simulate, setSimulate] = useState(false)
-  if (refine && !previous) return <Shell>Request unavailable. <a href="/customer?section=requests">View my requests</a></Shell>
   function save() {
-    try {
-      if (live) {
         const {year,budget,condition,state,town,...rest} = draft
         return submission.send({...rest,consent:true,preferredYears:year.trim() || null,
           budgetNaira:budget,town:town.trim() || null,state:state.toUpperCase(),
           condition:condition==='Flexible'?null:condition.toUpperCase().replace(' ','_')},row=>setReceipt(row.id))
-      }
-      const { contact, ...preferences } = draft
-      storeRequest({ ...preferences, reference, status:'Received', consent:true })
-      if (simulate) {
-        setSimulate(false)
-        return setError('Demo connection interrupted after saving. Retry with the same reference to confirm.')
-      }
-      setReceipt(reference)
-      setDraft(null)
-    } catch {
-      setError('Browser storage is unavailable. Enable site storage and try again.')
-    }
   }
   return <Shell>
     <a href={'/catalogue?' + query(initial)}>← Catalogue</a>
     <section className="shop-panel request">
-      <h1>{previous ? 'Refine request · '+reference : 'Request a Vehicle'}</h1>
+      <h1>Request a Vehicle</h1>
       {receipt ? <div role="status">
-        {live ? <h2>Request received</h2> : <><h2>Demo request saved · {receipt}</h2>
-        <p>Only this browser tab has the request. Contact details were excluded. The dealership has not received it. Open your requests to simulate follow-up, review possible matches and book an inspection.</p></>}
+        <h2>Request received</h2>
         <a href="/customer?section=requests">Track my requests →</a>
       </div> : <>
-        {!live && <p>Preview a sourcing request for a car you want. Use sample contact details. This demo saves preferences in this tab only.</p>}
         <form hidden={Boolean(draft)} onSubmit={event => {
           event.preventDefault()
-          setError('')
           setDraft(Object.fromEntries(new FormData(event.currentTarget)))
         }}>
-          <label>Vehicle or body type<input required name="vehicle" pattern=".*\S.*" defaultValue={previous?.vehicle ?? model} placeholder="Toyota Corolla or family SUV" /></label>
-          <label>Preferred year or range<input name="year" defaultValue={previous?.year ?? year} placeholder="2015–2018 or flexible" /></label>
-          <label>Maximum budget (₦)<input name="budget" required type="number" inputMode="numeric" min="1" max="999999999999" defaultValue={previous?.budget ?? budget} placeholder="12000000" /></label>
-          <label>Condition<select name="condition" defaultValue={previous?.condition ?? initial.condition}><option>Flexible</option>{conditions.map(c => <option key={c}>{c}</option>)}</select></label>
-          <label>State<select name="state" required defaultValue={previous?.state ?? initial.state}><option value="">Choose state</option>{states.map(s => <option key={s}>{s}</option>)}</select></label>
-          <label>Town or area<input name="town" defaultValue={previous?.town ?? initial.town} placeholder="e.g. Ibadan" /></label>
-          <label>When do you need it?<select name="timing" defaultValue={previous?.timing}><option>Flexible</option><option>Within a month</option><option>In 1–3 months</option></select></label>
-          <label>Must-haves and preferences<textarea name="preferences" defaultValue={previous?.preferences ?? [initial.collection,initial.fuel,initial.transmission].filter(Boolean).join(', ')} placeholder="Automatic, flexible on colour" /></label>
-          <label>Preferred contact<select name="channel" defaultValue={previous?.channel}><option>WhatsApp</option><option>Phone call</option></select></label>
+          <label>Vehicle or body type<input required name="vehicle" pattern=".*\S.*" defaultValue={model} placeholder="Toyota Corolla or family SUV" /></label>
+          <label>Preferred year or range<input name="year" defaultValue={year} placeholder="2015–2018 or flexible" /></label>
+          <label>Maximum budget (₦)<input name="budget" required type="number" inputMode="numeric" min="1" max="999999999999" defaultValue={budget} placeholder="12000000" /></label>
+          <label>Condition<select name="condition" defaultValue={initial.condition}><option>Flexible</option>{conditions.map(c => <option key={c}>{c}</option>)}</select></label>
+          <label>State<select name="state" required defaultValue={initial.state}><option value="">Choose state</option>{states.map(s => <option key={s}>{s}</option>)}</select></label>
+          <label>Town or area<input name="town" defaultValue={initial.town} placeholder="e.g. Ibadan" /></label>
+          <label>When do you need it?<select name="timing"><option>Flexible</option><option>Within a month</option><option>In 1–3 months</option></select></label>
+          <label>Must-haves and preferences<textarea name="preferences" defaultValue={[initial.collection,initial.fuel,initial.transmission].filter(Boolean).join(', ')} placeholder="Automatic, flexible on colour" /></label>
+          <label>Preferred contact<select name="channel"><option>WhatsApp</option><option>Phone call</option></select></label>
           <label>Nigerian mobile number<input name="contact" type="tel" required pattern="(0|[+]234)[789][0-9]{9}" placeholder="08012345678" title="Use 08012345678 or +2348012345678" /></label>
-          <label>Where are you flexible?<select name="flexibility" defaultValue={previous?.flexibility}>
+          <label>Where are you flexible?<select name="flexibility">
             <option>Exact requirements</option><option>Open to other years</option><option>Open to other states</option><option>Open to similar models</option>
           </select></label>
           <label className="follow-consent"><input type="checkbox" name="consent" required/>I agree to follow-up about this request through my chosen contact method.</label>
@@ -280,9 +238,8 @@ export function VehicleRequest() {
           <p>{formatPrice(Number(draft.budget))} · {[draft.town, draft.state, draft.timing].filter(Boolean).join(' · ')}</p>
           <p>{draft.preferences}</p><p>{draft.flexibility} · Follow-up agreed</p><p>{draft.channel} · {draft.contact}</p>
           <p>This request carries no payment or reservation commitment.</p>
-          {!live && !error && <label className="follow-consent"><input type="checkbox" checked={simulate} onChange={e=>setSimulate(e.target.checked)}/>Test a lost confirmation on the first save</label>}
-          <div className="shop-row"><button disabled={submission.busy} onClick={() => setDraft(null)}>Edit</button><button className="primary-btn" disabled={submission.busy} onClick={save}>{live ? "Send request" : error ? "Retry save" : "Save demo request"}</button></div>
-          {(error || submission.error) && <p role="alert">{error || submission.error}</p>}
+          <div className="shop-row"><button disabled={submission.busy} onClick={() => setDraft(null)}>Edit</button><button className="primary-btn" disabled={submission.busy} onClick={save}>Send request</button></div>
+          {submission.error && <p role="alert">{submission.error}</p>}
         </div>}
       </>}
     </section>

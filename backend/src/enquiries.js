@@ -43,7 +43,8 @@ export function enquiries(db,access,ownerOnly) {
       return res.status(403).json({error:'Customer account required'})
     }
     res.locals.scope = res.locals.owner ? {} : {customerId}
-    res.locals.fields = {...receipt,message:true,senderName:true,contact:res.locals.owner}
+    res.locals.fields = {...receipt,message:true,senderName:true,contact:res.locals.owner,
+      version:true,updatedAt:true,replies:{orderBy:{id:'asc'},select:{id:true,body:true,author:true,createdAt:true}}}
     next()
   })
 
@@ -105,18 +106,40 @@ export function enquiries(db,access,ownerOnly) {
   })
 
   api.patch('/:id',async (req,res)=>{
+    if (req.body?.action==='reply') {
+      const input=z.strictObject({action:z.literal('reply'),version:z.int().nonnegative(),
+        message:z.string().trim().min(1).max(2000)}).safeParse(req.body)
+      if (!input.success) return res.status(400).json({error:'Check your reply and refresh the enquiry.'})
+      const {version,message}=input.data
+      const enquiryId=req.params.id
+      const staff=res.locals.owner
+      const saved=await db.$transaction(async tx=>{
+        const change=await tx.enquiry.updateMany({
+          where:{id:enquiryId,...res.locals.scope,resolvedAt:null,version},
+          data:{version:{increment:1},updatedAt:new Date()}})
+        if (!change.count) return false
+        await tx.enquiryReply.create({data:{enquiryId,body:message,author:staff?'Dealership':'Customer'}})
+        if (staff) await audit(tx,'Enquiries','Replied',enquiryId)
+        return true
+      })
+      if (!saved) return res.status(409).json({error:'Enquiry unavailable or changed. Refresh before replying.'})
+      return res.json({status:'Reply sent'})
+    }
     if (!res.locals.owner) return res.status(403).json({error:'Owner access required'})
-    const parsed = z.strictObject({status:z.enum(['open','resolved'])}).safeParse(req.body)
+    const parsed = z.strictObject({status:z.enum(['open','resolved']),version:z.int().nonnegative().optional()}).safeParse(req.body)
     if (!parsed.success) return res.status(400).json({error:'Choose open or resolved'})
     const id = req.params.id
     const resolve = parsed.data.status==='resolved'
     const row = await db.$transaction(async tx=>{
       const result=await tx.enquiry.updateMany({
-        where:{id,resolvedAt:resolve ? null : {not:null}},data:{resolvedAt:resolve ? new Date() : null}
+        where:{id,version:parsed.data.version,resolvedAt:resolve ? null : {not:null}},
+        data:{version:{increment:1},updatedAt:new Date(),resolvedAt:resolve ? new Date() : null}
       })
+      if (!result.count && parsed.data.version!==undefined) return false
       if (result.count) await audit(tx,'Enquiries',resolve?'Resolved':'Reopened',id)
       return tx.enquiry.findUnique({where:{id},select:receipt})
     })
+    if (row===false) return res.status(409).json({error:'Enquiry changed. Refresh before updating.'})
     if (!row) return missing(res)
     res.json(row)
   })

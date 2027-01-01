@@ -1,43 +1,20 @@
 import { live,profile,request } from '../inventory'
 import { useSubmission } from '../workflows'
-import { customerKey } from '../pages/Access'
 import { useEffect, useState } from 'react'
 import { vehicles, formatPrice } from '../data/vehicles'
 
-function readList(key) {
-  try {
-    const list = JSON.parse(sessionStorage.getItem(customerKey(key)) || '[]')
-    return Array.isArray(list) ? list : []
-  } catch {
-    return []
-  }
-}
-
-function writeList(key, items) {
-  try {
-    sessionStorage.setItem(customerKey(key), JSON.stringify(items))
-    return true
-  } catch {
-    return false
-  }
-}
-
 export function useRecent(car) {
   useEffect(() => {
-    if (car && live) {
+    if (car) {
       request('account/recent',{listing:car.id}).then(data=>{profile.recent=data.recent}).catch(()=>{})
-    } else if (car) {
-      const ids = readList('recent').filter(id => id !== car.id)
-      writeList('recent', [car.id, ...ids].slice(0, 8))
     }
   }, [car])
 }
 
 export function Recent() {
-  const [ids, setIds] = useState(() => live ? profile.recent || [] : readList('recent'))
+  const [ids, setIds] = useState(() => profile.recent || [])
   const [error,setError]=useState('')
   async function clear() {
-    if (!live) {if (writeList('recent',[])) setIds([]); return}
     try {
       await request('account/recent',{clear:true})
       profile.recent=[]
@@ -125,16 +102,9 @@ export function Inspection({ car, sourcingRef }) {
     event.preventDefault()
     const data = Object.fromEntries(new FormData(event.currentTarget))
     if (data.date <= today()) return setMessage('Choose a future date in Nigeria.')
-    if (live) return submission.send({...data,vehicleId:car.id,requestId:sourcingRef},()=>setMessage('Inspection requested · Awaiting confirmation'))
-    const records = readList('inspections')
-    if (records.some(item => item.vehicle === car.id && item.date === data.date && item.time === data.time)) {
-      return setMessage('You already have a request for this time. Check your inspections to review it.')
-    }
-    const record = { ...data, sourcingRef, vehicle: car.id, reference: crypto.randomUUID().slice(0, 8).toUpperCase() }
-    if (!writeList('inspections', [record, ...records])) return setMessage('Enable browser storage to save this demo.')
-    setMessage('Demo request saved · ' + record.reference + ' · Awaiting confirmation')
+    return submission.send({...data,vehicleId:car.id,requestId:sourcingRef},()=>setMessage('Inspection requested · Awaiting confirmation'))
   }
-  if (live && !car.managed) return <div className="inspection">
+  if (!car.managed) return <div className="inspection">
     <p>Sample vehicle · Inspections are available for dealership listings only.</p>
     <a href={'/request-vehicle?q='+encodeURIComponent(car.name)}>Request a similar vehicle →</a>
   </div>
@@ -142,39 +112,16 @@ export function Inspection({ car, sourcingRef }) {
   tomorrow.setUTCDate(tomorrow.getUTCDate() + 1)
   return <details className="inspection">
     <summary>Book an inspection</summary>
-    <p>Choose your preferred viewing time in {car.location} State. {!live && 'This demo saves a request in this tab only.'} The dealership must confirm the venue and time before you travel.</p>
+    <p>Choose your preferred viewing time in {car.location} State. The dealership must confirm the venue and time before you travel.</p>
     <form onSubmit={submit} onChange={() => setMessage('')}>
       <label>Preferred date<input type="date" name="date" min={tomorrow.toISOString().slice(0, 10)} required /></label>
       <label>Time in Nigeria (WAT)<select name="time"><option>Morning</option><option>Afternoon</option></select></label>
       <label>Preferred area in {car.location}<input name="area" placeholder="Town or neighbourhood" required maxLength={70} pattern=".*\S.*" /></label>
-      <label>Contact preference<select name="channel">{!live && <><option>WhatsApp</option><option>Phone call</option></>}<option>Email</option></select></label>
-      <button className="primary-btn" disabled={submission.busy}>{live?"Request inspection":"Save demo inspection"}</button>
+      <label>Contact preference<select name="channel"><option>Email</option></select></label>
+      <button className="primary-btn" disabled={submission.busy}>Request inspection</button>
       {submission.error && <p role="alert">{submission.error}</p>}
     </form>
     <div role="status">{message}</div>
     <a href="/customer?section=inspections">My inspections →</a>
   </details>
-}
-
-export function Inspections() {
-  const [records, setRecords] = useState(() => readList('inspections'))
-  function cancel(reference) {
-    const next = records.filter(item => item.reference !== reference)
-    if (writeList('inspections', next)) setRecords(next)
-  }
-  return <>
-    <p>Demo requests in this tab · {records.length} awaiting confirmation</p>
-    <ul className="internal-records">
-      {records.map(item => {
-        const car = vehicles.find(vehicle => vehicle.id === item.vehicle)
-        return <li key={item.reference}>{item.sourcingRef && <small>From {item.sourcingRef}</small>}
-          <div>
-            <a href={'/vehicles/' + item.vehicle}>{car?.name} · {item.reference}</a>
-            <p>{item.date} · {item.time} (WAT) · {item.area}, {car?.location} · {item.channel}</p>
-          </div>
-          <button className="collection-option" onClick={() => cancel(item.reference)}>Cancel request</button>
-        </li>
-      })}
-    </ul>
-  </>
 }

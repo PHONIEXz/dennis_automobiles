@@ -95,7 +95,7 @@ export default function ListingEditor({car,lock,save,close,storageError,managed=
     </section>}
     <form hidden={!!preview} onSubmit={submit}>
       <h2 id="editor-title">{car.id?'Edit vehicle':'Add vehicle'}</h2>
-      <p>{managed?'Check each view for personal details. Clear Keep hidden to publish all six views. Featured gives available vehicles priority on the homepage.':'Demo only · Use sample photos without personal details.'}</p>
+      <p>Check each view for personal details. Clear Keep hidden to publish all six views. Featured gives available vehicles priority on the homepage.</p>
       <div className="listing-fields">{(managed?[['make','Make'],['model','Model'],...fields.slice(1)]:fields).map(([key,title,options])=>
         <label key={key}>{title}
           {options ? <select name={key} defaultValue={key==='status' && lock ? undefined:car[key]} disabled={key==='status' && !!lock}>

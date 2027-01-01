@@ -17,8 +17,6 @@ export async function ownerSite(api,root=fileURLToPath(new URL('../../owner-live
       return api(req,res,next)
     next()
   })
-  site.get(['/home','/customer','/orders','/compare','/catalogue','/request-vehicle','/vehicles/:id'],
-    (req,res)=>res.sendFile('customer-demo.html',{root}))
   site.use(express.static(root,{cacheControl:false,redirect:false}))
   return site
 }

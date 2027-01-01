@@ -88,3 +88,21 @@ body:has(.staff){background:linear-gradient(135deg,#dbf3ea,#e7effe 65%,#ece8fa);
 .listing-record label{min-width:0}
 .listing-record input,.listing-record textarea{min-width:0;box-sizing:border-box}
 .owner-preview .vehicle-record{grid-template-columns:minmax(0,1fr)}
+
+.owner-strip{margin:18px 0 24px;background:#ffffffdb;border:1px solid #d4e5df;border-radius:18px;padding:7px;box-shadow:0 5px 18px #16343408}
+.owner-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.staff .owner-strip button{display:flex;align-items:center;justify-content:center;gap:8px;background:transparent;border:none;color:#365752;font-size:15px;padding:10px}
+.staff .owner-tabs button[aria-pressed=true]{background:#126444;color:white}
+.owner-links{display:flex;flex-wrap:wrap;gap:4px;padding:7px 0 0;margin-top:7px;border-top:1px solid #deebe6}
+.staff .owner-links button{min-height:40px;font-size:14px;padding:8px 14px}
+.staff .owner-links [aria-current=page]{background:#def4eb;color:#10593d}
+.owner-picker{display:none}
+.purchase-history{margin:12px 0}
+.purchase-history summary{color:#126444;font-weight:700;cursor:pointer}
+.staff .work textarea{width:100%;display:block;border:1px solid #abc6c9;border-radius:10px;padding:10px;font:inherit;margin:5px 0}
+@media(max-width:820px){
+  .owner-tabs,.owner-links{display:none}
+  .owner-picker{display:grid;gap:6px;font-weight:700;font-size:14px;color:#39525e}
+  .staff .owner-picker select{width:100%;color:#10593d;background:#eff9f4;font-size:16px}
+  .owner-strip{padding:12px 14px;margin:12px 0 18px}
+}

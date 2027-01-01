@@ -1,3 +1,4 @@
+import {LayoutDashboard,CarFront,ShoppingBag,Users,Settings} from 'lucide-react'
 import {ownerRequest,useOwnerSession} from './useOwnerSession'
 import SupportInbox from '../src/SupportInbox'
 import BusinessSettings from './BusinessSettings'
@@ -12,6 +13,33 @@ import './owner.css'
 import logo from '../public/dennis-logo.webp'
 
 const sections = {overview:'Business overview',inventory:'Vehicle inventory',orders:'Orders',reservations:'Reservations',customers:'Customers',enquiries:'Enquiries',inspections:'Inspections','vehicle-requests':'Vehicle sourcing',support:'Support',business:'Business settings',activity:'Activity log'}
+const groups=[
+  ['Overview',LayoutDashboard,['overview']],
+  ['Inventory',CarFront,['inventory']],
+  ['Sales',ShoppingBag,['orders','reservations']],
+  ['Customers',Users,['customers','enquiries','inspections','vehicle-requests','support']],
+  ['Management',Settings,['business','activity']]
+]
+
+function OwnerNavigation({section,select}) {
+  const [label,,links]=groups.find(([, ,keys])=>keys.includes(section))
+  return <nav className="owner-strip" aria-label="Owner dashboard">
+    <div className="owner-tabs">{groups.map(([name,Icon,keys])=>
+      <button key={name} aria-pressed={label===name} onClick={()=>select(keys[0])}>
+        <Icon size={18} aria-hidden="true"/>{name}
+      </button>)}</div>
+    {links.length>1 && <div className="owner-links">{links.map(key=>
+      <button key={key} aria-current={key===section?'page':undefined} onClick={()=>select(key)}>{sections[key]}</button>
+    )}</div>}
+    <label className="owner-picker">Go to section
+      <select value={section} onChange={event=>select(event.target.value)}>
+        {groups.map(([name,,keys])=><optgroup key={name} label={name}>
+          {keys.map(key=><option key={key} value={key}>{sections[key]}</option>)}
+        </optgroup>)}
+      </select>
+    </label>
+  </nav>
+}
 const path = 'catalogue/owner'
 export default function Inventory() {
   const {state,changed}=useOwnerSession()
@@ -78,8 +106,7 @@ function Workspace({session,changed}) {
       <label>Authenticator code<input required name="otp" inputMode="numeric" pattern="[0-9]{6}" autoComplete="one-time-code"/></label>
       <button disabled={busy} className="save-listing">Sign in</button>
     </form> : <>
-      <nav className="work-nav">{Object.entries(sections).map(([key,label])=>
-        <button key={key} aria-pressed={section===key} onClick={()=>select(key)}>{label}</button>)}</nav>
+      <OwnerNavigation section={section} select={select}/>
       <h1>{sections[section]}</h1>
       {section==='business' ? <BusinessSettings api={api}/> :
        ['activity','support'].includes(section) ? <SupportInbox key={section} owner api={api} activity={section==='activity'}/> :
@@ -88,18 +115,7 @@ function Workspace({session,changed}) {
       <div className="owner-shortcuts">
         <button className="save-listing" disabled={busy || !rows} onClick={()=>{setNotice('');edit(blank())}}>Add vehicle</button>
         <button disabled={busy} onClick={()=>run(reload)}>Refresh</button>
-        <button disabled={busy || !rows} onClick={()=>run(async ()=>{
-          const tab = window.open('about:blank','_blank')
-          if (!tab) throw Error('Allow pop-ups to open the private customer demo.')
-          tab.opener = null
-          try {
-            await api('auth/demo','POST',{})
-            tab.location.replace('/customer')
-          } catch (error) {
-            tab.close()
-            throw error
-          }
-        })}>Open customer demo</button>
+        <a href="https://dennisautomobiles.vercel.app/" target="_blank" rel="noopener noreferrer">View customer website ↗</a>
       </div>
       {rows?.length===0 && <p>No vehicles yet. Add your first listing above.</p>}
       <div className="managed-grid">{rows?.map(car=><article key={car.id}>

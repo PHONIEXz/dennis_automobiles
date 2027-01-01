@@ -23,7 +23,7 @@ test('sales approval, privacy, eligibility, expiry, conversion and handover',asy
   const availability=async()=> (await db.vehicle.findUnique({where:{id:car.id}})).status
   async function call(user,path,data,status=200,key=crypto.randomUUID()){
     const response=await fetch('http://127.0.0.1:'+server.address().port+'/api/v1/'+path,{
-      method:!data?'GET':data.action || data.verified?'PATCH':'POST',
+      method:!data?'GET':data.action || 'verified' in data?'PATCH':'POST',
       headers:{'Content-Type':'application/json',Authorization:'Bearer '+user.repeat(64),'Idempotency-Key':key},
       body:JSON.stringify(data)})
     const body=await response.json()
@@ -39,6 +39,12 @@ test('sales approval, privacy, eligibility, expiry, conversion and handover',asy
   await call('a','orders',{...order,price:1},409)
   await call('a','reservations',hold,409)
   await call('a','account/eligibility',verify,403)
+  await call('c','account/eligibility',{...verify,customerId:'missing'},404)
+  await call('c','account/eligibility',verify)
+  await call('c','account/eligibility',verify)
+  assert.equal(await db.ownerActivity.count({where:{area:'Customers'}}),1)
+  await call('c','account/eligibility',{...verify,verified:false})
+  assert.equal(await db.priorPurchase.count(),0)
   await call('c','account/eligibility',verify)
   await call('a','reservations',{...hold,days:31},400)
   const key=crypto.randomUUID()

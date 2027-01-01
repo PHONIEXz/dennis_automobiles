@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { ChevronLeft, ChevronRight, Maximize2, ShieldQuestion, X } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Maximize2, X } from 'lucide-react'
 import { viewNames as angles } from '../data/vehicles'
 import './views.css'
 
@@ -63,18 +63,5 @@ export default function CarViews({car}) {
         <button aria-label="Next view" onClick={()=>move(1)}><ChevronRight/></button>
       </div>
     </dialog>
-  </section>
-}
-
-export function VehicleChecks({car}) {
-  return <section className="shop-panel verification">
-    <h2><ShieldQuestion/> Vehicle authenticity</h2>
-    <p>Sample listing DA-{String(car.id).padStart(3,'0')} · Unverified. Request dated photos of the actual vehicle and check the following before paying.</p>
-    <details><summary>VIN and ownership · Unverified</summary>
-      <p>Match the chassis number on the vehicle to the registration and proof of ownership. Confirm the seller’s authority to transfer it.</p></details>
-    <details><summary>Registration and customs · Unverified</summary>
-      <p>Ask for original registration or purchase records and, for imports, customs clearance and duty documents. Verify them with the issuing authorities.</p></details>
-    <details><summary>Parts and condition · Inspection pending</summary>
-      <p>Request a cold start, engine bay and dashboard photos, service records and repair invoices. Have an independent mechanic check part numbers, mileage, accident repairs and known faults.</p></details>
   </section>
 }

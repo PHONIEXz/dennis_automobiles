@@ -292,3 +292,8 @@ Compare two sample vehicles side by side, including the naira price difference. 
 
 ### Owner publication
 - [x] Publish all six views from Vehicle inventory. Leave Keep hidden selected for drafts. The homepage prioritises available dealership vehicles, featured first, with samples filling spare spaces during testing. Signed-in customers see all six views. Catalogue pages refresh on focus and check every minute.
+
+### Live customer and owner workflows
+- [x] Retire the owner demo portal, demo sessions and simulated customer workflows. Keep labelled reference vehicles available for enquiries and sourcing. Only dealership stock can be ordered, reserved or booked for inspection.
+- [x] Private enquiry replies on both dashboards, stale reply protection, owner resolution and customer notification updates. Replies are removed with the enquiry.
+- [x] Group owner navigation by task. Separate viewing the latest five completed orders from manual verification of offline purchases and undo.

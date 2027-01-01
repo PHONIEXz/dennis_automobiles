@@ -43,7 +43,7 @@ export default function WorkQueue({path,api,cars,owner=false,booking}) {
     <p role="status">{busy?'Updating…':notice}</p>
     {!busy && !result?.items.length && !error && <p>No records to show.</p>}
     <div className="staff-grid">{result?.items.map(row=>
-      <Record key={row.id+(row.updatedAt || "")} {...{row,path,owner,cars,booking,api,busy,run,load,setNotice}}/>)}</div>
+      <Record key={row.id+(row.updatedAt || "")+'-'+(row.version || 0)} {...{row,path,owner,cars,booking,api,busy,run,load,setNotice}}/>)}</div>
     {(page>1 || result?.hasMore) && <div className="owner-shortcuts">
       <button disabled={busy || page===1} onClick={()=>run(()=>load(page-1))}>Previous</button>
       Page {page}
@@ -81,7 +81,17 @@ function Record({row,path,owner,cars,booking,api,busy,run,load,setNotice}) {
     <h3>{row.vehicle || (car ? car.year+' '+car.name : row.vehicleId || 'General enquiry')}</h3>
     {path==='enquiries' && <>
       <strong>{row.senderName}</strong><p>{row.contact}</p><p>{row.message}</p>
-      {owner && <button disabled={busy} onClick={()=>update({status:row.resolvedAt?'open':'resolved'})}>{row.resolvedAt?'Reopen':'Mark resolved'}</button>}
+      {row.replies?.map(reply=><div key={reply.id}>
+        <small>{reply.author} · {date(reply.createdAt)}</small><p>{reply.body}</p>
+      </div>)}
+      {!row.resolvedAt && <form onSubmit={e=>{
+        e.preventDefault()
+        update({action:'reply',message:e.currentTarget.elements.message.value,version:row.version})
+      }}>
+        <label>Reply<textarea name="message" required maxLength={2000} rows={2} disabled={busy}/></label>
+        <button disabled={busy}>Send reply</button>
+      </form>}
+      {owner && <button disabled={busy} onClick={()=>update({version:row.version,status:row.resolvedAt?'open':'resolved'})}>{row.resolvedAt?'Reopen':'Mark resolved'}</button>}
     </>}
     {path==='inspections' && <>
       <strong>{row.date} · {row.time} WAT</strong>

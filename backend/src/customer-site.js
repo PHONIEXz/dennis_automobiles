@@ -20,7 +20,7 @@ export function customerRoute(path,method) {
   if (method==='GET' && /^(auth\/session|catalogue(\/preview|\/(photo|front)\/[\w-]+)?)$/.test(path)) return true
   if (method==='POST' && /^auth\/(email|register|reset|login|logout|logout-all|google|google\/challenge)$/.test(path)) return true
   const match = /^(orders|reservations|enquiries|inspections|vehicle-requests)(\/[\w-]+)?$/.exec(path)
-  return Boolean(match && (method==='GET' || (match[2] ? method==='PATCH' && match[1]!=='enquiries' : method==='POST')))
+  return Boolean(match && (method==='GET' || (match[2] ? method==='PATCH' : method==='POST')))
 }
 
 export function customerApp(env) {

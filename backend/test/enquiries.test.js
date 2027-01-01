@@ -83,6 +83,17 @@ test('enquiry API on local libSQL', async t=>{
     assert.equal((await request('GET','?status=open',buyer,200)).items.length,2)
     await request('GET','?page=0',owner,400)
   })
+  await t.test('private replies survive reconnect and reject stale or unrelated writes',async ()=>{
+    const reply={action:'reply',version:0,message:'We can help.'}
+    await request('PATCH',path,other,409,reply)
+    await request('PATCH',path,owner,200,reply)
+    await request('PATCH',path,owner,409,reply)
+    await request('PATCH',path,buyer,200,{...reply,version:1,message:'Thank you'})
+    await request('PATCH',path,owner,409,{status:'resolved',version:1})
+    await db.$disconnect()
+    assert.deepEqual((await request('GET',path,buyer,200)).replies.map(r=>r.author),['Dealership','Customer'])
+    await request('GET',path,other,404)
+  })
   await t.test('only the owner can resolve and reopen',async ()=>{
     const resolve = {status:'resolved'}
     await request('PATCH',path,buyer,403,resolve)

@@ -28,9 +28,9 @@ test('customer origin, browser sessions, Google binding and email recovery',asyn
   const server = createServer(customerHandler(()=>app)).listen(0,'127.0.0.1')
   await once(server,'listening')
   t.after(async ()=>{server.close();await db.$disconnect();sql.close();await rm(dir,{recursive:true,force:true})})
-  const call = async (path,status,data,cookie='',origin='https://dennisautomobiles.vercel.app')=>{
+  const call = async (path,status,data,cookie='',origin='https://dennisautomobiles.vercel.app',method=data?'POST':'GET')=>{
     const res = await fetch('http://127.0.0.1:'+server.address().port+'/api?customerPath='+path,
-      {method:data?'POST':'GET',headers:{origin,cookie,'Idempotency-Key':crypto.randomUUID(),'Content-Type':'application/json','X-Catalogue':'browser'},body:data?JSON.stringify(data):undefined})
+      {method,headers:{origin,cookie,'Idempotency-Key':crypto.randomUUID(),'Content-Type':'application/json','X-Catalogue':'browser'},body:data?JSON.stringify(data):undefined})
     const body = await res.text()
     assert.equal(res.status,status,path+' '+body.slice(0,70))
     return {cookie:res.headers.getSetCookie().at(-1)?.split(';')[0],body:body.startsWith('{')?JSON.parse(body):null}
@@ -123,6 +123,10 @@ test('customer origin, browser sessions, Google binding and email recovery',asyn
   const message = '[Sample reference: Toyota Corolla] Please find a similar car'
   const enquiry = await submit('enquiries',{message,name:'Customer',email})
   assert.equal((await staff('enquiries')).items[0].message,message)
+  await staff('enquiries/'+enquiry.id,{action:'reply',version:0,message:'We can source this model.'})
+  assert.equal((await history('enquiries')).replies[0].body,'We can source this model.')
+  await call('enquiries/'+enquiry.id,200,{action:'reply',version:1,message:'Please proceed'},account.cookie,undefined,'PATCH')
+  assert.equal((await staff('enquiries')).items[0].replies[1].body,'Please proceed')
   await staff('enquiries/'+enquiry.id,{status:'resolved'})
   assert.ok((await history('enquiries')).resolvedAt)
   const car = await db.vehicle.create({data:{make:'Toyota',model:'Corolla',year:2020,bodyType:'Sedan',
@@ -169,6 +173,7 @@ test('customer origin, browser sessions, Google binding and email recovery',asyn
   assert.equal(await db.customer.findUnique({where:{email}}),null)
   for (const model of ['customerProfile','loginSession','ticket','enquiry','recentView','inspection','vehicleRequest','proposal'])
     assert.equal(await db[model].count({where:{customerId}}),0,model)
+  assert.equal(await db.enquiryReply.count({where:{enquiryId:enquiry.id}}),0)
   const archived=await db.saleRequest.findUnique({where:{id:'past'},include:{events:true}})
   assert.equal(archived.phone,'')
   assert.equal(archived.address,null)

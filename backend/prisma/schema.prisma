@@ -89,6 +89,9 @@ model Customer {
 }
 
 model Enquiry {
+  version Int @default(0)
+  updatedAt DateTime?
+  replies EnquiryReply[]
   id         String    @id @default(cuid())
   vehicleId  String?
   vehicle    Vehicle?  @relation(fields: [vehicleId], references: [id], onDelete: SetNull)
@@ -324,4 +327,14 @@ model Receipt {
   customer Customer @relation(fields:[customerId],references:[id],onDelete:Cascade)
   key String
   @@unique([customerId,key])
+}
+
+model EnquiryReply {
+  id Int @id @default(autoincrement())
+  enquiryId String
+  enquiry Enquiry @relation(fields:[enquiryId],references:[id],onDelete:Cascade)
+  author String
+  body String
+  createdAt DateTime @default(now())
+  @@index([enquiryId,id])
 }

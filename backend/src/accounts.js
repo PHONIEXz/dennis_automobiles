@@ -1,6 +1,6 @@
 import {archiveId} from './delete-account.js'
 import {rateLimit} from 'express-rate-limit'
-import {audit} from './activity.js'
+import {verifyPurchase} from './purchase-verification.js'
 import {eligible} from './sales.js'
 import {Router} from 'express'
 import {z} from 'zod'
@@ -30,7 +30,10 @@ export function accounts(db,access,allowSamples) {
     const page = Number(new URL(req.url,'https://localhost').searchParams.get('page') || 1)
     if (!Number.isInteger(page) || page<1 || page>99999) return invalid(res)
     const rows = await db.customer.findMany({where:{id:{not:archiveId}},
-      select:{id:true,name:true,email:true,createdAt:true,priorPurchase:true,profile:{select:{phone:true,state:true}},
+      select:{id:true,name:true,email:true,createdAt:true,priorPurchase:{select:{customerId:true}},
+        sales:{where:{kind:'orders',status:'COMPLETED'},orderBy:{updatedAt:'desc'},take:5,
+          select:{id:true,title:true,updatedAt:true}},
+        profile:{select:{phone:true,state:true}},
         _count:{select:{enquiries:true,requests:true,inspections:true,sales:{where:{kind:'orders',status:'COMPLETED'}}}}},
       orderBy:[{createdAt:'desc'},{id:'asc'}],skip:(page-1)*20,take:21
     })
@@ -41,11 +44,14 @@ export function accounts(db,access,allowSamples) {
     const parsed = z.strictObject({customerId:z.string().min(1).max(300),verified:z.boolean()}).safeParse(req.body)
     if (!parsed.success) return invalid(res)
     const {customerId,verified} = parsed.data
-    await db.$transaction(async tx=>{
-      if (verified) await tx.priorPurchase.upsert({where:{customerId},create:{customerId},update:{}})
-      else await tx.priorPurchase.deleteMany({where:{customerId}})
-      await audit(tx,'Customers',verified?'Verified previous purchase':'Removed purchase verification',customerId)
-    })
+    if (customerId===archiveId) return invalid(res)
+    try {
+      const found=await db.$transaction(tx=>verifyPurchase(tx,customerId,verified))
+      if (!found) return res.status(404).json({error:'Customer no longer available. Refresh the list.'})
+    } catch (error) {
+      console.error('Purchase verification failed',/^P\d{4}$/.test(error.code)?error.code:'database')
+      return res.status(503).json({error:'Could not confirm purchase verification. Refresh the list before retrying.'})
+    }
     res.json({verified})
   })
   api.use((_req,res,next)=>{

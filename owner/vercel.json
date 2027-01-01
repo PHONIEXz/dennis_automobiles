@@ -1,8 +1,6 @@
 {
   "functions": {"api/index.js":{"includeFiles":"../backend/node_modules/.prisma/client/**"}},
-  "rewrites": [{"source":"/api/v1/:path*","destination":"/api?ownerPath=:path*"},
-    {"source":"/:page(home|customer|orders|compare|catalogue|request-vehicle)","destination":"/customer-demo.html"},
-    {"source":"/vehicles/:id","destination":"/customer-demo.html"}],
+  "rewrites": [{"source":"/api/v1/:path*","destination":"/api?ownerPath=:path*"}],
   "headers": [{"source":"/(.*)","headers":[
     {"key":"X-Robots-Tag","value":"noindex"},
     {"key":"Referrer-Policy","value":"no-referrer"},

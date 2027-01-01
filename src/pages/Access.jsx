@@ -6,23 +6,8 @@ import { ArrowLeft, ArrowRight, ArrowUpRight, CarFront, LayoutDashboard, Mail, U
 import { vehicles } from '../data/vehicles'
 import './access.css'
 
-const sessionKey = 'dennis-demo-customer'
-const accountKey = 'dennis-demo-profile'
-const sample = { name: 'Tomi', email: 'tomi@example.com', returning: true }
+export function customer() { return profile }
 
-function read(key) {
-  try {
-    return JSON.parse(sessionStorage.getItem(key))
-  } catch {
-    return null
-  }
-}
-
-export function customer() {
-  return live ? profile : read(sessionKey)
-}
-
-// Older, unscoped demo records cannot be attributed to a particular buyer.
 export function customerKey(field) {
   return field + ':' + (customer()?.email || 'guest')
 }
@@ -32,7 +17,6 @@ export async function signOut() {
     try { await request('auth/logout',{}) }
     catch { return location.reload() }
   }
-  sessionStorage.removeItem(sessionKey)
   location.replace('/')
 }
 
@@ -41,7 +25,6 @@ export function Access({ signup = false, destination = '/home' }) {
   const reset = live && !signup && new URLSearchParams(location.search).has("reset")
   const [sent,setSent] = useState(false)
   const [busy,setBusy] = useState(false)
-  const account = live ? {email:''} : read(accountKey) || sample
   const other = (signup ? '/login' : '/signup') + '?next=' + encodeURIComponent(destination)
   async function submit(event) {
     event.preventDefault()
@@ -63,18 +46,6 @@ export function Access({ signup = false, destination = '/home' }) {
       finally { setBusy(false) }
       return
     }
-    const name = signup ? data.get('name').trim() : account.name
-    if (!name) return setError('Enter a first name.')
-    if (!signup && email !== account.email) return setError('Use the demo email shown above or sign up in this tab.')
-    if (data.get('code') !== '246810') return setError('Use the six-digit demo code 246810.')
-    try {
-      const profile = JSON.stringify({ name, email, returning: !signup && account.returning === true })
-      if (signup) sessionStorage.setItem(accountKey, profile)
-      sessionStorage.setItem(sessionKey, profile)
-      location.replace(destination)
-    } catch {
-      setError('Enable browser storage to try this preview.')
-    }
   }
   return <main className="account-page">
     <header>
@@ -91,16 +62,13 @@ export function Access({ signup = false, destination = '/home' }) {
             <span><UserRound /><input name="name" maxLength={35} placeholder="Tomi" required /></span>
           </label>}
           <label>Email address
-            <span><Mail /><input name="email" type="email" readOnly={sent} defaultValue={signup ? '' : account.email} placeholder="tomi@example.com" required /></span>
+            <span><Mail /><input name="email" type="email" readOnly={sent} placeholder="tomi@example.com" required /></span>
           </label>
-          {live ? <>
+          <>
             {sent && <small>If eligible, check your inbox for a code. It expires in 15 minutes.</small>}
             {sent && <label>Email verification code<span><KeyRound/><input name="code" required /></span></label>}
             {((!signup && !reset) || sent) && <label>{reset?'New password':'Password'}<span><KeyRound/><input type="password" name="password" minLength={15} maxLength={128} placeholder="At least 15 characters" required /></span></label>}
-          </> : <><label>Demo code
-            <span><KeyRound /><input name="code" inputMode="numeric" maxLength={6} required placeholder="6-digit code" aria-describedby="demo-note" /></span>
-          </label>
-          <small id="demo-note">For this preview, use sample details and code <strong>246810</strong>.</small></>}
+          </>
           {error && <p role="alert">{error}</p>}
           <button disabled={busy}>{(signup || reset) && live && !sent ? 'Email me a code' : reset ? 'Reset and sign in' : signup ? 'Create account' : 'Log in'} <ArrowRight size={18} /></button>
         </form>

@@ -1,5 +1,5 @@
 const mode = import.meta.env?.VITE_INVENTORY
-export const live = mode==='live' || mode==='accounts'
+export const live = true
 export const samples = mode!=='live'
 export let business=null
 export const whatsapp=()=>business?business.whatsapp.replace(/^0/,'234').replace(/^\+/,''):import.meta.env.VITE_DEALERSHIP_WHATSAPP?.replace(/[ +()-]/g,'')

@@ -13,7 +13,7 @@ function Form({onClose,vehicle}) {
   const whatsappNumber=whatsapp()
   const submission = useSubmission('enquiries')
   const [submitted, setSubmitted] = useState(false)
-  const [form, setForm] = useState({ name: '', email: '', phone: '', message: '' })
+  const [form, setForm] = useState({ name: account?.name || '', email: account?.email || '', phone: account?.phone || '', message: '' })
   const update = e => setForm({ ...form, [e.target.name]: e.target.value })
   const messageHint = vehicle
     ? 'Ask about availability, documents, inspection or delivery.'
