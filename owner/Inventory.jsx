@@ -27,6 +27,7 @@ function Workspace({session,changed}) {
     setSection(key)
   }
   const [rows,setRows] = useState(null)
+  const [notice,setNotice]=useState('')
   const [editing,edit] = useState(null)
   const [error,setError] = useState('')
   const [busy,setBusy] = useState(false)
@@ -38,6 +39,7 @@ function Workspace({session,changed}) {
     }
   }
   async function run(task) {
+    setNotice('')
     setError('')
     setBusy(true)
     try { await task() }
@@ -54,6 +56,7 @@ function Workspace({session,changed}) {
     await api(id?path+'/'+id:path,id?'PUT':'POST',data)
     edit(null)
     await run(reload)
+    setNotice(data.make+' '+data.model+(data.hidden?' saved as a private draft.':' published with all six photos. Open catalogue pages refresh within a minute.'))
   }
   return <main className="staff">
     <header><img src={logo} alt="Dennis Automobiles"/>
@@ -81,9 +84,9 @@ function Workspace({session,changed}) {
       {section==='business' ? <BusinessSettings api={api}/> :
        ['activity','support'].includes(section) ? <SupportInbox key={section} owner api={api} activity={section==='activity'}/> :
        section==='overview' ? <BusinessOverview api={api} select={select}/> : ['orders','reservations'].includes(section) ? <SalesQueue key={section} kind={section} api={api} owner/> : section==='customers' ? <Customers api={api}/> : section!=='inventory' ? <WorkQueue key={section} path={section} cars={rows} api={api} owner/> : <>
-      <p>Save hidden drafts or publish with six photos. </p>
+      <p role="status">{notice || "Save hidden drafts or publish with six photos."}</p>
       <div className="owner-shortcuts">
-        <button className="save-listing" disabled={busy || !rows} onClick={()=>edit(blank())}>Add vehicle</button>
+        <button className="save-listing" disabled={busy || !rows} onClick={()=>{setNotice('');edit(blank())}}>Add vehicle</button>
         <button disabled={busy} onClick={()=>run(reload)}>Refresh</button>
         <button disabled={busy || !rows} onClick={()=>run(async ()=>{
           const tab = window.open('about:blank','_blank')
@@ -105,7 +108,7 @@ function Workspace({session,changed}) {
         <p>{formatPrice(car.price)} · {car.town}, {car.location}</p>
         <p>{car.hidden?'Hidden draft':car.status}{car.featured?' · Featured':''} · {car.views.filter(Boolean).length}/6 photos</p>
         <div className="owner-shortcuts">
-          <button disabled={busy} onClick={()=>edit(car)}>Edit vehicle</button>
+          <button disabled={busy} onClick={()=>{setNotice('');edit(car)}}>Edit vehicle</button>
           <button disabled={busy} onClick={()=>{
             if (confirm('Archive '+car.name+' and remove it from the catalogue?')) run(async ()=>{
               await api(path+'/'+car.id,'DELETE',undefined,car.version)

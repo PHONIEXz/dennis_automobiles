@@ -1,3 +1,4 @@
+import {featuredCars} from '../../src/featured.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { once } from 'node:events'
@@ -100,7 +101,16 @@ test('managed inventory and private photo access',async t=>{
     assert.equal(car.views.filter(Boolean).length,6)
     await call(car.views[4],null,401)
     await call(car.views[4].replace('photo','front'),null,404)
-    await call(car.views[4],buyer,302)
+    const example={id:1,featured:true}
+    assert.deepEqual(featuredCars([example,{...preview,featured:false}],{1:true}).map(c=>c.id),[car.id,1])
+    const media=await db.vehicleMedia.findMany({where:{vehicleId:id},orderBy:{position:'asc'}})
+    assert.equal(new Set(car.views).size,6)
+    for (const [i,url] of car.views.entries()) {
+      const response=await fetch(base+url,{headers:{Cookie:'__Host-dennis='+buyer},redirect:'manual'})
+      assert.equal(response.status,302)
+      assert.equal(response.headers.get('location'),'https://example.com/'+media[i].objectKey)
+      assert.ok(objects.has(media[i].objectKey))
+    }
   })
   await t.test('only owner can edit or clear reports without replacing media',async ()=>{
     const before=await row()

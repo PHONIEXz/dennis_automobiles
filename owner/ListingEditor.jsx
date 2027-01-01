@@ -23,6 +23,7 @@ const fields = [
 export default function ListingEditor({car,lock,save,close,storageError,managed=false}) {
   const ref=useRef(null)
   const [preview,setPreview]=useState(null)
+  const [hidden,setHidden]=useState(car.hidden)
   const [views,setViews]=useState(car.views)
   const [busy,setBusy]=useState(false)
   const [error,setError]=useState('')
@@ -94,7 +95,7 @@ export default function ListingEditor({car,lock,save,close,storageError,managed=
     </section>}
     <form hidden={!!preview} onSubmit={submit}>
       <h2 id="editor-title">{car.id?'Edit vehicle':'Add vehicle'}</h2>
-      <p>{managed?'Check each view for personal details. Uncheck Keep hidden to publish.':'Demo only · Use sample photos without personal details.'}</p>
+      <p>{managed?'Check each view for personal details. Clear Keep hidden to publish all six views. Featured gives available vehicles priority on the homepage.':'Demo only · Use sample photos without personal details.'}</p>
       <div className="listing-fields">{(managed?[['make','Make'],['model','Model'],...fields.slice(1)]:fields).map(([key,title,options])=>
         <label key={key}>{title}
           {options ? <select name={key} defaultValue={key==='status' && lock ? undefined:car[key]} disabled={key==='status' && !!lock}>
@@ -115,11 +116,11 @@ export default function ListingEditor({car,lock,save,close,storageError,managed=
       </div>)}</div>
       <fieldset>
         <label><input type="checkbox" name="featured" defaultChecked={car.featured}/>Featured</label>
-        <label><input type="checkbox" name="hidden" defaultChecked={car.hidden}/>Keep hidden</label>
+        <label><input type="checkbox" name="hidden" checked={hidden} onChange={e=>setHidden(e.target.checked)}/>Keep hidden</label>
       </fieldset>
       <footer>{storageError && <p role="alert">Storage unavailable. Reduce photos and retry.</p>}{error && <p role="alert">{error}</p>}<button type="button" disabled={busy} onClick={close}>Cancel</button>
         {managed && views.every(Boolean) && <button disabled={busy} value="preview">Preview</button>}
-        <button className="save-listing" disabled={busy}>{busy?'Working…':'Save vehicle'}</button></footer>
+        <button className="save-listing" disabled={busy}>{busy?'Working…':!managed?'Save vehicle':hidden?'Save draft':car.hidden?'Publish vehicle':'Save changes'}</button></footer>
     </form>
   </dialog>
 }

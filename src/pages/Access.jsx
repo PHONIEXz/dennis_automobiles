@@ -1,5 +1,6 @@
+import { featuredCars } from '../featured'
 import GoogleLogin from './GoogleLogin'
-import { live,samples,profile,request } from '../inventory'
+import { live,profile,request } from '../inventory'
 import { useState } from 'react'
 import { ArrowLeft, ArrowRight, ArrowUpRight, CarFront, LayoutDashboard, Mail, UserRound, KeyRound } from 'lucide-react'
 import { vehicles } from '../data/vehicles'
@@ -118,11 +119,12 @@ const photos = {
 }
 
 export function Featured() {
+  const cards=featuredCars(vehicles,photos)
   return <section id="inventory" className="section-pad guest-cars">
     <h2>Featured vehicles</h2>
     <p>Explore our selection of SUVs and saloons. Sign in to see prices and full specifications.</p>
     <div className="vehicle-grid">
-      {vehicles.filter(car => car.managed ? car.featured || !vehicles.some(v=>v.featured) : car.featured && photos[car.id]).slice(0, 3).map(car =>
+      {cards.map(car =>
         <a key={car.id} className="vehicle-card" href={'/login?next=/vehicles/' + car.id}>
           <div className="vehicle-image-wrap"><img src={car.managed ? car.image : '/featured/'+photos[car.id].file} alt={car.managed ? car.name : photos[car.id].model+' reference photo'} loading="lazy" /></div>
           <div className="vehicle-card-body">
@@ -131,8 +133,8 @@ export function Featured() {
           </div>
         </a>)}
     </div>
-    {live && !vehicles.length && <p>No vehicles are available right now.</p>}
-    {samples && <div className="featured-note">Sample listings · Reference photos may differ in year and trim.
+    {live && !cards.length && <p>No vehicles are available right now.</p>}
+    {cards.some(car=>!car.managed) && <div className="featured-note">Sample listings · Reference photos may differ in year and trim.
       <details>
         <summary>Photo credits</summary>
         {Object.values(photos).map(photo=><div key={photo.file}>

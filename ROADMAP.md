@@ -289,3 +289,6 @@ Compare two sample vehicles side by side, including the naira price difference. 
 
 - [x] Restore MFA-authenticated owner sessions across refreshes and tabs with a browser-session cookie. Preserve the current owner section. Explicit sign-out revokes the session, and the server enforces a 12-hour inactivity limit.
 - [x] Group customer navigation by vehicles, dealership and purchases. Show current order and reservation details, inspection and support shortcuts, and labelled samples. Notifications open the related section. Browser history and section URLs work together. A service failure no longer hides unrelated updates.
+
+### Owner publication
+- [x] Publish all six views from Vehicle inventory. Leave Keep hidden selected for drafts. The homepage prioritises available dealership vehicles, featured first, with samples filling spare spaces during testing. Signed-in customers see all six views. Catalogue pages refresh on focus and check every minute.
