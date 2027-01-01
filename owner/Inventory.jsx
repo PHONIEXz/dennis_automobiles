@@ -1,3 +1,4 @@
+import {ownerRequest,useOwnerSession} from './useOwnerSession'
 import SupportInbox from '../src/SupportInbox'
 import BusinessSettings from './BusinessSettings'
 import BusinessOverview from './BusinessOverview'
@@ -13,33 +14,28 @@ import logo from '../public/dennis-logo.webp'
 const sections = {overview:'Business overview',inventory:'Vehicle inventory',orders:'Orders',reservations:'Reservations',customers:'Customers',enquiries:'Enquiries',inspections:'Inspections','vehicle-requests':'Vehicle sourcing',support:'Support',business:'Business settings',activity:'Activity log'}
 const path = 'catalogue/owner'
 export default function Inventory() {
-  const [section,select] = useState("overview")
-  const [session,setSession] = useState(null)
+  const {state,changed}=useOwnerSession()
+  if (state==='checking') return <main className="staff" role="status">Checking owner session…</main>
+  if (state==='offline') return <main className="staff">Unable to verify your session. <button onClick={()=>location.reload()}>Retry</button></main>
+  return <Workspace key={state} session={state==='signed-in'} changed={changed}/>
+}
+
+function Workspace({session,changed}) {
+  const [section,setSection]=useState(()=>Object.hasOwn(sections,location.hash.slice(1))?location.hash.slice(1):'overview')
+  function select(key) {
+    window.history.replaceState(null,'','#'+key)
+    setSection(key)
+  }
   const [rows,setRows] = useState(null)
   const [editing,edit] = useState(null)
   const [error,setError] = useState('')
   const [busy,setBusy] = useState(false)
-  function clear() {
-    select("overview")
-    setSession(null)
-    setRows(null)
-    edit(null)
-  }
-  useEffect(()=>{
-    if (!session) return
-    const timer = setTimeout(clear,Math.max(0,Date.parse(session.expiresAt)-Date.now()))
-    return ()=>clearTimeout(timer)
-  },[session])
-  async function api(route,method='GET',data,version) {
-    const headers = {'Content-Type':'application/json'}
-    if (session) headers.Authorization='Bearer '+session.token
-    if (version) headers['If-Match']=version
-    const response = await fetch('/api/v1/'+route,{headers,method,body:JSON.stringify(data)})
-    if (response.status===401) clear()
-    if (response.status===204) return
-    const result = await response.json()
-    if (!response.ok) throw Error(result.error || 'Please retry.')
-    return result
+  async function api(...args) {
+    try {return await ownerRequest(...args)}
+    catch(e) {
+      if (session && e.status===401) changed(false)
+      throw e
+    }
   }
   async function run(task) {
     setError('')
@@ -62,14 +58,16 @@ export default function Inventory() {
   return <main className="staff">
     <header><img src={logo} alt="Dennis Automobiles"/>
       {session && <button disabled={busy} onClick={()=>run(async ()=>{
-        try { await api('auth/logout','POST',{}) } finally { clear() }
+        await api('auth/logout','POST',{})
+        select('overview')
+        changed(false)
       })}>Sign out</button>}
     </header>
     {error && <p role="alert">{error}</p>}
     {!session ? <form className="owner-login" onSubmit={e=>{
       e.preventDefault()
       const data = Object.fromEntries(new FormData(e.currentTarget))
-      run(async ()=>setSession(await api('auth/owner/login','POST',data)))
+      run(async ()=>{await api('auth/owner/login','POST',data);changed(true)})
     }}>
       <h1>Owner sign in</h1>
       <label>Email<input required name="email" type="email" autoComplete="username"/></label>
@@ -83,7 +81,7 @@ export default function Inventory() {
       {section==='business' ? <BusinessSettings api={api}/> :
        ['activity','support'].includes(section) ? <SupportInbox key={section} owner api={api} activity={section==='activity'}/> :
        section==='overview' ? <BusinessOverview api={api} select={select}/> : ['orders','reservations'].includes(section) ? <SalesQueue key={section} kind={section} api={api} owner/> : section==='customers' ? <Customers api={api}/> : section!=='inventory' ? <WorkQueue key={section} path={section} cars={rows} api={api} owner/> : <>
-      <p>Save hidden drafts or publish with six photos. Sign in again after 15 minutes.</p>
+      <p>Save hidden drafts or publish with six photos. </p>
       <div className="owner-shortcuts">
         <button className="save-listing" disabled={busy || !rows} onClick={()=>edit(blank())}>Add vehicle</button>
         <button disabled={busy} onClick={()=>run(reload)}>Refresh</button>

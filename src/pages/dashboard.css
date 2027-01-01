@@ -78,3 +78,20 @@
   .desk-top {gap:4px}
   .desk-hero a {font-size:13px;padding:7px 3px}
 }
+.desk-menu nav>div{display:grid;gap:3px}
+.desk-menu nav small{padding:12px 12px 3px;text-transform:uppercase;letter-spacing:.12em;color:#b3ddd2;font-size:11px;font-weight:750}
+.desk-menu nav button{padding:10px;gap:9px}
+.desk-menu nav svg{flex:none}
+.desk-overview .activity-card button{align-self:flex-start;margin-top:auto;min-height:40px;color:inherit}
+.desk-overview .activity-card p{line-height:1.55}
+.desk-overview .activity-card strong{font-size:13px;letter-spacing:0}
+.desk-overview .desk-actions button:nth-child(3){background:#fce6c0;color:#68430e}
+.desk-overview .desk-actions button:nth-child(4){background:#d7e9df;color:#154536}
+.desk-picks small{display:block;color:#39525e}
+.desk-alerts{display:grid;gap:10px;margin-top:18px}
+.desk-alerts button.update-row{display:grid;gap:5px;padding:15px 18px;background:white;border-radius:14px;border:1px solid #c7ddd7;text-align:left;color:#163b32;overflow-wrap:anywhere}
+.desk-alerts button.update-row.unread{border-left:4px solid #14674d;background:#e1f6ed}
+.update-row small{color:#41625c;font-weight:500}
+.update-row strong{display:flex;align-items:center;justify-content:space-between}
+.update-row:hover{outline:2px solid #14674d}
+.desk-alerts>.primary-btn{justify-self:start}

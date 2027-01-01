@@ -30,13 +30,16 @@ export function ownerConfig(env) {
     factor:digest(OWNER_TOTP_SECRET)}
 }
 
-export function authentication(db,{owner,deliver,google,customerHost,reservedEmail=owner?.id}) {
+export function authentication(db,{owner,ownerOnly,deliver,google,customerHost,reservedEmail=owner?.id}) {
   const api = Router()
+  const ownerCookie='__Host-dennis-owner'
+  const idle=12*60*minute
+  const browser=req=>ownerOnly && req.get('X-Owner-UI')==='browser'
   const sessions = async raw=>{
     const row = await db.loginSession.findUnique({where:{digest:digest(raw)}})
     if (!row || row.expiresAt<=new Date()) return
     if (row.customerId && !row.ownerVersion) return {role:'customer',customerId:row.customerId,digest:row.digest}
-    if (!row.customerId && owner && row.ownerVersion===owner.version) return {role:'owner',digest:row.digest}
+    if (!row.customerId && owner && row.ownerVersion===owner.version) return {role:'owner',digest:row.digest,expiresAt:row.expiresAt}
   }
   api.use((_req,res,next)=>{res.set('Cache-Control','private, no-store'); next()})
   const throttle = limit=>rateLimit({windowMs:15*minute,limit,standardHeaders:'draft-7',legacyHeaders:false,
@@ -140,7 +143,7 @@ export function authentication(db,{owner,deliver,google,customerHost,reservedEma
       if (!valid || !account?.passwordHash || (isOwner ? data.email!==owner.id : data.email===reservedEmail))
         return denied(res)
       const raw = token()
-      const expiresAt = new Date(Date.now()+(isOwner ? 15 : 480)*minute)
+      const expiresAt = new Date(Date.now()+(isOwner && browser(req)?idle:(isOwner ? 15 : 480)*minute))
       const issued = await db.$transaction(async tx=>{
         await tx.loginSession.deleteMany({where:{expiresAt:{lte:new Date()}}})
         if (isOwner) {
@@ -158,6 +161,10 @@ export function authentication(db,{owner,deliver,google,customerHost,reservedEma
         return true
       })
       if (!issued) return denied(res)
+      if (isOwner && browser(req)) {
+        res.cookie(ownerCookie,raw,flags)
+        return res.json({expiresAt})
+      }
       if (!isOwner && req.get('X-Catalogue')==='browser') {
         res.cookie('__Host-dennis',raw,{httpOnly:true,secure:true,sameSite:'lax',path:'/',expires:expiresAt})
         return res.json({expiresAt})
@@ -176,6 +183,18 @@ export function authentication(db,{owner,deliver,google,customerHost,reservedEma
     res.json({expiresAt:row.expiresAt})
   })
   api.use(requireSession(sessions))
+  api.get('/owner/session',async (req,res)=>{
+    const {role,digest}=res.locals.session
+    if (!browser(req) || role!=='owner') return denied(res)
+    if (req.get('X-Owner-Check')==='passive') {
+      const {expiresAt}=res.locals.session
+      return res.json({role,expiresAt,remainingMs:Math.max(0,+expiresAt-Date.now())})
+    }
+    const expiresAt=new Date(Date.now()+idle)
+    const renewed=await db.loginSession.updateMany({where:{digest,ownerVersion:owner.version,expiresAt:{gt:new Date()}},data:{expiresAt}})
+    if (!renewed.count) return denied(res)
+    res.json({role,expiresAt,remainingMs:idle})
+  })
   api.post('/demo',(req,res)=>{
     const session = res.locals.session
     if (session.role!=='owner') return res.sendStatus(403)
@@ -188,7 +207,10 @@ export function authentication(db,{owner,deliver,google,customerHost,reservedEma
     res.json({role,customerId,profile})
   })
   api.post('/logout',async (_req,res)=>{
-    if (res.locals.session.role==='owner') res.clearCookie(previewCookie,flags)
+    if (res.locals.session.role==='owner') {
+      res.clearCookie(ownerCookie,flags)
+      res.clearCookie(previewCookie,flags)
+    }
     res.clearCookie('__Host-dennis',{httpOnly:true,secure:true,sameSite:'lax',path:'/'})
     await db.$transaction(async tx=>{
       await tx.loginSession.deleteMany({where:{digest:res.locals.session.digest}})

@@ -15,6 +15,12 @@ export function createApp(db, sessions, options = {}) {
   const app = express()
   app.disable('x-powered-by')
   app.use((req,res,next)=>{
+    if (options.ownerOnly && req.get('X-Owner-UI')==='browser') {
+      if (req.get('Authorization') || (req.get('Sec-Fetch-Site') && req.get('Sec-Fetch-Site')!=='same-origin'))
+        return res.status(403).json({error:'Owner origin required'})
+      const raw=/(?:^|; *)__Host-dennis-owner=([a-f0-9]{64})(?:;|$)/.exec(req.get('Cookie') || '')?.[1]
+      if (raw) req.headers.authorization='Bearer '+raw
+    }
     if ((req.get('X-Catalogue')==='browser' || (req.method==='GET' && req.path.startsWith('/api/v1/catalogue/photo/'))) && !req.get('Authorization')) {
       const token = /(?:^|; *)__Host-dennis=([0-9a-f]{64})(?:;|$)/.exec(req.get('Cookie') || '')?.[1]
       if (token) req.headers.authorization = 'Bearer '+token

@@ -14,13 +14,15 @@ Send JSON under `/api/v1/auth`. Email addresses are trimmed and lowercased.
 | /register | code, name, password | 204 after email verification. Use 15–128 characters for passwords. |
 | /reset | code, password | 204 and all customer sessions revoked. |
 | /login | email, password | Bearer token and expiry, valid for eight hours. |
-| /owner/login | email, password, otp (six digits as a string) | Owner token and expiry, valid for 15 minutes. |
+| /owner/login | email, password, otp (six digits as a string) | Owner dashboard session cookie. Non-browser bearer tokens expire after 15 minutes. |
 | /logout | Current bearer token in header | 204 and current session revoked. |
 | /logout-all | Current bearer token in header | 204 and all sessions for this identity revoked. |
 
 Use `Authorization: Bearer <token>` on protected routes including GET /api/v1/auth/session. Keep tokens in memory and require HTTPS outside loopback. Codes expire after 15 minutes. Successful registration or reset consumes all outstanding codes for the email. Seed accounts without password hashes cannot use reset. Passwords use Argon2id. The database stores SHA-256 digests of random session and email tokens.
 
 ## Sole owner
+
+The owner dashboard sends the custom `X-Owner-UI` header on same-origin requests. After MFA, the dedicated owner host sets a Secure, HttpOnly, SameSite=Strict session cookie without a persistent expiry. GET /api/v1/auth/owner/session validates the session against the current owner credentials. Opening or returning to the dashboard and periodic user interactions renew the 12-hour inactivity limit. Passive expiry checks do not renew it. Sign out to revoke access across tabs, especially on shared devices or when a browser restores the last session.
 
 There is no public owner registration or email reset. Without owner configuration, owner access is disabled. On a trusted private Bash terminal in backend, use a unique password from a password manager. Disable terminal recording and shell tracing.
 

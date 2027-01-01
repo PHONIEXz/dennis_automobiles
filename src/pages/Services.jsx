@@ -1,8 +1,8 @@
 import SupportInbox from '../SupportInbox'
-import {describe} from '../fulfilment'
+import {describe,wat} from '../fulfilment'
 import {live,request,business,whatsapp} from '../inventory'
 import { useEffect, useState } from 'react'
-import { Bell, Headphones, UserRound } from 'lucide-react'
+import { Bell, Headphones, UserRound, ArrowUpRight } from 'lucide-react'
 import { customer } from './Access'
 import { readOrders } from '../components/Order'
 import { readReservations } from '../components/Reservation'
@@ -67,13 +67,18 @@ export function useNotificationState(section) {
   useEffect(()=>{
     if (!live) return
     let active = true
+    let loading=false
     async function refresh() {
-      if (document.hidden) return
-      try {
-        const [enquiries,bookings,requests,orders,holds,updates,support] = await Promise.all(
-          ['enquiries','inspections','vehicle-requests','orders','reservations','account/updates','support/updates'].map(path=>request(path)))
-        if (active) setActivity({support:support.items,enquiries:enquiries.items,bookings:bookings.items,requests:requests.items,updates:updates.items,sales:[...orders.items.filter(o=>!o.events?.length),...holds.items]})
-      } catch { if (active) setActivity(null) }
+      if (document.hidden || loading) return
+      loading=true
+      const paths={enquiries:'enquiries',bookings:'inspections',requests:'vehicle-requests',orders:'orders',
+        holds:'reservations',updates:'account/updates',support:'support/updates'}
+      const results=await Promise.all(Object.entries(paths).map(async ([key,path])=>{
+        try {return [key,(await request(path)).items]}
+        catch {return [key,null]}
+      }))
+      loading=false
+      if (active) setActivity(Object.fromEntries(results))
     }
     refresh()
     const timer=setInterval(refresh,60000)
@@ -83,26 +88,34 @@ export function useNotificationState(section) {
   return [seen,setSeen,activity]
 }
 
+function updatesFor(activity) {
+  const rows=[]
+  const label=status=>status[0]+status.slice(1).toLowerCase().replaceAll('_',' ')
+  function add(section,id,date,text,version=date) {
+    rows.push({section,id,date,text,key:[section,id,version].join('-')})
+  }
+  for (const e of activity.support || []) add('Support',e.id,e.updatedAt,e.status==='OPEN'?'Awaiting dealership':label(e.status),e.version)
+  for (const e of activity.enquiries || []) add('Enquiries',e.id,e.resolvedAt || e.createdAt,e.resolvedAt?'Resolved':'Open')
+  for (const e of activity.bookings || []) add('Inspections',e.id,e.cancelledAt || e.confirmedAt || e.createdAt,e.date+' · '+label(e.status))
+  for (const e of activity.updates || []) rows.push({section:'Orders',id:e.saleId,date:e.createdAt,text:e.sale.title+' · '+describe(e),key:'order-'+e.id,read:e.readAt})
+  for (const e of activity.orders || []) {
+    if (!e.events?.length || !activity.updates) add('Orders',e.id,e.updatedAt,e.title+' · '+label(e.status))
+  }
+  for (const e of activity.holds || []) add('Reservations',e.id,e.updatedAt,e.title+' · '+label(e.status))
+  for (const e of activity.requests || []) add('Requests',e.id,e.updatedAt,e.vehicle+' · '+label(e.status))
+  return rows.sort((a,b)=>Date.parse(b.date)-Date.parse(a.date))
+}
+
 export function Services({ section, change, panel=false, notifications }) {
   const [seen, setSeen,activity] = notifications
-  const items = !live ? events() : activity && [
-    ...activity.support.map(e=>[e.updatedAt,'Support · '+(e.status==='OPEN'?'Awaiting dealership':e.status.toLowerCase()),e.id,null,e.version]),
-    ...activity.enquiries.map(e=>[e.resolvedAt || e.createdAt,'Enquiry · '+(e.resolvedAt?'Resolved':'Open'),e.id]),
-    ...activity.bookings.map(e=>[e.cancelledAt || e.confirmedAt || e.createdAt,'Inspection · '+e.date+' · '+e.status,e.id]),
-    ...activity.updates.map(e=>[e.createdAt,e.sale.title+' · '+describe(e),e.saleId,e]),
-    ...activity.sales.map(e=>[e.updatedAt,(e.days?"Reservation":"Order")+" · "+e.title+" · "+e.status,e.id]),
-    ...activity.requests.map(e=>[e.updatedAt,e.vehicle+' · '+e.status,e.id])
-  ].sort((a,b)=>Date.parse(b[0])-Date.parse(a[0])).map(([date,label,id,event,revision])=>{
-    const text=label+' · '+new Date(date).toLocaleString('en-NG',{timeZone:'Africa/Lagos'})+' WAT · '+id.slice(0,10).toUpperCase()
-    return {text,support:!!revision,key:revision?'support-'+id+'-'+revision:event?'order-'+event.id:text,read:event?.readAt,order:!!event}
-  })
-  const rows=live?items:items?.map(text=>({text,key:text}))
+  const incomplete=activity && Object.values(activity).some(value=>!value)
+  const rows=live ? activity && updatesFor(activity) : events()?.map(text=>({text,key:text}))
   const isNew=item=>!item.read && !seen.includes(item.key)
   const unread = rows?.filter(isNew).length
   const [error, setError] = useState('')
   async function markRead() {
     try {
-      const ids=activity?.updates.filter(e=>!e.readAt).map(e=>e.id)
+      const ids=activity?.updates?.filter(e=>!e.readAt).map(e=>e.id)
       if (ids?.length) await request('account/updates',{ids})
       const keys=rows.map(item=>item.key)
       if (!save('seen',keys)) throw Error()
@@ -116,11 +129,15 @@ export function Services({ section, change, panel=false, notifications }) {
       <button aria-pressed={section==='Profile'} onClick={() => change('Profile')}><UserRound/>Profile</button>
       <button aria-pressed={section==='Support'} onClick={() => change('Support')}><Headphones/>Support</button>
     </nav>}
-    {panel && section === 'Notifications' && <section className="service-form">
-
-      {items===undefined ? <p>Loading activity…</p> : !items ? <p>Unable to read activity.</p> : !items.length ? <p>{live?'Order, reservation and service updates will appear here.':'Your order and reservation updates will appear here.'}</p> :
-        rows.map(item => <p key={item.key}>{isNew(item) && <strong>New · </strong>}{item.text} {item.support && <a className="text-link" href="/customer?section=support">View support →</a>} {item.order && <a className="text-link" href="/orders">View orders →</a>}</p>)}
-      {unread > 0 && <button className="primary-btn" onClick={markRead}>Mark all as read</button>}
+    {panel && section === 'Notifications' && <section className="desk-alerts">
+      {incomplete && <p role="alert">Some updates are unavailable. Refresh to try again.</p>}
+      {unread>0 && <button className="primary-btn" onClick={markRead}>Mark all as read</button>}
+      {rows===undefined ? <p>Loading activity…</p> : !rows ? <p>Unable to read activity.</p> : !rows.length ?
+        !incomplete && <p>Order, reservation and service updates will appear here.</p> :
+        rows.map(item=>live ? <button key={item.key} className={'update-row'+(isNew(item)?' unread':'')} onClick={()=>change(item.section)}>
+          <strong>{isNew(item)?'New · ':''}{item.section==='Requests'?'Vehicle requests':item.section}<ArrowUpRight size={17}/></strong>
+          <span>{item.text}</span><small>{wat(item.date)} · {item.id.slice(0,10).toUpperCase()}</small>
+        </button> : <p key={item.key}>{isNew(item) && <strong>New · </strong>}{item.text}</p>)}
       <span role="status">{error}</span>
     </section>}
   </>

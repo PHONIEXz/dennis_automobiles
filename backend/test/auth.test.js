@@ -107,3 +107,38 @@ test('authenticated API',async t=>{
     assert.throws(()=>mailer({NODE_ENV:'production',LOCAL_AUTH_OUTBOX:'1'}))
   })
 })
+
+test('owner browser session survives refresh, rejects cross-site use and ends on logout',async t=>{
+  const dir=await mkdtemp(join(tmpdir(),'owner-browser-'))
+  const config={url:'file:'+join(dir,'db')}
+  const sql=createClient(config)
+  await migrate(sql)
+  const db=connect(config)
+  const password='owner browser example password'
+  const owner=ownerConfig({OWNER_EMAIL:'owner@example.org',OWNER_PASSWORD_HASH:await hashPassword(password),
+    OWNER_TOTP_SECRET:new Secret({size:20}).base32})
+  const server=createApp(db,undefined,{owner,ownerOnly:true}).listen(0,'127.0.0.1')
+  t.after(async()=>{server.close();sql.close();await db.$disconnect();await rm(dir,{recursive:true,force:true})})
+  await once(server,'listening')
+  const base='http://127.0.0.1:'+server.address().port+'/api/v1/auth/'
+  const headers={'Content-Type':'application/json','X-Owner-UI':'browser'}
+  const login=await fetch(base+'owner/login',{method:'POST',headers,body:JSON.stringify({email:owner.id,password,otp:owner.otp.generate()})})
+  assert.equal(login.status,200)
+  assert.equal((await login.json()).token,undefined)
+  const cookie=login.headers.get('set-cookie')
+  for(const flag of ['__Host-dennis-owner=','Secure','HttpOnly','SameSite=Strict','Path=/']) assert.ok(cookie.includes(flag))
+  assert.doesNotMatch(cookie,/Expires|Max-Age/)
+  headers.cookie=cookie.split(';')[0]
+  const check=async h=>(await fetch(base+'owner/session',{headers:h})).status
+  assert.equal(await check(headers),200)
+  assert.equal(await check(headers),200)
+  const before=await db.loginSession.findFirst()
+  assert.equal(await check({...headers,'X-Owner-Check':'passive'}),200)
+  assert.equal(+(await db.loginSession.findFirst()).expiresAt,+before.expiresAt)
+  assert.equal(await check({cookie:headers.cookie}),401)
+  assert.equal(await check({...headers,'Sec-Fetch-Site':'cross-site'}),403)
+  const logout=await fetch(base+'logout',{method:'POST',headers,body:'{}'})
+  assert.equal(logout.status,204)
+  assert.match(logout.headers.get('set-cookie'),/__Host-dennis-owner=;/)
+  assert.equal(await check(headers),401)
+})

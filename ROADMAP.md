@@ -281,3 +281,8 @@ Compare two sample vehicles side by side, including the naira price difference. 
 - [x] The sole owner can review successful MFA sign-ins, explicit sign-outs and changes to inventory, purchase eligibility, enquiries, inspections, sourcing, orders, reservations, fulfilment, settings and support. The activity log starts at deployment and records actions and references in the same transaction as the change. No API edits or deletes log entries. Customer messages, contact values and credentials are excluded.
 - [x] Business settings publish the support email, Nigerian phone and WhatsApp numbers, address and opening hours on the storefront and customer support page. The public email defaults to the existing support inbox. Owner credentials and authentication email delivery are independent.
 - [x] Customers can open private support threads, reply, resolve and reopen. The owner inbox filters by status. The overview counts requests awaiting a dealership reply. Dashboard notifications show the latest status for up to 30 recent threads. No outbound messaging service or payment workflow added.
+
+### Owner access and customer dashboard navigation
+
+- [x] Restore MFA-authenticated owner sessions across refreshes and tabs with a browser-session cookie. Preserve the current owner section. Explicit sign-out revokes the session, and the server enforces a 12-hour inactivity limit.
+- [x] Group customer navigation by vehicles, dealership and purchases. Show current order and reservation details, inspection and support shortcuts, and labelled samples. Notifications open the related section. Browser history and section URLs work together. A service failure no longer hides unrelated updates.
