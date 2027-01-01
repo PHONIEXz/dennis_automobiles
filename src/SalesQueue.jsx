@@ -32,6 +32,20 @@ export default function SalesQueue({kind,api=customerApi,owner=false,renderOrder
     const timer=setTimeout(()=>load(),60000)
     return ()=>clearTimeout(timer)
   },[data])
+  async function download(id) {
+    setError('')
+    try {
+      const response=await fetch('/api/v1/orders/'+id+'/confirmation',{headers:{'X-Catalogue':'browser'},cache:'no-store'})
+      if (!response.ok || !response.headers.get('content-type')?.includes('application/pdf')) throw Error()
+      const link=document.createElement('a')
+      link.href=URL.createObjectURL(await response.blob())
+      link.download='Dennis-order-'+id.slice(0,10).toUpperCase()+'.pdf'
+      document.body.append(link)
+      link.click()
+      link.remove()
+      setTimeout(()=>URL.revokeObjectURL(link.href),60000)
+    } catch {setError('Confirmation unavailable. Refresh your orders and try again.')}
+  }
   function button(row,action,label,detail='') {
     return <button disabled={busy} onClick={()=>{
       if (window.confirm(label+' · '+row.title+'? '+detail)) load(page,filter,row,action)
@@ -60,6 +74,8 @@ export default function SalesQueue({kind,api=customerApi,owner=false,renderOrder
         {owner && <p>{row.customer.name}{row.customer.email && " · "+row.customer.email}</p>}
         <p>{row.phone}</p>
         <p>{hold ? row.days+' day(s) from approval' : [row.method,row.address,row.state].filter(Boolean).join(' · ')}</p>
+        {!hold && !owner && ['APPROVED','COMPLETED'].includes(row.status) &&
+          <button onClick={()=>download(row.id)}>Download confirmation (PDF)</button>}
         {!hold && <Fulfilment row={row} owner={owner} busy={busy} send={data=>load(page,filter,row,data)}
           complete={button(row,'complete','Complete handover','This marks the vehicle sold.')}/>}
         {row.status==='PENDING' && <>

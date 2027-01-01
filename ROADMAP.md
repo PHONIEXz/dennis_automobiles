@@ -253,7 +253,8 @@ Compare two sample vehicles side by side, including the naira price difference. 
 - [x] Customer confirmed Google sign-in. Profiles and favourites use authenticated storage. The private preview keeps its own browser data. Existing browser-only saves are not imported.
 - [x] Owner customer directory with enquiry, inspection and sourcing counts. Read-only, MFA protected. Street addresses and favourites remain private.
 - [x] Customer overview and notifications show current service records. Simulated checkout and reservations are confined to the preview. Sample vehicles remain labelled.
-- [ ] Persist read receipts and browsing history across devices, implement account deletion and agree contact retention. Verify backup restoration before launch.
+- [x] Sync the last eight vehicle views across devices, manage sessions and passwords, verify deletion by email and download approved or completed order confirmations.
+- [ ] Finish cross-device read receipts for non-order activity, agree contact retention and verify backup restoration before launch.
 
 ### Milestone 07 · Orders and reservations
 - [x] Signed-in customers can request garage collection or home delivery for published, available owner inventory. Samples remain browse-only for sales. Customers can review statuses and cancel pending requests.

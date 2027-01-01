@@ -10,6 +10,7 @@ export function customerRoute(path,method) {
   if (path==='business' || path==='support/updates') return method==='GET'
   if (path==='support') return ['GET','POST'].includes(method)
   if (/^support\/[a-f0-9]{64}$/.test(path)) return method==='PATCH'
+  if (/^orders\/[a-f0-9]{64}\/confirmation$/.test(path)) return method==='GET'
   if (path==='auth/security') return method==='GET'
   if (path==='auth/deletion-code' || path==='auth/delete-account' || path==='auth/password' || path==='auth/logout-others') return method==='POST'
   if (path==='listing-view') return method==='POST'

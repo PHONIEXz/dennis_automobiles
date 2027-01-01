@@ -64,6 +64,16 @@ export function sales(db,access,ownerOnly,kind) {
       orderBy:[{updatedAt:'desc'},{id:'asc'}],skip:(page-1)*20,take:21})
     res.json({items:rows.slice(0,20).map(present),page,hasMore:rows.length>20})
   })
+  if (!hold && !ownerOnly) api.get('/:id/confirmation',async (req,res)=>{
+    if (res.locals.owner) return fail(res,403,'Customer required')
+    const row=await db.saleRequest.findFirst({where:{...res.locals.scope,id:req.params.id,
+      status:{in:['APPROVED','COMPLETED']},approvedAt:{not:null}},
+      include:{customer:{select:{name:true}},events:{orderBy:{id:'desc'}}}})
+    if (!row) return fail(res,404,'Confirmation unavailable.')
+    const {confirmation}=await import('./confirmation.js')
+    const pdf=await confirmation(row)
+    res.attachment('Dennis-order-'+row.id.slice(0,10).toUpperCase()+'.pdf').send(pdf)
+  })
   api.post('/',async (req,res)=>{
     const {customerId} = res.locals.scope
     if (!customerId) return fail(res,403,'Customer required')
