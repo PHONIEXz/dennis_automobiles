@@ -25,3 +25,6 @@
 .gallery-failure {display:grid;place-content:center;gap:12px;aspect-ratio:508/336;background:#e3f1f0;border-radius:12px}
 .gallery-failure button,.car-views [role=status] {padding:12px;background:#135841;color:white;border-radius:12px}
 .car-views [role=status] {position:absolute;left:50%;top:50%;transform:translate(-50%,-50%)}
+.vehicle-image-wrap .open-photo {display:block;width:100%;height:100%;padding:0;border:0}
+.vehicle-image-wrap .open-photo:focus-visible {outline:3px solid #118458;outline-offset:-4px}
+.vehicle-image-wrap .condition-tag {pointer-events:none}

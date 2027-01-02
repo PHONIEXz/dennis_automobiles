@@ -8,7 +8,7 @@ const db = connect(settings(process.env))
 try {
   await db.$transaction(async tx => {
     await tx.customer.upsert({where:{id:"local-buyer"},update:{},create:{id:"local-buyer",name:"Tomi",email:"tomi@example.com"}})
-    for (const car of stock) {
+    for (const car of stock.filter(item=>!item.photo)) {
       const id = String(car.id)
       await tx.vehicle.upsert({
         where:{id}, update:{},

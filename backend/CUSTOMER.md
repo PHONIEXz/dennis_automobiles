@@ -13,4 +13,4 @@ For a read-only readiness run, use a one-deployment build command of `node backe
 
 ## Temporary sample catalogue
 
-VITE_INVENTORY=accounts enables the same real customer API and session checks as live mode. Published vehicles appear alongside the nine static examples. Example enquiries include a reference in the message without a database vehicle ID. Only published vehicles support real inspections. Switch to live and redeploy to remove static examples. The private owner preview stays separate.
+VITE_INVENTORY=accounts enables the same real customer API and session checks as live mode. Published vehicles appear alongside the twelve static examples. Example enquiries include a reference in the message without a database vehicle ID. Only published vehicles support real inspections. Switch to live and redeploy to remove static examples. The private owner preview stays separate.

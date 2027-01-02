@@ -13,7 +13,7 @@ const profile = z.strictObject({
   state:z.enum(['','Lagos','Oyo','Ogun'])
 })
 const change = z.strictObject({
-  listing:z.union([z.number().int().min(1).max(9),z.string().regex(/^[\w-]{1,100}$/)]),
+  listing:z.union([z.number().int().min(1).max(12),z.string().regex(/^[\w-]{1,100}$/)]),
   saved:z.boolean()
 })
 const denied = res=>res.status(403).json({error:'Account access denied'})

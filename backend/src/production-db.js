@@ -6,7 +6,7 @@ export async function provision(client) {
   const reference = createClient({url:'file::memory:'})
   const schema = async db=>(await db.execute("SELECT type,name,sql FROM sqlite_master WHERE name NOT LIKE 'sqlite_%' ORDER BY type,name")).rows.map(r=>[r.type,r.name,r.sql])
   try {
-    const scripts = await Promise.all(['0001_foundation','0002_auth','0003_catalogue','0004_accounts','0005_sales','0006_fulfilment','0007_views','0008_operations','0009_recent','0010_receipts','0011_replies','0012_samples','0013_handover','0014_delivery'].map(name=>
+    const scripts = await Promise.all(['0001_foundation','0002_auth','0003_catalogue','0004_accounts','0005_sales','0006_fulfilment','0007_views','0008_operations','0009_recent','0010_receipts','0011_replies','0012_samples','0013_handover','0014_delivery','0015_reference_photos'].map(name=>
       readFile(new URL('../prisma/migrations/'+name+'/migration.sql',import.meta.url),'utf8')))
     const existing = await schema(client)
     let start = existing.length ? -1 : 0

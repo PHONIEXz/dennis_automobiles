@@ -1,3 +1,4 @@
+import { photos } from '../data/photos'
 import { featuredCars } from '../featured'
 import GoogleLogin from './GoogleLogin'
 import { live,profile,request,business } from '../inventory'
@@ -81,29 +82,23 @@ export function Access({ signup = false, destination = '/home' }) {
   </main>
 }
 
-const photos = {
-  1: {file:'gle.jpg', model:'2019 Mercedes-Benz GLE 450', author:'Vauxford', license:'4.0', source:'https://commons.wikimedia.org/wiki/File:2019_Mercedes-Benz_GLE_450_AMG_Line_Premium%2B_4MATIC_3.0_Front.jpg'},
-  2: {file:'camry.jpg', model:'2022 Toyota Camry Hybrid XLE', author:'Elise240SX', license:'4.0', source:'https://commons.wikimedia.org/wiki/File:2022_Toyota_Camry_Hybrid_XLE_in_Midnight_Black_Metallic%2C_Front_Right%2C_12-25-2021.jpg'},
-  3: {file:'sport.jpg', model:'2020 Range Rover Sport SVR', author:'Mr.choppers', license:'3.0', source:'https://commons.wikimedia.org/wiki/File:2020_Range_Rover_Sport_SVR_in_Verbier_Silver%2C_front_right.jpg'}
-}
-
 export function Featured() {
   const cards=featuredCars(vehicles,photos)
   return <section id="inventory" className="section-pad guest-cars">
-    <h2>Featured vehicles</h2>
-    <p>Explore our selection of SUVs and saloons. Sign in to see prices and full specifications.</p>
+    <div className="eyebrow">THE COLLECTION</div><h2>Featured vehicles</h2>
+    <p>Sign in to compare prices, save favourites and see vehicle details.</p>
     <div className="vehicle-grid">
       {cards.map(car =>
         <a key={car.id} className="vehicle-card" href={'/login?next=/vehicles/' + car.id}>
-          <div className="vehicle-image-wrap"><img src={car.managed ? car.image : '/featured/'+photos[car.id].file} alt={car.managed ? car.name : photos[car.id].model+' reference photo'} loading="lazy" /></div>
+          <div className="vehicle-image-wrap"><img src={car.image} alt={car.managed ? car.name : photos[car.id].model+' reference photo'} loading="lazy" /></div>
           <div className="vehicle-card-body">
             <small>{!car.managed && 'Sample · '}{car.location} · {car.condition}</small>
-            <h3>{car.year} {car.name} ↗</h3>
+            <h3>{car.year} {car.name} <ArrowUpRight size={20}/></h3>
           </div>
         </a>)}
     </div>
     {live && !cards.length && <p>No vehicles are available right now.</p>}
-    {cards.some(car=>!car.managed) && <div className="featured-note">Sample listings · Reference photos may differ in year and trim.
+    {cards.some(car=>!car.managed) && <div className="featured-note">Sample listings · Photos show example vehicles.
       <details>
         <summary>Photo credits</summary>
         {Object.values(photos).map(photo=><div key={photo.file}>
@@ -118,11 +113,11 @@ export function Featured() {
 export function MemberWelcome({ name }) {
   return <section className="member-welcome">
     <div className="eyebrow">Lagos · Oyo · Ogun</div>
-    <h1>Welcome, {name}</h1>
-    <p>Find your next car or check your orders, reservations and inspections.</p>
+    <h1>Welcome, <em>{name}</em></h1>
+    <p>Explore the collection or check your orders and inspections.</p>
     <nav className="welcome-actions" aria-label="Customer shortcuts">
-      <a className="primary-btn" href="/catalogue"><CarFront size={18} /> Full Catalogue</a>
-      <a className="dashboard-link" href="/customer"><LayoutDashboard size={18} /> Customer Dashboard</a>
+      <a className="primary-btn" href="/catalogue"><CarFront size={18} /> Full catalogue</a>
+      <a className="dashboard-link" href="/customer"><LayoutDashboard size={18} /> My dashboard</a>
     </nav>
   </section>
 }

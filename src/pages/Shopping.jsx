@@ -105,7 +105,7 @@ export function Catalogue() {
   const requestLink = '/request-vehicle?' + suffix
   return <Shell catalogue>
     <div className="shop-intro">
-      <div><p>Lagos · Oyo · Ogun · AI illustrations</p><h1>Vehicle catalogue</h1></div>
+      <div><p>Lagos · Oyo · Ogun</p><h1>Vehicle catalogue</h1></div>
       <a className="light-btn" href={requestLink}>Request a Vehicle <ArrowUpRight size={17} /></a>
     </div>
     <div className="shop-row">

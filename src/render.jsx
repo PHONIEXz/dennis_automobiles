@@ -3,6 +3,7 @@ import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App.jsx'
 import './styles.css'
+import './showcase.css'
 import { CustomerPage } from './pages/InternalPages.jsx'
 
 import { OrderPage, ComparePage, Catalogue, Listing, VehicleRequest } from './pages/Shopping.jsx'

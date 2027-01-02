@@ -1,8 +1,11 @@
+import Showroom from './components/Showroom'
+import { featuredCars } from './featured'
+import { photos } from './data/photos'
 import {business,whatsapp} from './inventory'
 import Filters from './components/Filters'
 import { customer, Featured, MemberWelcome } from './pages/Access'
-import { useMemo, useState } from 'react'
-import { ArrowDown, ArrowRight, ArrowUpRight, ShieldCheck, MapPin, CarFront, Headset, Search, SlidersHorizontal, CheckCircle2 } from 'lucide-react'
+import { Fragment, useMemo, useState } from 'react'
+import { ArrowDown, ArrowRight, ArrowUpRight, MapPin, CarFront, Headset, SlidersHorizontal, CheckCircle2 } from 'lucide-react'
 import Header from './components/Header'
 import VehicleCard from './components/VehicleCard'
 import VehicleModal from './components/VehicleModal'
@@ -25,6 +28,7 @@ const collections = ['All vehicles', 'Brand New', 'Foreign Used', 'Locally Used'
 
 export default function App() {
   const member = customer()
+  const highlights = useMemo(()=>featuredCars(vehicles, photos),[])
   const [menuOpen, setMenuOpen] = useState(false)
   const [search, setSearch] = useState('')
   const [condition, setCondition] = useState('All vehicles')
@@ -40,7 +44,8 @@ export default function App() {
 
   const filtered = useMemo(() => {
     const terms = search.toLowerCase().trim().split(/\s+/).filter(Boolean)
-    let result = vehicles.filter(v => {
+    const ordered = sort==='featured' ? [...highlights,...vehicles.filter(car=>!highlights.includes(car))] : vehicles
+    let result = ordered.filter(v => {
       const aliases = {
         'Foreign Used': 'Tokunbo',
         'Locally Used': 'Nigerian Used',
@@ -57,7 +62,7 @@ export default function App() {
     if (sort === 'price-high') result = [...result].sort((a,b) => b.price-a.price)
     if (sort === 'newest') result = [...result].sort((a,b) => b.year-a.year)
     return result
-  }, [search, condition, type, location, budget, sort])
+  }, [search, condition, type, location, budget, sort, highlights])
 
   const previewSize = condition === 'All vehicles' ? 3 : 2
   const browseParams = new URLSearchParams({
@@ -65,6 +70,7 @@ export default function App() {
     condition: condition === 'All vehicles' ? '' : condition,
     sort: {'price-low':'Lowest price','price-high':'Highest price',newest:'Newest model'}[sort] || ''
   })
+  const showFeatured = highlights.length>0 && filtered.length===vehicles.length && sort==="featured"
   const visibleVehicles = expanded ? filtered : filtered.slice(0, previewSize)
 
   function resetFilters() {
@@ -83,42 +89,11 @@ export default function App() {
   return (
     <>
       <Header menuOpen={menuOpen} setMenuOpen={setMenuOpen} member={member} />
-      <main>
-        {member ? <MemberWelcome name={member.name} /> : <>
-        <section className="hero" id="home">
-          <div className="hero-copy">
-            <div className="eyebrow hero-eyebrow"><span /> A BETTER WAY TO FIND YOUR NEXT CAR</div>
-            <h1>Good cars.<br /><em>Clear choices.</em></h1>
-            <p className="hero-lead">Browse brand-new and used vehicles in Lagos, Oyo and Ogun. Search by model or filter by state and budget.</p>
-            <div className="hero-actions">
-              <a className="primary-btn" href="#inventory">Explore vehicles <ArrowUpRight size={17} /></a>
-              <a className="text-link" href="#about">Discover our approach <ArrowRight size={16} /></a>
-            </div>
-            <div className="hero-proof">
-              <div className="proof-icon"><ShieldCheck size={19} /></div>
-              <div><strong>A more considered experience</strong><span>Helpful guidance from first look to handover.</span></div>
-            </div>
-          </div>
-          <div className="hero-visual">
-            <img src="https://images.unsplash.com/photo-1492144534655-ae79c964c9d7?auto=format&fit=crop&w=1440&q=78" alt="Premium car photographed on a road" />
-            <div className="hero-image-caption"><span>THE RIGHT DRIVE STARTS HERE</span><span>01 / 03</span></div>
-            <div className="hero-side-note">DRIVE WITH CONFIDENCE</div>
-          </div>
-          <a href="#inventory" className="scroll-cue"><ArrowDown size={16} /> SCROLL TO EXPLORE</a>
-        </section>
-
-        <section className="trust-strip">
-          <div><span className="trust-number">01</span><strong>Thoughtful selection</strong><small>Vehicles worth considering</small></div>
-          <div><span className="trust-number">02</span><strong>Clear information</strong><small>Details that help you decide</small></div>
-          <div><span className="trust-number">03</span><strong>Personal assistance</strong><small>Support when you need it</small></div>
-        </section>
-
-        </>}
+      <main className="showcase">
+        {member ? <MemberWelcome name={member.name} /> : <Showroom />}
         {member ? <section className="inventory section-pad" id="inventory">
-          <div className="section-heading">
-            <div><div className="eyebrow">VEHICLE COLLECTIONS</div><h2>Find your kind<br />of <em>drive.</em></h2></div>
-            <p>Compare asking prices in naira and filter by condition, body type or state.</p>
-          </div>
+          <div className="collection-intro">
+            <div><div className="eyebrow">THE COLLECTION</div><h2>{showFeatured?'Featured vehicles': 'Browse vehicles'}</h2></div>
           <Filters value={search} onSearch={value => { setSearch(value); setExpanded(false) }}
             count={[condition !== 'All vehicles', type !== 'All types', location, budget, sort !== 'featured'].filter(Boolean).length}
             reset={() => { resetFilters(); setSearch(search); setSort('featured') }}>
@@ -141,9 +116,12 @@ export default function App() {
               </select>
               <a className="text-link" href={'/catalogue?browse=1&' + browseParams}>Collections &amp; advanced filters →</a>
           </Filters>
+          </div>
           <div className="inventory-count" role="status">Showing {visibleVehicles.length} of {filtered.length} vehicles</div>
           {filtered.length ? <div className="vehicle-grid" id="vehicle-results">
-            {visibleVehicles.map(vehicle => <VehicleCard key={vehicle.id} vehicle={vehicle} favourite={favourites.includes(vehicle.id)} onFavourite={toggleFavourite} onView={car => window.location.assign('/vehicles/' + car.id)} />)}
+            {visibleVehicles.map((vehicle,index) => <Fragment key={vehicle.id}>
+              {showFeatured && index===highlights.length && <h3 className="more-heading">More vehicles</h3>}
+              <VehicleCard vehicle={vehicle} favourite={favourites.includes(vehicle.id)} onFavourite={toggleFavourite} onView={car => window.location.assign('/vehicles/' + car.id)} /></Fragment>)}
           </div> : <div className="empty-state"><SlidersHorizontal size={26} />{vehicles.length ? <><h3>No matching vehicles</h3><p>Try changing your search or filters.</p><button className="text-link" onClick={resetFilters}>Clear filters <ArrowRight size={16}/></button></> : <><h3>No vehicles listed yet</h3><p>Request a vehicle below and we’ll help you find one.</p></>}</div>}
           {filtered.length > previewSize && (
             <div className="inventory-more">
@@ -165,16 +143,16 @@ export default function App() {
               condition: condition === 'All vehicles' ? '' : condition
             })}>Request a Vehicle <ArrowUpRight size={16} /></a>
           </div>
-          {vehicles.some(car=>!car.managed) && <div className="inventory-note">Vehicles labelled Sample are for illustration only. Contact us to source a similar vehicle.</div>}
+          {vehicles.some(car=>!car.managed) && <div className="inventory-note">Sample vehicles are for comparison only. Contact us to source a similar vehicle.</div>}
         </section>
 
         : <Featured />}
         <section className="about-section" id="about">
-          <div className="about-image"><img src="https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=960&q=75" loading="lazy" alt="Sleek vehicle detail" /><span>THE DETAILS MATTER.</span></div>
+          <div className="about-image"><img src="/porsche.jpg" loading="lazy" alt="Sleek vehicle detail" /><span>THE DETAILS MATTER.</span></div>
           <div className="about-copy">
             <div className="eyebrow">THE DENNIS APPROACH</div>
-            <h2>Buying a car should feel <em>straightforward.</em></h2>
-            <p>We believe the experience should be as considered as the vehicle itself. That means useful information, a clear conversation and support that respects your time.</p>
+            <h2>Buy with <em>confidence.</em></h2>
+            <p>Compare the details, ask about a car’s history and arrange an inspection before you decide.</p>
             <div className="about-points">
               <div><CheckCircle2 /><span><strong>Know what you're considering</strong><small>Explore key vehicle details before you make an enquiry.</small></span></div>
               <div><CheckCircle2 /><span><strong>Speak to a real person</strong><small>Get help with questions, availability and next steps.</small></span></div>

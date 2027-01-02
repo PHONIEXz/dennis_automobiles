@@ -115,6 +115,7 @@ test('managed inventory and private photo access',async t=>{
   await t.test('only owners can retire and restore samples without touching the single real car',async ()=>{
     const route=path+'/samples'
     const one={id:1,hidden:true}
+    await call(route,owner,400,{id:13,hidden:true},"PATCH")
     await call(route,buyer,403,one,'PATCH')
     await call(route,null,401,one,'PATCH')
     await call(route,owner,400,{id,hidden:true},'PATCH')
@@ -123,11 +124,11 @@ test('managed inventory and private photo access',async t=>{
     await call(route,owner,200,{id:'all',hidden:true},'PATCH')
     await db.$disconnect()
     const guest=await call(root+'/preview',null,200)
-    assert.equal(guest.hiddenSamples.length,9)
+    assert.equal(guest.hiddenSamples.length,12)
     assert.deepEqual(guest.items.map(car=>car.id),[id])
     assert.equal(objects.size,6)
-    await call(route,owner,200,{id:1,hidden:false},'PATCH')
-    assert.equal((await call(root,buyer,200)).hiddenSamples.length,8)
+    await call(route,owner,200,{id:12,hidden:false},'PATCH')
+    assert.equal((await call(root,buyer,200)).hiddenSamples.length,11)
     await call(route,owner,200,{id:'all',hidden:false},'PATCH')
     assert.deepEqual((await call(root,buyer,200)).hiddenSamples,[])
   })

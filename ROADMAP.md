@@ -299,7 +299,7 @@ Compare two sample vehicles side by side, including the naira price difference. 
 - [x] Group owner navigation by task. Separate viewing the latest five completed orders from manual verification of offline purchases and undo.
 
 ### Sample inventory handover
-- [x] Vehicle inventory displays reference and uploaded cars in one grid. Remove examples individually or all nine together and use Removed to restore them. Visibility is saved in Turso. The control affects only built-in examples and works with zero or one published vehicle. No code changes or redeployment required in accounts mode.
+- [x] Vehicle inventory displays reference and uploaded cars in one grid. Remove examples individually or all twelve together and use Removed to restore them. Visibility is saved in Turso. The control affects only built-in examples and works with zero or one published vehicle. No code changes or redeployment required in accounts mode.
 
 ### Handover and policies
 - [x] Display six selectable views and specifications in the main inventory. Use Business settings to manage the public contact email and authorise a client handover. See [handover instructions](backend/OPERATIONS.md).
@@ -310,3 +310,7 @@ Compare two sample vehicles side by side, including the naira price difference. 
 - [x] Add and edit vehicles through Basics, Features, History, Photos and Review. Save private drafts and require six photos before publishing.
 - [x] Keep optional phone, WhatsApp, hours, address and delivery information hidden until entered in Business settings. Publish collection and delivery instructions in the footer and service terms.
 - [ ] Client to enter approved business information and replace reference listings. Keep current Vercel addresses until domain approval.
+
+### Storefront and featured photography
+- [x] Lead both homepages with the same available inventory and photographed examples in matching order. IDs 10–12 each have one credited reference photo. IDs 1–9 retain six illustrated views. Owner uploads still need six views to publish.
+- [x] Extend removal, restoration, saved vehicles and recent views to twelve examples. Keep existing hidden IDs during the database upgrade.

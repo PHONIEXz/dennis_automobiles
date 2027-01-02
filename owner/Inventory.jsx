@@ -97,7 +97,7 @@ function Workspace({session,changed,accept}) {
     setHiddenSamples(result.hiddenSamples || [])
   }
   function manageSample(id,hidden) {
-    const label=id==='all'?'all nine illustrations':listings.find(car=>car.id===id).name
+    const label=id==='all'?'all built-in listings':listings.find(car=>car.id===id).name
     if (!confirm((hidden?'Remove '+label+' from':'Restore '+label+' to')+' the customer website? Your uploaded vehicles will stay unchanged.')) return
     run(async ()=>{
       const result=await api(path+'/samples','PATCH',{id,hidden})
@@ -162,11 +162,11 @@ function Workspace({session,changed,accept}) {
         <button disabled={busy} onClick={()=>run(reload)}>Refresh</button>
         <a href="https://dennisautomobiles.vercel.app/" target="_blank" rel="noopener noreferrer">View customer website ↗</a>
         {rows && <button disabled={busy} aria-pressed={removed} onClick={()=>showRemoved(!removed)}>{removed?'Back to inventory':'Removed ('+hiddenSamples.length+')'}</button>}
-        {rows && (removed ? <button disabled={busy || !hiddenSamples.length} onClick={()=>manageSample('all',false)}>Restore all illustrations</button> :
-          hiddenSamples.length<listings.length && <button disabled={busy} onClick={()=>manageSample('all',true)}>Remove all illustrations</button>)}
+        {rows && (removed ? <button disabled={busy || !hiddenSamples.length} onClick={()=>manageSample('all',false)}>Restore all built-in listings</button> :
+          hiddenSamples.length<listings.length && <button disabled={busy} onClick={()=>manageSample('all',true)}>Remove all built-in listings</button>)}
       </div>
       {rows && (removed ? !hiddenSamples.length : !rows.length && hiddenSamples.length===listings.length) &&
-        <div className="vacant"><Icon/><h2>{removed?'No removed illustrations':'No vehicles yet'}</h2></div>}
+        <div className="vacant"><Icon/><h2>{removed?'No removed built-in listings':'No vehicles yet'}</h2></div>}
       <div className="managed-grid">{!removed && rows?.map(car=><article key={car.id}>
         {car.image && <img className="stock-photo" alt={car.name} src={car.image}/>}
         <h3>{car.year} {car.name}</h3>

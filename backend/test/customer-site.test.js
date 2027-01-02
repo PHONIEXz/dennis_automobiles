@@ -85,6 +85,8 @@ test('customer origin, browser sessions, Google binding and email recovery',asyn
   const details = {name:'Ayo',phone:'08012345678',address:'Lekki',state:'Lagos'}
   await call('account/profile',400,{...details,email:'changed@example.com'},account.cookie)
   await call('account/profile',200,details,account.cookie)
+  await call("account/favourites",200,{listing:12,saved:true},account.cookie)
+  await call("account/favourites",200,{listing:12,saved:false},account.cookie)
   const favourite = {listing:2,saved:true}
   await call('account/favourites',404,{listing:'unknown',saved:true},account.cookie)
   await call('account/favourites',200,favourite,account.cookie)

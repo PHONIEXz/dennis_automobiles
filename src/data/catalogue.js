@@ -2,6 +2,9 @@ import { vehicles } from './vehicles.js'
 
 // Illustrative towns and curated groups for the sample listings only.
 const samples = {
+  10: ['Lekki','Executive','Luxury'],
+  11: ['Ibadan','Family cars','Fuel-efficient'],
+  12: ['Ikeja','Luxury'],
   1: ['Lekki', 'Recent arrivals', 'Executive', 'Luxury'],
   2: ['Ibadan', 'Family cars', 'Executive', 'Fuel-efficient'],
   3: ['Ikeja', 'Luxury'],

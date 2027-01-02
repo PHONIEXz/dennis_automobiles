@@ -1,0 +1,178 @@
+/* Public and customer home */
+.showcase,.site-header,.showcase + .site-footer {
+  --charcoal:#091f2e; --green:#006c51; --leaf:#007e59; --paper:#f5f9fa;
+  --muted:#486071; --line:#d5e3e6; --surface:white; --lime:#bbfa54;
+  --gutter:max(6vw,(100vw - 1320px)/2);
+  background:var(--paper); color:var(--charcoal);
+}
+.site-header {padding-inline:var(--gutter);height:82px;background:#fff}
+.site-header .nav a {font-size:14px;color:#1c3541}
+.site-header .nav a:hover {color:var(--leaf)}
+.site-header .primary-btn,.showcase .primary-btn,.showcase .light-btn,.site-footer .primary-btn {
+  border-radius:12px;font-size:15px;font-weight:700;padding:14px 21px
+}
+.showcase section[id] {scroll-margin-top:82px}
+.showcase .eyebrow {
+  display:flex;align-items:center;gap:14px;text-transform:uppercase;letter-spacing:.18em;
+  font-weight:800;font-size:12px;color:var(--green)
+}
+.showcase .eyebrow:before {
+  content:"";display:block;width:6px;height:15px;transform:skew(-24deg);background:currentColor;
+  box-shadow:9px 0 currentColor;margin:0 10px 0 3px
+}
+.showroom,.showcase .member-welcome {
+  position:relative;isolation:isolate;overflow:hidden;background:#071724;color:white;
+  padding:clamp(76px,7vw,120px) var(--gutter);
+}
+.showroom-image,.showcase .member-welcome:before {
+  content:"";position:absolute;inset:0 0 0 29%;z-index:-2;
+  mask-image:linear-gradient(90deg,transparent,#000 43%)
+}
+.showroom-image img {width:100%;height:100%;object-fit:cover;object-position:62% 56%}
+.showroom-image[data-scene="0"] img {object-position:80% 54%}
+.showroom:after,.showcase .member-welcome:after {
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:linear-gradient(90deg,#071724 15%,#071724bf 36%,transparent 72%),linear-gradient(0deg,#020f1fe0,transparent 33%),linear-gradient(120deg,#00656c4a,transparent 75%)
+}
+.showroom .eyebrow,.showcase .member-welcome .eyebrow,.showcase .cta-section .eyebrow {color:var(--lime)}
+.showroom h1,.showcase .member-welcome h1 {
+  font:800 clamp(54px,6.35vw,104px)/1.04 Manrope,sans-serif;letter-spacing:-.055em;
+  margin:26px 0 20px;color:white
+}
+.showroom h1 em,.showcase .member-welcome em {font:italic 1.04em/1 Georgia,serif;color:var(--lime);letter-spacing:-.045em}
+.showroom-copy p,.showcase .member-welcome p {font-size:17px;line-height:1.65;color:#e1eef2;max-width:min(425px,41vw)}
+.showcase :is(.showroom,.member-welcome) .primary-btn,.showcase .light-btn {background:var(--lime);border:0;color:#09251f}
+.showcase :is(.showroom,.member-welcome) .primary-btn:hover,.showcase .light-btn:hover {background:#dcff97}
+.showroom .text-link {color:white;font-size:15px}
+.scene-controls {display:flex;gap:9px;align-items:center;position:absolute;bottom:30px;right:var(--gutter)}
+.scene-controls span {font-size:13px;font-weight:600;margin-right:9px;text-shadow:0 1px 4px black}
+.scene-controls button {display:grid;place-items:center;width:44px;height:44px;border:1px solid #ffffff88;border-radius:50%;background:#081b2e66}
+.scene-controls button:hover {background:white;color:var(--charcoal)}
+.quick-links {display:grid;grid-template-columns:repeat(3,1fr);background:white;padding:25px var(--gutter);border-bottom:1px solid var(--line)}
+.quick-links a {display:flex;align-items:center;justify-content:center;gap:16px;font-weight:750;font-size:16px}
+.quick-links a+a {border-left:1px solid var(--line)}
+.quick-links small {display:block;font-weight:500;color:var(--muted);font-size:14px;margin-top:2px}
+.quick-links svg {width:48px;height:48px;padding:12px;border-radius:15px;background:#cbfae3;color:#00624b}
+.quick-links a:nth-child(2) svg {background:#dde7ff;color:#204ec7}
+.quick-links a:last-child svg {background:#ffe4c7;color:#ab4500}
+.quick-links a:hover {color:var(--leaf)}
+.showcase .member-welcome {padding-block:clamp(52px,5vw,88px)}
+.showcase .member-welcome:before {background:url('/showroom.webp') center 59%/cover;left:39%}
+.showcase .member-welcome h1 {max-width:56%;font-size:clamp(46px,4.8vw,80px)}
+.showcase .member-welcome .dashboard-link {border:1px solid #ffffff77;background:#0c2538b3;color:white}
+.showcase .member-welcome .dashboard-link:hover {background:#173c51}
+.showcase .section-pad {padding:clamp(54px,5vw,95px) var(--gutter)}
+.showcase :is(.guest-cars,.inventory) {background:var(--paper)}
+.collection-intro {display:flex;justify-content:space-between;align-items:start;gap:20px}
+.collection-intro .filter-bar {width:44%;margin:16px 0 0}
+.showcase .filter-line button {background:var(--green);color:white}
+.showcase .filter-line button[aria-expanded=true] {background:var(--charcoal)}
+.showcase :is(.collection-intro,.guest-cars) h2 {font:800 clamp(32px,3.5vw,56px)/1.12 Manrope,sans-serif;letter-spacing:-.05em;margin-top:12px}
+.showcase .inventory-count {font-size:14px;margin:12px 0 24px}
+.showcase .vehicle-grid {grid-template-columns:repeat(3,minmax(0,1fr))}
+.showcase .vehicle-card {display:flex;flex-direction:column;border-radius:20px;background:white;box-shadow:0 6px 22px #0d314608}
+.showcase .vehicle-card:hover {box-shadow:0 15px 27px #12374a18}
+.showcase .vehicle-image-wrap {height:auto;aspect-ratio:2.04}
+.showcase .vehicle-image-wrap img[src$="sport.jpg"] {object-position:center 64%}
+.showcase .vehicle-card-body {display:flex;flex-direction:column;flex:1;padding:20px}
+.showcase .vehicle-card h3 {font:800 clamp(18px,1.45vw,24px)/1.25 Manrope,sans-serif}
+.showcase .vehicle-card h3 button {font:inherit;text-align:left}
+.showcase .guest-cars h3 {display:flex;justify-content:space-between;gap:6px;margin-bottom:0}
+.showcase .guest-cars h3 svg {color:var(--green);flex:none}
+.showcase .vehicle-card small,.showcase .vehicle-meta,.showcase .vehicle-specs {font-size:14px}
+.showcase .vehicle-specs {margin-top:0;padding-bottom:14px}
+.showcase .vehicle-card-bottom strong {font:800 21px/1.3 'DM Sans',sans-serif}
+.showcase .round-arrow {background:#e0fae9;color:var(--green)}
+.showcase .condition-tag {font-size:12px}
+.more-heading {grid-column:1/-1;margin-top:28px;font-weight:800;font-size:28px;letter-spacing:-.04em}
+.showcase .about-section {background:#d2f7e5}
+.showcase .about-copy {padding:clamp(42px,5vw,85px) var(--gutter)}
+.showcase :is(.about-copy>p,.about-points strong,.section-heading p,.process-grid p,.cta-section p) {font-size:16px;line-height:1.6}
+.showcase .about-points small,.showcase .footer-bottom {font-size:14px}
+.showcase .process-section {background:white}
+.showcase .process-grid {gap:18px;border:none}
+.showcase .process-grid>div {background:#cff6df;padding:28px;border:none;border-radius:20px}
+.showcase .process-grid>div:nth-child(2) {background:#dfeaff;--green:#174dc4;--leaf:#174dc4}
+.showcase .process-grid>div:last-child {background:#ffe9d3;--green:#a94500;--leaf:#a94500}
+.showcase .process-grid span {float:right;font:bold 20px Manrope,sans-serif}
+.showcase .process-grid svg {margin:0 0 24px;width:32px;height:32px}
+.showcase .process-grid h3 {font-weight:800;font-size:23px}
+.showcase .process-grid p {max-width:none;color:#2a4251}
+.showcase .buyer-guide {background:#eff5f9}
+.showcase .buyer-questions details {border-radius:12px;border-left-width:1px}
+.showcase .buyer-questions summary {padding-block:20px;color:var(--charcoal)}
+.showcase .cta-section {background:radial-gradient(ellipse at bottom right,#006d62,transparent 68%),#071724}
+.showcase .cta-section .eyebrow {justify-content:center}
+.showcase .cta-section h2 em {color:var(--lime)}
+.showcase + .site-footer .footer-bottom {font-size:13px}
+@media(max-width:1100px){
+  .site-header .nav {gap:14px}
+  .site-header .nav a {font-size:12px}
+  .site-header,.showcase,.showcase + .site-footer {--gutter:4vw}
+  .showcase .vehicle-card-body {padding:15px}
+  .showcase .member-welcome .welcome-actions {max-width:50%}
+  .showcase .member-welcome .welcome-actions a {padding-inline:8px}
+}
+@media(max-width:920px){
+  .quick-links a {gap:8px;font-size:14px}
+  .quick-links small {font-size:12px}
+  .showcase .vehicle-grid {gap:12px}
+  .showcase .vehicle-card-bottom strong {font-size:17px}
+  .showcase .process-grid>div {padding:20px}
+}
+@media(max-width:768px){
+  .site-header,.showcase,.showcase + .site-footer {--gutter:5vw}
+  .site-header {height:70px}
+  .site-header .primary-btn {min-height:40px;padding:10px 15px}
+  .site-header .nav-open {background:white;align-items:stretch;gap:0}
+  .showroom,.showcase .member-welcome {padding:36px var(--gutter) clamp(235px,66vw,365px)}
+  .showroom-image,.showcase .member-welcome:before {inset:auto 0 0;height:clamp(250px,73vw,395px);mask-image:linear-gradient(transparent,#000 33%)}
+  .showroom:after,.showcase .member-welcome:after {background:linear-gradient(0deg,#041223e8,transparent 16%)}
+  .showroom-image[data-scene="0"] img {object-position:82% 60%}
+  .showcase .member-welcome:before {background-position:center 55%}
+  .showroom h1,.showcase .member-welcome h1 {max-width:100%;font-size:clamp(43px,12vw,64px);margin:18px 0}
+  .showcase .member-welcome h1 {font-size:clamp(36px,10vw,54px)}
+  .showcase :is(.showroom,.member-welcome) p {max-width:460px;font-size:15px!important}
+  .showcase .member-welcome .welcome-actions {max-width:430px;grid-template-columns:1fr 1fr;gap:8px}
+  .showcase .hero-actions {margin-top:20px;gap:16px}
+  .showcase .primary-btn {padding-inline:14px}
+  .scene-controls {bottom:14px}
+  .quick-links {padding:18px 0}
+  .quick-links a {flex-direction:column;text-align:center;padding:0 4px}
+  .quick-links small {display:none}
+  .quick-links svg {width:40px;height:40px;padding:9px}
+  .showcase .section-pad {padding-block:38px}
+  .collection-intro {display:block}
+  .collection-intro .filter-bar {width:100%;margin-top:20px}
+  .showcase .vehicle-grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+  .showcase .vehicle-card h3 button {font-size:19px!important}
+  .showcase .vehicle-card-bottom strong {font-size:20px!important}
+  .showcase :is(.guest-cars>p,.buyer-questions summary,.buyer-questions p,.about-copy>p,.process-grid p,.section-heading p,.cta-section p,.about-points strong) {font-size:15px!important}
+  .showcase :is(.section-heading h2,.about-copy h2,.cta-section h2) {font-size:clamp(34px,9vw,46px);letter-spacing:-.04em}
+  .showcase .process-grid,.showcase .about-section {grid-template-columns:1fr}
+  .showcase .about-image {min-height:62vw}
+  .showcase .process-grid svg {margin-bottom:12px}
+  .showcase .cta-section {padding-block:52px}
+}
+@media(max-width:620px){
+  .showcase .vehicle-grid {grid-template-columns:1fr}
+}
+@media(max-width:370px){
+  .site-header .brand-logo {width:74px}
+  .site-header .access-links {gap:6px}
+  .site-header .access-links a {max-width:90px}
+  .showcase .hero-actions {gap:10px}
+}
+.showcase .vehicle-image-wrap img[src^="/featured/"] {object-fit:cover}
+.showcase .vehicle-specs span,.showcase .inventory-note {font-size:14px}
+.showcase .vehicle-meta {flex-wrap:wrap}
+.showcase .vehicle-card h3 {overflow-wrap:anywhere}
+.showcase .vehicle-card h3 button:hover {color:var(--green)}
+.showcase .vehicle-card:hover .vehicle-image-wrap img {transform:none}
+.showcase .favourite-btn {height:40px;width:40px}
+@media(max-width:960px){
+  .site-header .nav {display:none;position:absolute;inset:100% 0 auto;padding:15px 20px;background:white;box-shadow:0 12px 24px #07172418}
+  .site-header .nav-open {display:flex;flex-direction:column;align-items:stretch;gap:0}
+  .site-header .nav a {padding:12px}
+  .site-header .menu-toggle {display:grid}
+}
