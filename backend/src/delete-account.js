@@ -65,8 +65,9 @@ export function deletion(api,db,deliver,throttle) {
       if (sales.length) {
         await tx.customer.upsert({where:{id:archiveId},create:{id:archiveId,email:'',name:'Deleted customer'},update:{}})
         await tx.orderEvent.deleteMany({where:{sale:where}})
+        await tx.orderMessage.deleteMany({where:{sale:where}})
         for (const {id,updatedAt} of sales) await tx.saleRequest.update({where:{id},
-          data:{customerId:archiveId,phone:'',address:null,state:null,updatedAt}})
+          data:{customerId:archiveId,intent:null,acceptedAt:null,policyVersion:null,whatsappConsent:false,phone:'',address:null,state:null,updatedAt}})
       }
       // Foreign keys cascade to sessions, profile, favourites, eligibility and recent views.
       await tx.customer.delete({where:{id:customerId}})

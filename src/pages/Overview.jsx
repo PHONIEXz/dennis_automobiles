@@ -11,7 +11,7 @@ function PurchaseCard({activity,change,hold=false}) {
   const rows=hold?activity?.holds:activity?.orders
   const row=rows?.find(item=>['PENDING','APPROVED'].includes(item.status)) || rows?.[0]
   const status=row?.status.toLowerCase()
-  const empty=hold?(customer().returning?'Request a hold for up to 30 days on an available vehicle.':'Reservations are available after a verified purchase.'):'Your order and handover updates will appear here.'
+  const empty=hold?'Request a hold for up to 30 days on an available vehicle.':'Your order and handover updates will appear here.'
   return <article className="activity-card">
     <header><Icon size={20}/>{title}{row && <strong>{status==='pending'?'Awaiting approval':status[0].toUpperCase()+status.slice(1)}</strong>}</header>
     {row ? <>

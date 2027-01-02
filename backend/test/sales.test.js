@@ -1,3 +1,5 @@
+import {customerRoute} from '../src/customer-site.js'
+import {ownerRoute} from '../src/owner-routes.js'
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import {mkdtemp,rm} from 'node:fs/promises'
@@ -32,12 +34,17 @@ test('sales approval, privacy, eligibility, expiry, conversion and handover',asy
     return body
   }
   const base={vehicleId:car.id,price:10000000,phone:'08012345678'}
-  const order={...base,method:'Garage collection'}
+  const order={...base,method:'Garage collection',policyVersion:'orders-v1',intent:'I can collect next week.',whatsappConsent:true}
+  await call('a','orders',{...order,policyVersion:undefined},400)
+  await call('a','orders',{...order,policyVersion:'old'},400)
+  await call('a','orders',{...order,intent:'test'},400)
   const hold={...base,days:30}
   const verify={customerId:'a',verified:true}
   await call('a','orders',{...order,vehicleId:'1'},409)
   await call('a','orders',{...order,price:1},409)
-  await call('a','reservations',hold,409)
+  const newcomer=await call('b','reservations',hold)
+  await call('c','reservations/'+newcomer.id,{action:'approve'})
+  await call('b','reservations/'+newcomer.id,{action:'cancel'})
   await call('a','account/eligibility',verify,403)
   await call('c','account/eligibility',{...verify,customerId:'missing'},404)
   await call('c','account/eligibility',verify)
@@ -51,7 +58,7 @@ test('sales approval, privacy, eligibility, expiry, conversion and handover',asy
   const first=await call('a','reservations',hold,200,key)
   assert.equal((await call('a','reservations',hold,200,key)).id,first.id)
   const path='reservations/'+first.id
-  assert.equal((await call('b','reservations')).items.length,0)
+  assert.deepEqual((await call('b','reservations')).items.map(row=>row.id),[newcomer.id])
   await call('b',path,{action:'cancel'},409)
   await call('a',path,{action:'approve'},403)
   assert.equal(await availability(),'AVAILABLE')
@@ -68,9 +75,32 @@ test('sales approval, privacy, eligibility, expiry, conversion and handover',asy
   await call('a','reservations/'+second.id,{action:'cancel'})
   assert.equal(await availability(),'AVAILABLE')
   const ids=await Promise.all(['a','b'].map(async user=>(await call(user,'orders',order)).id))
+  const chat='orders/'+ids[0]
+  assert.equal(customerRoute(chat+'/messages','GET'),true)
+  assert.equal(ownerRoute('/api/v1/'+chat+'/messages','GET'),true)
+  assert.equal(customerRoute(chat+'/messages','POST'),false)
+  assert.equal(ownerRoute('/api/v1/'+chat+'/messages','PATCH'),false)
+  const row=(await call('c','orders')).items.find(r=>r.id===ids[0])
+  assert.ok(row.acceptedAt && row.whatsappConsent)
+  assert.equal(row.intent,order.intent)
+  const msg={action:'message',version:0,body:'What time can you visit?'}
+  await call('b',chat+'/messages',undefined,404)
+  await call('b',chat,msg,409)
+  await call('c',chat,{...msg,author:'Buyer'},400)
+  await call('a',path,msg,400)
+  await call('c',chat,msg)
+  await call('a',chat,msg,409)
+  const firstReply=(await call('a',chat+'/messages')).items[0]
+  assert.equal(firstReply.author,'Dealership')
+  await call('a',chat,{...msg,version:firstReply.id,body:'Monday at noon.'})
+  const thread=(await call('c',chat+'/messages')).items
+  assert.deepEqual(thread.map(m=>m.author),['Dealership','Buyer'])
+  assert.equal((await call('c',chat+'/messages?before='+thread[1].id)).items.length,1)
   const results=await Promise.all(ids.map(id=>call('c','orders/'+id,{action:'approve'},null)))
   assert.deepEqual(results.slice().sort(),[200,409])
   assert.equal((await call('c','orders?status=DECLINED')).items.length,1)
+  const closed='orders/'+ids[results.indexOf(409)]
+  await call('c',closed,msg,409)
   const user=['a','b'][results.indexOf(200)]
   const pathFor='orders/'+ids[results.indexOf(200)]
   const latest=async path=>(await call('c','orders?status=APPROVED')).items.find(r=>'orders/'+r.id===path).events[0].id
@@ -100,7 +130,8 @@ test('sales approval, privacy, eligibility, expiry, conversion and handover',asy
   assert.equal(await db.orderEvent.count({where:{activeSlot:{not:null}}}),0)
   const third=await call('a','reservations',hold)
   await call('c','reservations/'+third.id,{action:'approve'})
-  const delivery=await call('a','orders',{...base,method:'Home delivery',state:'Lagos',address:'Lekki'})
+  const delivery=await call('a','orders',{...order,whatsappConsent:undefined,method:'Home delivery',state:'Lagos',address:'Lekki'})
+  assert.equal(delivery.whatsappConsent,false)
   const pdf=user=>fetch('http://127.0.0.1:'+server.address().port+'/api/v1/orders/'+delivery.id+'/confirmation',
     {headers:{Authorization:'Bearer '+user.repeat(64)}})
   assert.equal((await pdf('a')).status,404)
@@ -118,6 +149,7 @@ test('sales approval, privacy, eligibility, expiry, conversion and handover',asy
   await call('c',route,{action:'dispatch',version:await latest(route),at,note:'Leaving dealership'})
   await call('c',route,{action:'progress',version:await latest(route),at,note:'Arrived in Lekki'})
   await call('c',route,{action:'complete'})
+  await call('a',route,msg,409)
   assert.equal((await pdf('a')).status,200)
   const updates=async who=>(await call(who,'account/updates')).items.filter(item=>item.saleId===delivery.id)
   const receipt={ids:[],keys:['Support-ticket-1']}

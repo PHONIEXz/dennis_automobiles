@@ -76,7 +76,9 @@ function updatesFor(activity) {
   for (const e of activity.bookings || []) add('Inspections',e.id,e.cancelledAt || e.confirmedAt || e.createdAt,e.date+' · '+label(e.status))
   for (const e of activity.updates || []) rows.push({section:'Orders',id:e.saleId,date:e.createdAt,text:e.sale.title+' · '+describe(e),key:'order-'+e.id,read:e.readAt})
   for (const e of activity.orders || []) {
-    if (!e.events?.length || !activity.updates) add('Orders',e.id,e.updatedAt,e.title+' · '+label(e.status))
+    const reply=e.messages?.[0]
+    if (reply?.author==='Dealership') add('Orders',e.id,reply.createdAt,e.title+' · Dealership replied','message-'+reply.id)
+    if ((!e.events?.length || !activity.updates) && (!reply || e.status!=='PENDING')) add('Orders',e.id,e.updatedAt,e.title+' · '+label(e.status))
   }
   for (const e of activity.holds || []) add('Reservations',e.id,e.updatedAt,e.title+' · '+label(e.status))
   for (const e of activity.requests || []) add('Requests',e.id,e.updatedAt,e.vehicle+' · '+label(e.status))

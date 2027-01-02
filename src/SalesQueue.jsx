@@ -1,3 +1,4 @@
+import OrderConversation from './components/OrderConversation'
 import Fulfilment from './Fulfilment'
 import {useState,useEffect,useRef} from 'react'
 import {formatPrice} from './data/vehicles'
@@ -74,6 +75,7 @@ export default function SalesQueue({kind,api=customerApi,owner=false,renderOrder
         {owner && <p>{row.customer.name}{row.customer.email && " · "+row.customer.email}</p>}
         <p>{row.phone}</p>
         <p>{hold ? row.days+' day(s) from approval' : [row.method,row.address,row.state].filter(Boolean).join(' · ')}</p>
+        {!hold && <OrderConversation api={api} owner={owner} row={row}/>}
         {!hold && !owner && ['APPROVED','COMPLETED'].includes(row.status) &&
           <button onClick={()=>download(row.id)}>Download confirmation (PDF)</button>}
         {!hold && <Fulfilment row={row} owner={owner} busy={busy} send={data=>load(page,filter,row,data)}

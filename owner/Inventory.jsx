@@ -27,7 +27,7 @@ const hints={
   inventory:'Prepare private drafts and publish vehicles with all six photos.',
   orders:'Review orders, arrange collection and track deliveries.',
   reservations:'Approve holds and keep track of expiry dates.',
-  customers:'Review customer accounts, purchase history and reservation eligibility.',
+  customers:'Review customer accounts and previous purchases.',
   enquiries:'Reply to buyers and close conversations once their questions are answered.',
   inspections:'Review viewing requests and confirm appointments in West Africa Time.',
   'vehicle-requests':'Review buyer preferences, schedule follow-ups and propose matching vehicles.',

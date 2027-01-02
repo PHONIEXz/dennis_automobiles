@@ -229,6 +229,11 @@ model PriorPurchase {
 }
 
 model SaleRequest {
+  policyVersion String?
+  acceptedAt DateTime?
+  intent String?
+  whatsappConsent Boolean @default(false)
+  messages OrderMessage[]
   events OrderEvent[]
   id String @id
   customerId String
@@ -356,4 +361,14 @@ model OwnerInvite {
   digest String
   session String
   expiresAt DateTime
+}
+
+model OrderMessage {
+  id Int @id @default(autoincrement())
+  saleId String
+  sale SaleRequest @relation(fields:[saleId], references:[id], onDelete:Cascade)
+  author String
+  body String
+  createdAt DateTime @default(now())
+  @@index([saleId,id])
 }

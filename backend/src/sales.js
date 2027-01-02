@@ -1,3 +1,4 @@
+import {policyVersion} from './order-policy.js'
 import {audit} from './activity.js'
 import {command,advance,releaseSlot} from './fulfilment.js'
 import {Router} from 'express'
@@ -8,10 +9,15 @@ import {validateList} from './workflow-query.js'
 const day = 86400000
 const fields = {vehicleId:z.string().regex(/^[\w-]{1,100}$/),price:z.int().positive(),
   phone:z.string().trim().regex(/^(0|\+234)[789]\d{9}$/)}
+const orderFields = {...fields,policyVersion:z.literal(policyVersion),
+  intent:z.string().trim().min(15).max(600).refine(value=>value.split(/\s+/).length>=3),
+  whatsappConsent:z.boolean().default(false)}
+const reply=z.strictObject({action:z.literal('message'),body:z.string().trim().min(1).max(1000),
+  version:z.int().nonnegative()})
 const schemas = {
   orders:z.discriminatedUnion('method',[
-    z.strictObject({...fields,method:z.literal('Garage collection')}),
-    z.strictObject({...fields,method:z.literal('Home delivery'),state:z.enum(['Lagos','Ogun','Oyo']),address:z.string().trim().min(3).max(160)})
+    z.strictObject({...orderFields,method:z.literal('Garage collection')}),
+    z.strictObject({...orderFields,method:z.literal('Home delivery'),state:z.enum(['Lagos','Ogun','Oyo']),address:z.string().trim().min(3).max(160)})
   ]),
   reservations:z.strictObject({...fields,days:z.int().min(1).max(30)})
 }
@@ -60,9 +66,19 @@ export function sales(db,access,ownerOnly,kind) {
   api.get('/',validateList(filter,ownerOnly),async (_req,res)=>{
     const {page,status} = res.locals.list
     const rows = await db.saleRequest.findMany({where:{...res.locals.scope,status},
-      include:{events:{orderBy:{id:"desc"}},customer:res.locals.owner?{select:{name:true,email:true}}:false},
+      include:{messages:hold?false:{select:{id:true,author:true,createdAt:true},orderBy:{id:'desc'},take:1},
+        events:{orderBy:{id:"desc"}},customer:res.locals.owner?{select:{name:true,email:true}}:false},
       orderBy:[{updatedAt:'desc'},{id:'asc'}],skip:(page-1)*20,take:21})
     res.json({items:rows.slice(0,20).map(present),page,hasMore:rows.length>20})
+  })
+  if (!hold) api.get('/:id/messages',async (req,res)=>{
+    const cursor=z.strictObject({before:z.coerce.number().int().positive().optional()}).safeParse({before:new URL(req.url,'https://localhost').searchParams.get('before') ?? undefined})
+    if (!cursor.success) return fail(res,400,'Invalid message cursor.')
+    const before=cursor.data.before
+    const sale=await db.saleRequest.findFirst({where:{...res.locals.scope,id:req.params.id},
+      select:{status:true,messages:{where:before?{id:{lt:before}}:{},orderBy:{id:'desc'},take:31}}})
+    if (!sale) return fail(res,404,'Order unavailable.')
+    res.json({status:sale.status,items:sale.messages.slice(0,30).reverse(),hasMore:sale.messages.length>30})
   })
   if (!hold && !ownerOnly) api.get('/:id/confirmation',async (req,res)=>{
     if (res.locals.owner) return fail(res,403,'Customer required')
@@ -79,6 +95,7 @@ export function sales(db,access,ownerOnly,kind) {
     if (!customerId) return fail(res,403,'Customer required')
     const input = schemas[kind].safeParse(req.body)
     const key = z.uuid().safeParse(req.get('Idempotency-Key'))
+    if (!hold && !input.success) return fail(res,400,'Check your details, describe your next step and accept the current terms and privacy policy.')
     if (!input.success || !key.success) return fail(res,400,'Check your details and try again.')
     const id = createHash('sha256').update(JSON.stringify([customerId,kind,key.data])).digest('hex')
     const {vehicleId,price,...data} = input.data
@@ -88,16 +105,34 @@ export function sales(db,access,ownerOnly,kind) {
         if (Object.entries(input.data).some(([k,v])=>present(prior)[k]!==v)) conflict('Retry details changed.')
         return prior
       }
-      if (hold && !await eligible(tx,customerId)) conflict('A verified previous purchase is required.')
       const car = await tx.vehicle.findFirst({where:{id:vehicleId,collections:{not:null},priceNaira:BigInt(price)}})
       if (!car || (car.status!=='AVAILABLE' && !(car.status==='RESERVED' && !hold &&
         await ownHold(tx,vehicleId,customerId)))) conflict('Vehicle unavailable or price changed.')
       const where = {kind,customerId,vehicleId}
       if (await tx.saleRequest.findFirst({where:{...where,status:'PENDING'}})) conflict('You already have a pending request for this car.')
-      return tx.saleRequest.create({data:{id,...where,...data,price:car.priceNaira,title:[car.year,car.make,car.model].join(' ')}})
+      if (!hold && await tx.saleRequest.count({where:{customerId,kind,createdAt:{gte:new Date(Date.now()-3600000)}}})>=5)
+        conflict('You have sent five orders this hour. Follow up in Orders or try again later.')
+      return tx.saleRequest.create({data:{id,...where,...data,acceptedAt:hold?null:new Date(),price:car.priceNaira,title:[car.year,car.make,car.model].join(' ')}})
     })
   })
   api.patch('/:id',async (req,res)=>{
+    if (!hold && req.body?.action==='message') {
+      const parsed=reply.safeParse(req.body)
+      if (!parsed.success) return fail(res,400,'Enter a message of up to 1,000 characters.')
+      const {version,body}=parsed.data
+      const author=res.locals.owner?'Dealership':'Buyer'
+      return transaction(db,res,async tx=>{
+        const sale=await tx.saleRequest.findFirst({where:{...res.locals.scope,id:req.params.id},
+          select:{id:true,status:true,messages:{orderBy:{id:'desc'},take:1,select:{id:true}}}})
+        if (!sale || !['PENDING','APPROVED'].includes(sale.status)) conflict('This conversation is unavailable or closed.')
+        if ((sale.messages[0]?.id ?? 0)!==version) conflict('A newer reply arrived. Refresh the conversation before sending.')
+        const {id,status}=sale
+        const recent=await tx.orderMessage.count({where:{saleId:id,author,createdAt:{gte:new Date(Date.now()-60000)}}})
+        if (recent>=8) conflict('Please wait a minute before sending more messages.')
+        if (res.locals.owner) await audit(tx,'Orders','Replied to buyer',id)
+        return tx.saleRequest.update({where:{id,status},data:{updatedAt:new Date(),messages:{create:{body,author}}}})
+      })
+    }
     const input = command.safeParse(req.body)
     if (!input.success) return fail(res,400,'Invalid action')
     const {action} = input.data
@@ -113,7 +148,6 @@ export function sales(db,access,ownerOnly,kind) {
       if (status==='PENDING') {
         if (action==='cancel' || action==='decline') return update({status:action==='cancel'?'CANCELLED':'DECLINED'})
         if (action!=='approve') conflict('Approval required.')
-        if (hold && !await eligible(tx,customerId)) conflict('Verify previous purchase first.')
         const previous = !hold && await ownHold(tx,vehicleId,customerId)
         if (previous) await tx.saleRequest.update({where:{id:previous.id,status:'APPROVED'},data:{status:'CONVERTED'}})
         check(await tx.vehicle.updateMany({where:{id:vehicleId,status:previous?'RESERVED':'AVAILABLE',priceNaira:price,collections:{not:null}},

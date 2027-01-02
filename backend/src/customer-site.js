@@ -19,6 +19,7 @@ export function customerRoute(path,method) {
   if (method==='POST' && ['account/profile','account/favourites','account/recent'].includes(path)) return true
   if (method==='GET' && /^(auth\/session|catalogue(\/preview|\/(photo|front)\/[\w-]+)?)$/.test(path)) return true
   if (method==='POST' && /^auth\/(email|register|reset|login|logout|logout-all|google|google\/challenge)$/.test(path)) return true
+  if (/^orders\/[a-f0-9]{64}\/messages$/.test(path)) return method==='GET'
   const match = /^(orders|reservations|enquiries|inspections|vehicle-requests)(\/[\w-]+)?$/.exec(path)
   return Boolean(match && (method==='GET' || (match[2] ? method==='PATCH' : method==='POST')))
 }
@@ -49,7 +50,7 @@ export function customerHandler(getApp) {
         req.headers['content-type']?.split(';')[0]!=='application/json')))
       return res.writeHead(403).end()
     const query = new URLSearchParams()
-    for (const key of ['status','page']) for (const value of new Set(url.searchParams.getAll(key))) query.append(key,value)
+    for (const key of ['status','page',...(path.endsWith('/messages')?['before']:[])]) for (const value of new Set(url.searchParams.getAll(key))) query.append(key,value)
     req.url = '/api/v1/'+path+(query.size?'?'+query:'')
     let app
     try { app = getApp() }

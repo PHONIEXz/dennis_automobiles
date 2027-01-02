@@ -4,7 +4,7 @@
 
 ## Business and product
 
-Dennis Automobiles manages its own inventory and customer transactions. Customers in Lagos, Oyo and Ogun will be able to discover vehicles, enquire, purchase and arrange garage collection or home delivery. Nationwide expansion is a longer-term goal. Visitors see a limited preview. Customers sign in for the full catalogue and personalised services, and eligible returning customers may request reservations.
+Dennis Automobiles manages its own inventory and customer transactions. Customers in Lagos, Oyo and Ogun will be able to discover vehicles, enquire, purchase and arrange garage collection or home delivery. Nationwide expansion is a longer-term goal. Visitors see a limited preview. Customers sign in for the full catalogue and personalised services, and all signed-in customers may request reservations.
 
 ## Design and technology
 
@@ -29,7 +29,7 @@ The client reviewed the first prototype and asked for a more colourful site. Kee
 | 04 · Backend and database | In progress | Design the REST API, test Prisma with Turso, configure persistent vehicle, customer and enquiry records, select image storage and implement server-side validation and error handling. |
 | 05 · Customer accounts | In progress | Registration, login, password hashing and recovery, session management, profiles, saved vehicles and enquiry, purchase and reservation history. |
 | 06 · Administration | In progress | Separate owner app for inventory, pricing, customers, enquiries, inspections, sourcing, orders, reservations, fulfilment, support, analytics, finances, settings and audit history. |
-| 07 · Reservations and fulfilment | Implemented | Verify prior dealership use and eligibility. The owner approves or rejects requests. Enforce a maximum 30-day reservation, expire holds and update availability. Support garage collection, home delivery, order tracking and notifications. |
+| 07 · Reservations and fulfilment | Implemented | Allow all signed-in customers to request a hold. The owner approves or rejects requests. Enforce a maximum 30-day reservation, expire holds and update availability. Support garage collection, home delivery, order tracking and notifications. |
 | 08 · Payments | Deferred | Once core operations are tested, select a provider and establish policies. Implement deposits, full payments, verification, transaction records, receipts and refunds. Test payment security and processing. |
 | 09 · Security and quality | In progress | Review account, API, database and admin security. Validate inputs, apply rate limits, assess vulnerabilities, test backups and monitor errors. Check accessibility, performance, mobile and cross-browser behaviour and SEO. Prepare privacy and terms documents and review applicable Nigerian data protection requirements. |
 | 10 · Production launch | Pending | Register and configure the domain. Deploy the production database and backend, upload verified inventory, configure administrators, train the owner and complete acceptance testing. Obtain client approval, launch, monitor and maintain the service. |
@@ -132,7 +132,7 @@ A buyer looking for a 2015 Toyota Corolla with a ₦12 million budget should be 
 2. Ask for make and model or body type, preferred years and condition, maximum naira budget, state or town, must-have features, timing and preferred contact method. Let buyers indicate where they are flexible.
 3. Let the buyer review the request, provide contact details and consent to follow-up. After successful storage, return a reference and explain what happens next. Preserve entered details on failure and prevent duplicates on retry.
 4. Route the request to the owner for follow-up, sourcing, matching and closure.
-5. Share suitable listings with the buyer and let them request an inspection or refine their requirements. A sourcing request carries no reservation or payment commitment. The returning-customer rule applies to reservations.
+5. Share suitable listings with the buyer and let them request an inspection or refine their requirements. A sourcing request carries no reservation or payment commitment.
 
 ### 4. Review before connecting live services
 
@@ -146,7 +146,7 @@ The sample walkthrough is recorded above. Repeat these journeys with real API re
 | 05 · Customer area | Profile, saved and recently viewed vehicles, comparison, enquiries, sourcing progress, inspections, reservations, purchase history, delivery tracking, notifications, account security and support. Require a customer session for full browsing. |
 | 06 · Owner dashboard | One client-owned account controls all dealership operations. No additional accounts, invitations or public registration. |
 | 06 · Reporting | Track available stock and its value, monthly sales and revenue, most viewed listings, requested brands, outstanding enquiries and sourcing requests, scheduled inspections, expiring holds, pending deliveries and customer growth. |
-| 07 · Fulfilment | Connect approved reservations, collection scheduling and delivery tracking. Retain the 30-day maximum for eligible returning customers. |
+| 07 · Fulfilment | Connect approved reservations, collection scheduling and delivery tracking. Retain the 30-day maximum for all signed-in customers. |
 
 **Medium priority** — Add opt-in price-drop alerts, trade-in requests and a delivery cost estimator once the dealership confirms its policies and rates.
 
@@ -260,7 +260,7 @@ Compare two sample vehicles side by side, including the naira price difference. 
 
 ### Milestone 07 · Orders and reservations
 - [x] Signed-in customers can request garage collection or home delivery for published, available owner inventory. Samples remain browse-only for sales. Customers can review statuses and cancel pending requests.
-- [x] Reservations require a completed order or a previous purchase verified by the owner in Customers. Holds last 1–30 days from approval. The holder can release the car or submit an order. Approving that order converts the reservation.
+- [x] All signed-in customers may request reservations. Holds last 1–30 days from approval. The holder can release the car or submit an order. Approving that order converts the reservation.
 - [x] Owner approval reserves the car and declines competing pending requests. Owners can release approved vehicles or complete an order after handover to mark it sold. Orders do not expire.
 - [x] Expired holds release automatically on catalogue and sales access, with a daily Vercel sweep through the public preview for idle periods. Dashboard dates use Lagos time.
 - [x] Garage collection. Customers can suggest a future WAT time. Owners confirm the address and appointment, reschedule, mark ready and complete handover. Only one active booking per exact collection minute. Cancellation, rescheduling and handover release the slot.
@@ -314,3 +314,9 @@ Compare two sample vehicles side by side, including the naira price difference. 
 ### Storefront and featured photography
 - [x] Lead both homepages with the same available inventory and photographed examples in matching order. IDs 10–12 each have one credited reference photo. IDs 1–9 retain six illustrated views. Owner uploads still need six views to publish.
 - [x] Extend removal, restoration, saved vehicles and recent views to twelve examples. Keep existing hidden IDs during the database upgrade.
+
+### Order conversations and contact
+- [x] All signed-in buyers can request 1–30 day holds on published, available vehicles. Approval starts the hold. Past-purchase verification remains available for records only.
+- [x] Orders require a purchase note, phone, handover method and versioned terms and privacy acceptance. Only the buyer and dealership can exchange messages on a pending or approved order. Conversations become read-only on closure.
+- [x] Use the saved business WhatsApp number for direct vehicle questions and order follow-up. Only offer the dealership an outgoing WhatsApp link if the buyer opted in. External messages and calls remain outside the website.
+- [ ] Client to confirm the policies, official business number, response owner and handover procedure. Check a real WhatsApp handoff before accepting live requests. Opt-in group links remain deferred.

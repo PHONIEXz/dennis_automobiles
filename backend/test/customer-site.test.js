@@ -164,7 +164,7 @@ test('customer origin, browser sessions, Google binding and email recovery',asyn
   await call('account/recent',200,{listing:2},last.cookie)
   await call('support',200,{subject:'Delete this',message:'Private text'},last.cookie)
   const completed=await db.saleRequest.create({data:{customerId,id:'past',kind:'orders',vehicleId:car.id,
-    title:'Toyota',status:'COMPLETED',price:10000000n,phone:'08012345678',address:'Lekki',events:{create:{stage:'delivered',note:'Private'}}}})
+    intent:'private',whatsappConsent:true,messages:{create:{body:'private',author:'Buyer'}},title:'Toyota',status:'COMPLETED',price:10000000n,phone:'08012345678',address:'Lekki',events:{create:{stage:'delivered',note:'Private'}}}})
   await call('auth/deletion-code',204,{},last.cookie)
   assert.equal(mail.purpose,'delete')
   const confirm={code:mail.code,confirm:'DELETE'}
@@ -177,6 +177,9 @@ test('customer origin, browser sessions, Google binding and email recovery',asyn
     assert.equal(await db[model].count({where:{customerId}}),0,model)
   assert.equal(await db.enquiryReply.count({where:{enquiryId:enquiry.id}}),0)
   const archived=await db.saleRequest.findUnique({where:{id:'past'},include:{events:true}})
+  assert.equal(archived.intent,null)
+  assert.equal(archived.whatsappConsent,false)
+  assert.equal(await db.orderMessage.count({where:{saleId:'past'}}),0)
   assert.equal(archived.phone,'')
   assert.equal(archived.address,null)
   assert.equal(archived.events.length,0)

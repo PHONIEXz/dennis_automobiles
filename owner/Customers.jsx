@@ -39,7 +39,7 @@ export default function Customers({api}) {
             {sales.map(order=><p key={order.id}>{order.title} · {order.id.slice(0,10).toUpperCase()} · {new Date(order.updatedAt).toLocaleDateString('en-NG',{timeZone:'Africa/Lagos'})}</p>)}
           </> : <p>No completed online orders.</p>}
           {priorPurchase && <p>Previous purchase verified by the dealership.</p>}
-          {!_count.sales && <p>Verify an earlier offline purchase only after checking your records. This enables reservation requests.</p>}
+          {!_count.sales && <p>Verify an earlier offline purchase only after checking your records.</p>}
         </details>
         {!_count.sales && <button disabled={busy} onClick={async ()=>{
           if (!confirm((priorPurchase?'Remove prior purchase verification for ':'Confirm a previous purchase by ')+email+'?')) return

@@ -1,3 +1,4 @@
+import WhatsAppLink from '../components/WhatsAppLink'
 import VehicleDetails from '../components/VehicleDetails'
 import SalesQueue from '../SalesQueue'
 import { live } from '../inventory'
@@ -174,11 +175,12 @@ export function Listing() {
           <p>{car.availability==='Sold'?'This vehicle has been sold.':'This vehicle is on hold.'} Orders, reservations and inspections are closed.</p>
           <a className="primary-btn" href="#alternatives">See available alternatives</a>
         </div>}
+        {(!car.managed || !available) && <WhatsAppLink car={car}/>}
         <button className="text-link" onClick={() => setOpen(true)}>Enquire about this vehicle</button>
         <div className="shop-row">
           <button aria-pressed={saved.includes(car.id)} onClick={() => toggle(car.id)}>{saved.includes(car.id) ? 'Remove from saved' : 'Save vehicle'}</button>
           <a href={'/compare?ids=' + car.id}>Compare vehicle</a>
-          <a href={'https://wa.me/?text=' + encodeURIComponent(share)}>Share on WhatsApp ↗</a>
+          <a href={'https://wa.me/?text=' + encodeURIComponent(share)}>Share listing ↗</a>
         </div>
         {available && <Inspection car={car} />}
       </div>
