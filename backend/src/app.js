@@ -1,3 +1,4 @@
+import {unread} from './unread.js'
 import {operations} from './operations.js'
 import {overview,recordView} from './overview.js'
 import {sales,expire} from './sales.js'
@@ -58,6 +59,7 @@ export function createApp(db, sessions, options = {}) {
     keyGenerator:(_req,res)=>res.locals.session.customerId || 'owner',
     message:{error:'Too many submissions. Please try again later.'}
   }))
+  unread(app,db,access)
   operations(app,db,access,options.ownerOnly)
   for (const kind of ['orders','reservations']) app.use('/api/v1/'+kind,sales(db,access,options.ownerOnly,kind))
   app.use('/api/v1/account',accounts(db,access,options.allowSamples))

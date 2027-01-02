@@ -51,6 +51,10 @@ test('owner actions, public contact settings and isolated support threads',async
   assert.equal((await call('c','support')).items.length,0)
   assert.equal((await call('c','support/updates')).items.length,0)
   const route='support/'+id
+  const unread='messages/unread'
+  const first=(await call('a',unread)).items
+  assert.equal(first.length,1)
+  assert.equal((await call('b',unread)).items.length,0)
   assert.equal(customerRoute(route,'PATCH'),true)
   assert.equal(ownerRoute('/api/v1/'+route,'PATCH'),true)
   const reply={action:'reply',version:1,message:'Confidential answer'}
@@ -60,7 +64,16 @@ test('owner actions, public contact settings and isolated support threads',async
   const ticket=(await call('b','support?status=ANSWERED')).items[0]
   assert.equal(ticket.messages[1].body,reply.message)
   assert.equal(ticket.customer,undefined)
+  const keys=(await call('b',unread)).items.map(i=>i.key)
+  assert.equal(keys.length,1)
+  await call('c',unread,200,'PATCH',{keys})
+  assert.equal((await call('b',unread)).items.length,1)
+  await call('b',unread,200,'PATCH',{keys})
+  assert.equal((await call('b',unread)).items.length,0)
   await call('b',route,200,'PATCH',{...reply,version:2})
+  assert.equal((await call('a',unread)).items.length,2)
+  await call('a',unread,200,'PATCH',{keys:[first[0].key]})
+  assert.equal((await call('a',unread)).items.length,1)
   await call('a',route,200,'PATCH',{version:3,action:'resolve'})
   await call('b',route,409,'PATCH',{...reply,version:4})
   await call('b',route,200,'PATCH',{version:4,action:'reopen'})

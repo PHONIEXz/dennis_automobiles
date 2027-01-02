@@ -3,11 +3,11 @@ import './messages.css'
 
 const stamp=new Intl.DateTimeFormat('en-GB',{day:'numeric',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit',timeZone:'Africa/Lagos'})
 
-export function Bubble({item,owner}) {
+export function Bubble({item,owner,receipt}) {
   const dealer=item.author==='Dealership'
   const mine=Boolean(owner)===dealer
   const Icon=dealer?Store:UserRound
-  return <div className="chat-line" data-mine={mine}>
+  return <div className="chat-line" data-receipt={mine?undefined:receipt} data-mine={mine}>
     <div className="chat-avatar"><Icon size={16} aria-hidden="true"/></div>
     <div className="chat-text">
       <b>{mine?'You':dealer?'Dennis Automobiles':'Buyer'}</b>

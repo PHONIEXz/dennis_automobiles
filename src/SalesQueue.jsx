@@ -1,3 +1,4 @@
+import {ThreadBadge,useMessageRefresh} from './components/Unread'
 import OrderConversation from './components/OrderConversation'
 import Fulfilment from './Fulfilment'
 import {useState,useEffect,useRef} from 'react'
@@ -27,6 +28,7 @@ export default function SalesQueue({kind,api=customerApi,owner=false,renderOrder
     } catch(e) { setError(e.message) }
     finally { pending.current=false; setBusy(false) }
   }
+  useMessageRefresh(kind,()=>load(1,''))
   useEffect(()=>{load()},[])
   useEffect(()=>{
     if (!data) return
@@ -68,7 +70,7 @@ export default function SalesQueue({kind,api=customerApi,owner=false,renderOrder
     {data?.items.length===0 && <p>No {filter.toLowerCase()} {kind} to show.</p>}
     <div className="staff-grid">{data?.items.map(row=>
       <article key={row.id}>
-        <header><span>{row.status.toLowerCase()}</span> · {row.id.slice(0,10).toUpperCase()}</header>
+        <header><span>{row.status.toLowerCase()}</span> · {row.id.slice(0,10).toUpperCase()} <ThreadBadge section="orders" id={row.id}/></header>
         <h3>{row.title}</h3>
         <strong>{formatPrice(row.price)}</strong>
         <p>Requested {date(row.createdAt)}</p>

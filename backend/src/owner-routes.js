@@ -1,5 +1,6 @@
 // The private host can review and update requests, never submit as a buyer.
 export function ownerRoute(path,method) {
+  if (path==='/api/v1/messages/unread') return ['GET','PATCH'].includes(method)
   if (/^\/api\/v1\/auth\/owner\/(invite|claim|cancel)$/.test(path)) return method==="POST"
   if (path==='/api/v1/catalogue/owner/samples') return method==='PATCH'
   if (path==='/api/v1/auth/owner/session') return method==='GET'

@@ -1,3 +1,4 @@
+import {ThreadBadge,useMessageRefresh} from './components/Unread'
 import {Bubble,Composer} from './components/Messages'
 import {useEffect,useState} from 'react'
 import {customerApi,useSubmission} from './workflows'
@@ -37,6 +38,7 @@ export default function SupportInbox({api=customerApi,owner=false,activity=false
     } catch(e) {setError(e.message)}
     finally {setBusy(false)}
   }
+  useMessageRefresh('support',()=>load(1,''))
   useEffect(()=>{load()},[])
   const ref=id=>id.slice(0,10).toUpperCase()
   return <section className="work inbox" aria-busy={busy}>
@@ -65,12 +67,12 @@ export default function SupportInbox({api=customerApi,owner=false,activity=false
         {row.reference && <small>Reference {ref(row.reference)}</small>}
       </article>:
       <article key={row.id}>
-        <header><span>{row.status==='OPEN'?'Awaiting dealership':row.status.toLowerCase()}</span> · {ref(row.id)}</header>
+        <header><span>{row.status==='OPEN'?'Awaiting dealership':row.status.toLowerCase()}</span> · {ref(row.id)} <ThreadBadge section="support" id={row.id}/></header>
         <h3>{row.subject}</h3>
         {owner && <p>{row.customer.name} · {row.customer.email}</p>}
         <details>
           <summary>Conversation ({row.messages.length})</summary>
-          <div className="chat-history">{row.messages.map(m=><Bubble key={m.id} item={m} owner={owner}/>)}</div>
+          <div className="chat-history">{row.messages.map(m=><Bubble key={m.id} item={m} owner={owner} receipt={'ticketMessage:'+m.id}/>)}</div>
           {row.status==='RESOLVED'?<button disabled={busy} onClick={()=>load(page,filter,row,'reopen')}>Reopen request</button>:
           <form key={row.version} onSubmit={e=>{
             e.preventDefault()

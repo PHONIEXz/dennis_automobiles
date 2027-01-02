@@ -1,0 +1,10 @@
+ALTER TABLE "Enquiry" ADD COLUMN "messageReadAt" DATETIME;
+UPDATE "Enquiry" SET "messageReadAt" = CURRENT_TIMESTAMP;
+ALTER TABLE "EnquiryReply" ADD COLUMN "messageReadAt" DATETIME;
+UPDATE "EnquiryReply" SET "messageReadAt" = CURRENT_TIMESTAMP;
+ALTER TABLE "SaleRequest" ADD COLUMN "messageReadAt" DATETIME;
+UPDATE "SaleRequest" SET "messageReadAt" = CURRENT_TIMESTAMP;
+ALTER TABLE "OrderMessage" ADD COLUMN "messageReadAt" DATETIME;
+UPDATE "OrderMessage" SET "messageReadAt" = CURRENT_TIMESTAMP;
+ALTER TABLE "TicketMessage" ADD COLUMN "messageReadAt" DATETIME;
+UPDATE "TicketMessage" SET "messageReadAt" = CURRENT_TIMESTAMP;

@@ -18,11 +18,11 @@ test('empty database, repeat verification and unexpected schema',async t=>{
   await db.execute('SELECT * FROM unrelated')
 })
 
-for (const prefix of [3,4,5,6,7,8,9,10,11,12,13,14,15]) test('reporting upgrade preserves customers from migration '+prefix,async t=>{
+for (const prefix of [3,4,5,6,7,8,9,10,11,12,13,14,15,16]) test('reporting upgrade preserves customers from migration '+prefix,async t=>{
   const db = createClient({url:'file::memory:'})
   t.after(()=>db.close())
   const {readFile} = await import('node:fs/promises')
-  for (const name of ['0001_foundation','0002_auth','0003_catalogue','0004_accounts','0005_sales','0006_fulfilment','0007_views','0008_operations','0009_recent','0010_receipts','0011_replies','0012_samples','0013_handover','0014_delivery','0015_reference_photos'].slice(0,prefix))
+  for (const name of ['0001_foundation','0002_auth','0003_catalogue','0004_accounts','0005_sales','0006_fulfilment','0007_views','0008_operations','0009_recent','0010_receipts','0011_replies','0012_samples','0013_handover','0014_delivery','0015_reference_photos','0016_order_messages'].slice(0,prefix))
     await db.executeMultiple(await readFile(new URL('../prisma/migrations/'+name+'/migration.sql',import.meta.url),'utf8'))
   await db.execute("INSERT INTO Customer(id,name,email) VALUES ('existing','Buyer','buyer@example.com')")
   if(prefix>=12) await db.execute('INSERT INTO HiddenSample(id) VALUES (9)')

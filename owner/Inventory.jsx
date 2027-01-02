@@ -1,3 +1,4 @@
+import Unread from '../src/components/Unread'
 import {Invite,Claim} from './Handover'
 import ReferenceCard from './ReferenceCard'
 import {LayoutDashboard,CarFront,ShoppingBag,Users,Settings,CalendarDays,MessagesSquare,History,Search,Headphones,ClipboardCheck,Bookmark,LogOut,ArrowUpRight,ShieldCheck,ChevronRight,Plus} from 'lucide-react'
@@ -154,6 +155,7 @@ function Workspace({session,changed,accept}) {
       <button disabled={busy} className="save-listing">Sign in</button>
       <button type="button" disabled={busy} onClick={accept}>Accept handover</button>
     </form> : <>
+      <Unread owner api={ownerRequest} section={section} change={select}>
       <label className="jump">Go to section<select value={section} onChange={e=>select(e.target.value)}>
         {groups.map(([name,keys])=><optgroup key={name} label={name}>{keys.map(key=><option key={key} value={key}>{sections[key]}</option>)}</optgroup>)}
       </select></label>
@@ -194,6 +196,7 @@ function Workspace({session,changed,accept}) {
         <ReferenceCard key={car.id} car={car} hidden={removed} busy={busy} manage={manageSample} edit={editReference}/>)}</div>
       {editing && <ListingEditor car={editing} save={save} close={()=>edit(null)}/>}
       </>}
+      </Unread>
     </>}
     </div>
   </main>

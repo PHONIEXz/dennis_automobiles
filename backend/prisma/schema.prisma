@@ -89,6 +89,7 @@ model Customer {
 }
 
 model Enquiry {
+  messageReadAt DateTime?
   version Int @default(0)
   updatedAt DateTime?
   replies EnquiryReply[]
@@ -229,6 +230,7 @@ model PriorPurchase {
 }
 
 model SaleRequest {
+  messageReadAt DateTime?
   policyVersion String?
   acceptedAt DateTime?
   intent String?
@@ -310,6 +312,7 @@ model Ticket {
 }
 
 model TicketMessage {
+  messageReadAt DateTime?
   id Int @id @default(autoincrement())
   ticketId String
   ticket Ticket @relation(fields:[ticketId],references:[id],onDelete:Cascade)
@@ -336,6 +339,7 @@ model Receipt {
 }
 
 model EnquiryReply {
+  messageReadAt DateTime?
   id Int @id @default(autoincrement())
   enquiryId String
   enquiry Enquiry @relation(fields:[enquiryId],references:[id],onDelete:Cascade)
@@ -364,6 +368,7 @@ model OwnerInvite {
 }
 
 model OrderMessage {
+  messageReadAt DateTime?
   id Int @id @default(autoincrement())
   saleId String
   sale SaleRequest @relation(fields:[saleId], references:[id], onDelete:Cascade)

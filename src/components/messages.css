@@ -32,3 +32,12 @@ body .work article .order-thread .wa-contact{color:#07553d;text-decoration:none}
 body .work article .chat-line{align-items:flex-start}
 body .work article .chat-line .chat-avatar{align-self:flex-start}
 body .work article .chat-text p{text-align:left}
+.unread-bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 16px;padding:10px 15px;background:white;border:1px solid #d9e5e8;border-radius:16px;color:#456174}
+.unread-bar[data-active=true]{background:#0c3041;color:white;border-color:#0c3041}
+.unread-bar [role=status]{display:flex;align-items:center;gap:10px;font-weight:700;font-size:15px;margin-right:auto}
+.unread-bar[data-active=true] svg{color:#bcfa67}
+body .unread-bar button,.console .workspace .unread-bar button{border:0;display:flex;align-items:center;gap:8px;color:white;background:#205066;min-height:40px;padding:7px 12px;border-radius:11px;font-size:14px;font-weight:700}
+.unread-bar b{background:#bcfa67;color:#092636;min-width:24px;border-radius:20px;padding:2px 6px}
+body .unread-bar button:hover{background:#12664f}
+.work article header .thread-badge{display:inline-flex;background:#dcf8e5;color:#075539;padding:4px 9px;border-radius:16px;font-size:12px}
+body button.message-toast,.console .workspace button.message-toast{display:flex;align-items:center;gap:9px;position:fixed;right:16px;bottom:24px;max-width:calc(100vw - 32px);z-index:100;background:#075b48;color:white;font-size:15px;font-weight:700;border:1px solid #9cf7ce;border-radius:16px;padding:15px 20px;box-shadow:0 8px 32px #0b2a3f35}

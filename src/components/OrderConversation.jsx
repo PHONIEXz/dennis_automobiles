@@ -70,7 +70,7 @@ export default function OrderConversation({row,owner,api}) {
     return ()=>clearInterval(timer)
   },[open,items,row.status])
   return <section className="order-thread">
-    {row.intent && <div className="order-intent"><strong>{owner?'Buyer’s request':'Your request'}</strong>
+    {row.intent && <div className="order-intent" data-receipt={owner?'saleRequest:'+row.id:undefined}><strong>{owner?'Buyer’s request':'Your request'}</strong>
       <p>{row.intent}</p>
       <small>Terms and privacy policy accepted · {row.policyVersion} · {wat(row.acceptedAt)}</small>
     </div>}
@@ -83,7 +83,7 @@ export default function OrderConversation({row,owner,api}) {
       </div>
       {offline && <p role="alert">Could not load the latest messages. Refresh to reconnect.</p>}
       <div className="thread-log" ref={log} role="log" aria-label="Order messages">
-        {items.map(item=><Bubble key={item.id} item={item} owner={owner}/>)}
+        {items.map(item=><Bubble key={item.id} item={item} owner={owner} receipt={'orderMessage:'+item.id}/>)}
         {status && !items.length && <p className="chat-empty">No replies yet</p>}
       </div>
       {canSend && <form onSubmit={e=>{e.preventDefault();sync('send')}}>

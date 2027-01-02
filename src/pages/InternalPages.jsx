@@ -1,3 +1,4 @@
+import Unread from '../components/Unread'
 import Security from './Security'
 import DashboardNav,{useDashboardSection,heading} from './DashboardNav'
 import SalesQueue from '../SalesQueue'
@@ -33,6 +34,7 @@ function PageFrame({section,change,name,children,notifications}) {
         <button className="desk-exit" onClick={signOut}><LogOut size={18}/>Sign out</button>
       </aside>
       <div className="desk-body">
+        <Unread section={section} change={change}>
         {section==='Overview' && <div className="desk-hero">
           <span>Customer dashboard</span>
           <h1>Welcome, {name}</h1>
@@ -40,6 +42,7 @@ function PageFrame({section,change,name,children,notifications}) {
           <a href="/request-vehicle">Request a vehicle</a></div>
         </div>}
         {children}
+      </Unread>
       </div>
     </main>
   </div>

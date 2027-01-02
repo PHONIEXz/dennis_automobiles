@@ -1,3 +1,4 @@
+import {ThreadBadge,useMessageRefresh} from './components/Unread'
 import {Bubble,Composer} from './components/Messages'
 import { useEffect, useState } from 'react'
 import { formatPrice } from './data/vehicles'
@@ -29,6 +30,7 @@ export default function WorkQueue({path,api,cars,owner=false,booking}) {
     setResult(response)
     setFilter(status)
   }
+  useMessageRefresh(path,()=>run(()=>load(1,'')))
   useEffect(()=>{run(()=>load(1))},[path])
   return <section className="work" aria-busy={busy}>
     <div className="owner-shortcuts">
@@ -78,12 +80,12 @@ function Record({row,path,owner,cars,booking,api,busy,run,load,setNotice}) {
     })
   }
   return <article>
-    <header><small>{date(row.createdAt)}</small><span>{status.toLowerCase()}</span></header>
+    <header><small>{date(row.createdAt)}</small><span>{status.toLowerCase()}</span> <ThreadBadge section="enquiries" id={row.id}/></header>
     <h3>{row.vehicle || (car ? car.year+' '+car.name : row.vehicleId || 'General enquiry')}</h3>
     {path==='enquiries' && <>
       <strong>{row.senderName}</strong><p>{row.contact}</p><div className="chat-history">
-        <Bubble owner={owner} item={{body:row.message,author:'Customer',createdAt:row.createdAt}}/>
-        {row.replies?.map(reply=><Bubble key={reply.id} owner={owner} item={reply}/>)}
+        <Bubble receipt={'enquiry:'+row.id} owner={owner} item={{body:row.message,author:'Customer',createdAt:row.createdAt}}/>
+        {row.replies?.map(reply=><Bubble key={reply.id} owner={owner} item={reply} receipt={'enquiryReply:'+reply.id}/>)}
       </div>
       {!row.resolvedAt && <form onSubmit={e=>{
         e.preventDefault()
