@@ -135,3 +135,29 @@ body:has(.staff){background:#f4f6f8}
 .handover form,.handover label{display:grid;max-width:480px}
 .handover button{margin-top:14px}
 .owner-login code{overflow-wrap:anywhere;user-select:all;color:#125338;font:600 16px/1.6 monospace}
+.console .wizard{padding:24px;width:min(720px,95vw)}
+.wizard [hidden]{display:none!important}
+.wizard header{color:#126444;font-weight:650}
+.wizard ol{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;list-style:none;padding:0;margin:16px 0 24px}
+.wizard li{border-top:5px solid #dce4e8;padding-top:6px;font-size:13px;text-align:center;color:#506371}
+.wizard li[data-done=true]{border-color:#7ed5b5}
+.wizard li[aria-current]{border-color:#087459;color:#075742;font-weight:bold}
+.wizard h2:focus{outline:none}
+.console .workspace .wizard footer{bottom:-24px;gap:8px;padding:14px 0;border-top:1px solid #dae4e9;margin-top:18px}
+.wizard footer [role=alert],.wizard fieldset p{grid-column:1/-1;flex-basis:100%}
+.wizard footer button:first-of-type{margin-right:auto}
+.wizard .listing-fields label{min-width:0}
+.console .wizard .feature-choice,.listing-summary{display:flex;align-items:center;gap:12px}
+.listing-summary{padding:14px;background:#e5f4ee;border-radius:14px;margin:14px 0;overflow-wrap:anywhere}
+.listing-summary img{width:100px;object-fit:cover;border-radius:9px}
+@media(max-width:560px){
+ .console .wizard{padding:14px}
+ .wizard li{font-size:11px}
+ .console .workspace .wizard footer{bottom:-14px}
+ .listing-summary{display:block}
+ .wizard .listing-fields{gap:0}
+}
+.business-fields label{display:grid;gap:6px;min-width:0;align-content:start}
+.business-fields :is(input,textarea){width:100%;min-width:0;box-sizing:border-box}
+.business-fields textarea{padding:12px;resize:vertical;font:inherit}
+.business-fields label:last-child{grid-column:1/-1}

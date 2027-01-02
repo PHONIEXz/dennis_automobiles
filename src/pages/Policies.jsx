@@ -26,6 +26,7 @@ export default function Policies({isPrivacy}) {
       <a href="/terms" aria-current={!isPrivacy?'page':undefined}>Terms and services</a>
     </nav>
     {rows.map(([title,body])=><section key={title}><h2>{title}</h2><p>{body}</p></section>)}
+    {!isPrivacy && business?.delivery && <section><h2>Collection and delivery</h2><p style={{whiteSpace:"pre-line",overflowWrap:"anywhere"}}>{business.delivery}</p></section>}
     <section><h2>Contact the dealership</h2>
       {business?.email && <a href={'mailto:'+business.email}>{business.email}</a>}
       {business?.address && <p>{business.address}</p>}

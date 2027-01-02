@@ -305,3 +305,8 @@ Compare two sample vehicles side by side, including the naira price difference. 
 - [x] Display six selectable views and specifications in the main inventory. Use Business settings to manage the public contact email and authorise a client handover. See [handover instructions](backend/OPERATIONS.md).
 - [x] Publish privacy and service information at /privacy and /terms with the configured contact email.
 - [ ] Review notices with the dealership, confirm retention and service arrangements, and check real inventory before launch. Perform the transfer only at final handover.
+
+### Guided listing and dealership setup
+- [x] Add and edit vehicles through Basics, Features, History, Photos and Review. Save private drafts and require six photos before publishing.
+- [x] Keep optional phone, WhatsApp, hours, address and delivery information hidden until entered in Business settings. Publish collection and delivery instructions in the footer and service terms.
+- [ ] Client to enter approved business information and replace reference listings. Keep current Vercel addresses until domain approval.

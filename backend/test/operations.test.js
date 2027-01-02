@@ -32,13 +32,18 @@ test('owner actions, public contact settings and isolated support threads',async
   assert.equal(ownerRoute('/api/v1/business','PUT'),true)
   await call('d','activity',401)
   await call('b','activity',403)
-  const settings={email:'desk@example.org',phone:'08012345678',whatsapp:'2348012345678',address:'Garage',hours:'Weekdays',version:0}
+  assert.equal((await call('d','business')).delivery,'')
+
+  const settings={email:'desk@example.org',phone:'08012345678',whatsapp:'2348012345678',address:'Garage',delivery:'  Pickup only  ',hours:'Weekdays',version:0}
   await call('b','business',403,'PUT',settings)
   await call('a','business',400,'PUT',{...settings,phone:'test'})
+  await call('a','business',400,'PUT',{...settings,delivery:'X'.repeat(401)})
   await call('a','business',200,'PUT',settings)
   await call('a','business',409,'PUT',settings)
   assert.equal((await call('d','business')).address,'Garage')
-  await call('a','business',200,'PUT',{...settings,version:1,address:'Lekki'})
+  assert.equal((await call('d','business')).delivery,'Pickup only')
+  await call('a','business',200,'PUT',{...settings,version:1,address:'Lekki',delivery:''})
+  assert.equal((await call('d','business')).delivery,'')
   const body={subject:'Delivery query',message:'Private support text'}
   const key=crypto.randomUUID()
   const {id}=await call('b','support',200,'POST',body,key)

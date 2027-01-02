@@ -184,7 +184,7 @@ function Workspace({session,changed,accept}) {
       </article>)}
       {rows && listings.filter(car=>hiddenSamples.includes(car.id)===removed).map(car=>
         <ReferenceCard key={car.id} car={car} hidden={removed} busy={busy} manage={manageSample}/>)}</div>
-      {editing && <ListingEditor managed car={editing} save={save} close={()=>edit(null)}/>}
+      {editing && <ListingEditor car={editing} save={save} close={()=>edit(null)}/>}
       </>}
     </>}
     </div>

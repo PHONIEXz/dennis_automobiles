@@ -1,0 +1,1 @@
+ALTER TABLE "Business" ADD COLUMN "delivery" TEXT NOT NULL DEFAULT '';

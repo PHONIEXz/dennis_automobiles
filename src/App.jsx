@@ -228,6 +228,7 @@ export default function App() {
           {business.whatsapp && <a href={'https://wa.me/'+whatsapp()}>WhatsApp</a>}
           {business.address && <span>{business.address}</span>}
           {business.hours && <span>{business.hours} (WAT)</span>}
+          {business.delivery && <span className="delivery-note"><strong>Collection and delivery</strong>{business.delivery}</span>}
         </div>}
         <nav className="policy-links" aria-label="Customer information"><a href="/privacy">Privacy notice</a><a href="/terms">Terms of use</a></nav>
         <div className="footer-bottom" id="contact"><span>© {new Date().getFullYear()} Dennis Automobiles. All rights reserved.</span><span>Serving Oyo · Lagos · Ogun</span></div>

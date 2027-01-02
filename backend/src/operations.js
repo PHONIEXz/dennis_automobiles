@@ -6,7 +6,7 @@ import {validateList} from './workflow-query.js'
 const page=z.string().regex(/^[1-9]\d{0,4}$/).transform(Number).default(1)
 const phone=z.string().trim().regex(/^(?:(?:0|\+?234)[789]\d{9})?$/)
 const settings=z.strictObject({version:z.int().nonnegative(),email:z.email().max(254),phone,whatsapp:phone,
-  address:z.string().trim().max(240),hours:z.string().trim().max(160)})
+  address:z.string().trim().max(240),delivery:z.string().trim().max(400).optional(),hours:z.string().trim().max(160)})
 const message=z.string().trim().min(1).max(2000)
 const ticket=z.strictObject({subject:z.string().trim().min(3).max(120),message})
 const version=z.int().positive()
@@ -30,8 +30,8 @@ export function operations(app,db,access,ownerOnly) {
   const business='/api/v1/business'
   app.get(business,...(ownerOnly?[...access,owner]:[]),async (_req,res)=>{
     const row=await db.business.findUnique({where:{id:1}})
-    const {email,phone,whatsapp,address,hours,version}=row || {email:'paulexdavid15@gmail.com',phone:'',whatsapp:'',address:'',hours:'',version:0}
-    res.set('Cache-Control','no-store').json({email,phone,whatsapp,address,hours,version})
+    const {email,phone,whatsapp,address,hours,delivery='',version}=row || {email:'paulexdavid15@gmail.com',phone:'',whatsapp:'',address:'',hours:'',version:0}
+    res.set('Cache-Control','no-store').json({email,phone,whatsapp,address,hours,delivery,version})
   })
   app.put(business,access,owner,async (req,res)=>{
     const parsed=settings.safeParse(req.body)

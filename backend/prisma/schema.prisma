@@ -288,6 +288,7 @@ model Business {
   whatsapp String
   address String
   hours String
+  delivery String @default("")
   version Int @default(1)
 }
 

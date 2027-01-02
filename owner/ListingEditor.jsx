@@ -12,7 +12,7 @@ export const blank = () => ({
   groups:[],views:viewNames.map(()=>''),status:'Available',hidden:true
 })
 const fields = [
-  ['name','Make and model'],['year','Year'],['price','Price (₦)'],
+  ['make','Make'],['model','Model'],['year','Year'],['price','Price (₦)'],
   ['condition','Condition',['Brand New','Foreign Used','Locally Used']],
   ['location','State',['Lagos','Oyo','Ogun']],['town','Town'],
   ['type','Body type',['Sedan','SUV','Hatchback','Pickup','Van','Coupe','Bus','Wagon']],
@@ -20,7 +20,18 @@ const fields = [
   ['transmission','Transmission',['Automatic','Manual']],['mileage','Mileage (km)'],
   ['status','Availability',['Available','Reserved','Sold']]
 ]
-export default function ListingEditor({car,lock,save,close,storageError,managed=false}) {
+const pages=[
+  ['Basics','Identify the car','Enter the make, model, model year and current location. Use the asking price in naira without commas.'],
+  ['Features','Describe the vehicle','Choose the body type and drivetrain details. Mileage and extra specifications are optional.'],
+  ['History','Record the checks','Add any known faults, inspection findings and ownership history. Leave unconfirmed details blank.'],
+  ['Photos','Add the six views','The front photo is the cover. Choose a JPG, PNG or WebP up to 12 MB for each view. Avoid faces and personal information.'],
+  ['Review','Review your listing','Check the price, photos and visibility. A draft stays private until you publish it.']
+]
+export default function ListingEditor({car,save,close}) {
+  const [step,setStep]=useState(0)
+  const [review,setReview]=useState(null)
+  const dirty=useRef(false)
+  const heading=useRef(null)
   const ref=useRef(null)
   const [preview,setPreview]=useState(null)
   const [hidden,setHidden]=useState(car.hidden)
@@ -29,6 +40,7 @@ export default function ListingEditor({car,lock,save,close,storageError,managed=
   const [error,setError]=useState('')
   useEffect(()=>{ref.current.showModal()},[])
   function replace(i,url) {
+    dirty.current=true
     setViews(old=>old.map((src,j)=>j===i?url:src))
   }
   async function upload(input,i) {
@@ -55,72 +67,135 @@ export default function ListingEditor({car,lock,save,close,storageError,managed=
     } catch {setError('Choose a valid JPG, PNG or WebP up to 12 MB.')}
     finally {setBusy(false)}
   }
+  const count=views.filter(Boolean).length
+  const last=step===pages.length-1
+  function exit() {
+    if (!busy && (!dirty.current || confirm('Discard the changes you have not saved?'))) close()
+  }
+  useEffect(()=>{
+    ref.current.scrollTop=0
+    heading.current?.focus({preventScroll:true})
+  },[step,preview])
+  function go(next) {
+    setError('')
+    setStep(next)
+  }
+  function controls(keys) {
+    return <div className="listing-fields">{fields.filter(([key])=>keys.includes(key)).map(([key,title,options])=>{
+      const number=['year','mileage','price'].includes(key)
+      return <label key={key}>{title}
+        {options ? <select name={key} defaultValue={car[key]}>
+          {options.map(value=><option key={value}>{value}</option>)}
+        </select> : <input name={key} defaultValue={car[key]} required={key!=='mileage'}
+          type={number?'number':'text'} min={key==='year'?1900:key==='mileage'?0:1}
+          max={key==='year'?new Date().getFullYear()+1:key==='mileage'?2147483647:999999999999}
+          pattern={number?undefined:'.*\\S.*'} maxLength={80}/>}
+      </label>
+    })}</div>
+  }
   async function submit(event) {
     event.preventDefault()
-    const form=new FormData(event.currentTarget)
-    const details=managed?readDetails(form):undefined
-    const item={...car,...Object.fromEntries(form),views,featured:form.has('featured'),hidden:form.has('hidden'),groups:form.getAll('groups')}
-    item.year=Number(item.year)
-    item.price=Number(item.price)
-    item.name=item.name.trim()
-    if(managed) {
-      item.details=details
-      setError('')
-      if (detailError(details)) return setError(detailError(details))
-      if (!item.hidden && views.some(v=>!v)) return setError('Add all six photos or keep the listing hidden.')
-      if (event.nativeEvent.submitter?.value==='preview') {
-        setPreview({...item,managed:true,name:item.make+' '+item.model})
-        ref.current.scrollTop=0
-        return
-      }
-      setBusy(true)
-      try { await save({...item,mileage:item.mileage===''?null:Number(item.mileage)}) }
-      catch(e) { setError(e.message) }
-      finally { setBusy(false) }
+    if (busy) return
+    const node=event.currentTarget
+    const form=new FormData(node)
+    const details=readDetails(form)
+    const invalid=Array.from(node.elements).find(el=>el.willValidate && !el.validity.valid)
+    if (invalid) {
+      const panel=invalid.closest('[data-panel]')
+      if (panel) go(Number(panel.dataset.panel))
+      const group=invalid.closest('details')
+      if (group) group.open=true
+      requestAnimationFrame(()=>invalid.reportValidity())
       return
     }
-    if(!item.name) return setError('Enter a make and model.')
-    if(!item.hidden && !views.some(Boolean)) return setError('Add a photo or keep this vehicle hidden as a draft.')
-    save(item)
+    const issue=detailError(details)
+    if (issue) {
+      go(2)
+      node.elements.namedItem(issue.includes('inspection')?'detail-inspected':'detail-reviewed').closest('details').open=true
+      return setError(issue)
+    }
+    const data=Object.fromEntries(form)
+    const item={...car,...data,details,views,hidden,featured:form.has('featured'),groups:form.getAll('groups'),
+      name:data.make+' '+data.model,year:Number(data.year),price:Number(data.price),mileage:data.mileage===''?null:Number(data.mileage)}
+    const action=event.nativeEvent.submitter?.value
+    if (!last) {
+      if (step===3) setReview(item)
+      return go(step+1)
+    }
+    if (action==='preview') return setPreview({...item,managed:true})
+    if (action!=='save') return
+    if (!hidden && count!==6) {
+      go(3)
+      return setError('Add all six photos to publish, or choose Save draft on the review page.')
+    }
+    if (hidden && !car.hidden && !confirm('Saving as a draft will remove this listing from the website. Continue?')) return
+    setError('')
+    setBusy(true)
+    try {await save(item)}
+    catch(e) {setError(e.message)}
+    finally {setBusy(false)}
   }
-  return <dialog className="listing-editor" ref={ref} aria-labelledby={preview?'preview-title':'editor-title'} onCancel={e=>busy?e.preventDefault():close()}>
+  return <dialog className="listing-editor wizard" ref={ref} aria-labelledby={preview?'preview-title':'editor-title'}
+    onCancel={e=>{e.preventDefault();if(preview)setPreview(null);else exit()}}>
     {preview && <section className="shop owner-preview">
+      <button type="button" onClick={()=>setPreview(null)}>Back to review</button>
       <h2 id="preview-title">{preview.year} {preview.name}</h2>
       <p>{preview.condition} · {preview.town}, {preview.location}</p>
       <h3>{formatPrice(preview.price)}</h3>
       <CarViews car={preview}/>
       <p>{preview.description}</p>
       <VehicleDetails details={preview.details}/>
-      <button type="button" onClick={()=>setPreview(null)}>Back to editor</button>
     </section>}
-    <form hidden={!!preview} onSubmit={submit}>
-      <h2 id="editor-title">{car.id?'Edit vehicle':'Add vehicle'}</h2>
-      <p>Check each view for personal details. Clear Keep hidden to publish all six views. Featured gives available vehicles priority on the homepage.</p>
-      <div className="listing-fields">{(managed?[['make','Make'],['model','Model'],...fields.slice(1)]:fields).map(([key,title,options])=>
-        <label key={key}>{title}
-          {options ? <select name={key} defaultValue={key==='status' && lock ? undefined:car[key]} disabled={key==='status' && !!lock}>
-            {key==='status' && lock ? <option>{lock}</option> : options.map(v=><option key={v}>{v}</option>)}
-          </select> : <input name={key} defaultValue={car[key]} required={['name','price','year','make','model','town'].includes(key)}
-            type={['price','year'].includes(key) || (managed && key==='mileage')?'number':'text'} min={key==='year'?1900:key==='mileage'?0:1}
-            max={key==='year'?new Date().getFullYear()+1:999999999999} maxLength={80}/>}
-        </label>)}</div>
-      <label>Listing description<textarea rows={3} name="description" defaultValue={car.description} maxLength={1500}/></label>
-      {managed && <ListingDetails details={car.details}/>}
-      <fieldset><legend>Collections</legend>{['Recent arrivals','First cars','Family cars','Executive','Luxury','Fuel-efficient'].map(g=>
-        <label key={g}><input type="checkbox" name="groups" defaultChecked={car.groups.includes(g)} value={g}/>{g}</label>)}</fieldset>
-      <h3>Photos · {views.filter(Boolean).length} of {views.length}</h3>
-      <div className="photo-fields">{viewNames.map((angle,i)=><div key={angle}>
-        {views[i] && <img alt={angle} src={views[i]}/>}
-        <label>{angle}<input type="file" disabled={busy} accept="image/jpeg,image/png,image/webp" onChange={e=>upload(e.target,i)}/></label>
-        {views[i] && <button type="button" disabled={busy} onClick={()=>replace(i,'')}>Remove {angle.toLowerCase()}</button>}
-      </div>)}</div>
-      <fieldset>
-        <label><input type="checkbox" name="featured" defaultChecked={car.featured}/>Featured</label>
-        <label><input type="checkbox" name="hidden" checked={hidden} onChange={e=>setHidden(e.target.checked)}/>Keep hidden</label>
-      </fieldset>
-      <footer>{storageError && <p role="alert">Storage unavailable. Reduce photos and retry.</p>}{error && <p role="alert">{error}</p>}<button type="button" disabled={busy} onClick={close}>Cancel</button>
-        {managed && views.every(Boolean) && <button disabled={busy} value="preview">Preview</button>}
-        <button className="save-listing" disabled={busy}>{busy?'Working…':!managed?'Save vehicle':hidden?'Save draft':car.hidden?'Publish vehicle':'Save changes'}</button></footer>
+    <form hidden={!!preview} noValidate onSubmit={submit} onChange={()=>{dirty.current=true;setError('')}}>
+      <header><strong>{car.id?'Edit vehicle':'Add vehicle'}</strong><span>Step {step+1} of {pages.length}</span></header>
+      <ol>{pages.map(([name],index)=><li key={name} aria-current={index===step?'step':undefined} data-done={index<step}>{name}</li>)}</ol>
+      <h2 id="editor-title" ref={heading} tabIndex={-1}>{pages[step][1]}</h2>
+      <p>{pages[step][2]}</p>
+      <div hidden={step!==0} data-panel="0">
+        {controls(['make','model','year','price','location','town','condition'])}
+      </div>
+      <div hidden={step!==1} data-panel="1">
+        {controls(['type','fuel','transmission','mileage'])}
+        <label>Listing description<textarea rows={3} name="description" defaultValue={car.description} maxLength={1500}/></label>
+        <ListingDetails details={car.details} specs/>
+      </div>
+      <div hidden={step!==2} data-panel="2"><ListingDetails details={car.details}/></div>
+      <div hidden={step!==3} data-panel="3">
+        <h3>{count} of 6 photos</h3>
+        <div className="photo-fields">{viewNames.map((angle,i)=><div key={angle}>
+          {views[i] && <img alt={angle} src={views[i]}/>}
+          <label>{angle}<input type="file" disabled={busy} accept="image/jpeg,image/png,image/webp" onChange={e=>upload(e.target,i)}/></label>
+          {views[i] && <button type="button" disabled={busy} onClick={()=>replace(i,'')}>Remove {angle.toLowerCase()}</button>}
+        </div>)}</div>
+      </div>
+      <div hidden={!last} data-panel="4">
+        {review && <div className="listing-summary">
+          {views[0] && <img src={views[0]} alt="Cover"/>}
+          <div><strong>{review.year} {review.name}</strong><p>{formatPrice(review.price)} · {review.town}, {review.location}</p>
+          <p>{review.condition} · {review.fuel} · {review.transmission}</p></div>
+        </div>}
+        {count===6 ? <button value="preview" disabled={busy}>Preview all six views</button> :
+          <p>{count} of 6 photos. Save a draft now or go back to complete the gallery.</p>}
+        {controls(['status'])}
+        <p>Available cars can receive orders. Reserved and sold cars stay visible without ordering.</p>
+        <fieldset><legend>Collections</legend>
+          <p>Choose the catalogue groups where buyers can find this vehicle.</p>
+          {['Recent arrivals','First cars','Family cars','Executive','Luxury','Fuel-efficient'].map(g=>
+            <label key={g}><input type="checkbox" name="groups" defaultChecked={car.groups.includes(g)} value={g}/>{g}</label>)}
+        </fieldset>
+        <label className="feature-choice"><input type="checkbox" name="featured" defaultChecked={car.featured}/>Featured</label>
+        <p>Give an available vehicle priority on the homepage.</p>
+        <label>Visibility<select value={hidden?'draft':'publish'} onChange={e=>setHidden(e.target.value==='draft')}>
+          <option value="draft">Private draft</option>
+          <option value="publish">Publish on customer website</option>
+        </select></label>
+      </div>
+      <footer>
+        {error && <p role="alert">{error}</p>}
+        <button type="button" disabled={busy} onClick={exit}>Cancel</button>
+        {step>0 && <button type="button" disabled={busy} onClick={()=>go(step-1)}>Back</button>}
+        <button className="save-listing" disabled={busy} value={last?'save':'next'}>{busy?'Working…':!last?'Next':hidden?'Save draft':car.hidden?'Publish vehicle':'Save changes'}</button>
+      </footer>
     </form>
   </dialog>
 }

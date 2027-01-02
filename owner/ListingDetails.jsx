@@ -10,11 +10,10 @@ export function readDetails(form) {
   return details
 }
 
-export default function ListingDetails({details={}}) {
+export default function ListingDetails({details={},specs=false}) {
   return <section className="listing-record">
-    <h3>Vehicle details</h3>
     <p>Customers can see these details. Leave unknown fields blank. Omit names, addresses, VINs and document numbers.</p>
-    {sections.map(([title,items])=><details key={title}>
+    {sections.filter((_,index)=>specs ? index===0 : index>0).map(([title,items])=><details key={title} open={specs}>
       <summary>{title}</summary>
       {title==='Document checks' && <p>Only mark a document verified after checking it. Record the review date and explain any issues.</p>}
       <div className="listing-fields">{items.map(([key,label,type,max,unit])=>{
