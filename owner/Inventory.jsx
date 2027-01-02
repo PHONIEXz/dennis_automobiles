@@ -1,3 +1,5 @@
+import {Invite,Claim} from './Handover'
+import ReferenceCard from './ReferenceCard'
 import {LayoutDashboard,CarFront,ShoppingBag,Users,Settings,CalendarDays,MessagesSquare,History,Search,Headphones,ClipboardCheck,Bookmark,LogOut,ArrowUpRight,ShieldCheck,ChevronRight,Plus} from 'lucide-react'
 import {ownerRequest,useOwnerSession} from './useOwnerSession'
 import SupportInbox from '../src/SupportInbox'
@@ -51,12 +53,14 @@ function OwnerNavigation({section,select}) {
 const path = 'catalogue/owner'
 export default function Inventory() {
   const {state,changed}=useOwnerSession()
+  const [claim,setClaim]=useState(false)
+  if (claim && state==="signed-out") return <Claim back={()=>setClaim(false)}/>
   if (state==='checking') return <main className="staff" role="status">Checking owner session…</main>
   if (state==='offline') return <main className="staff">Unable to verify your session. <button onClick={()=>location.reload()}>Retry</button></main>
-  return <Workspace key={state} session={state==='signed-in'} changed={changed}/>
+  return <Workspace accept={()=>setClaim(true)} key={state} session={state==='signed-in'} changed={changed}/>
 }
 
-function Workspace({session,changed}) {
+function Workspace({session,changed,accept}) {
   const [section,setSection]=useState(()=>Object.hasOwn(sections,location.hash.slice(1))?location.hash.slice(1):'overview')
   function select(key) {
     window.history.replaceState(null,'','#'+key)
@@ -85,6 +89,7 @@ function Workspace({session,changed}) {
     catch(e) { setError(e.message) }
     finally { setBusy(false) }
   }
+  const [removed,showRemoved]=useState(false)
   const [hiddenSamples,setHiddenSamples]=useState([])
   const reload = async ()=>{
     const result=await api(path)
@@ -92,12 +97,12 @@ function Workspace({session,changed}) {
     setHiddenSamples(result.hiddenSamples || [])
   }
   function manageSample(id,hidden) {
-    const label=id==='all'?'all sample vehicles':listings.find(car=>car.id===id).name
+    const label=id==='all'?'all nine illustrations':listings.find(car=>car.id===id).name
     if (!confirm((hidden?'Remove '+label+' from':'Restore '+label+' to')+' the customer website? Your uploaded vehicles will stay unchanged.')) return
     run(async ()=>{
       const result=await api(path+'/samples','PATCH',{id,hidden})
       setHiddenSamples(result.hiddenSamples)
-      setNotice('Sample listings updated. Open catalogue pages refresh within a minute.')
+      setNotice('Inventory updated. Open catalogue pages refresh within a minute.')
     })
   }
   useEffect(()=>{
@@ -107,6 +112,7 @@ function Workspace({session,changed}) {
     const {id,image,managed,availability,name,...data} = item
     data.views = data.views.map(view=>view.startsWith('data:')?view:view?'keep':'')
     await api(id?path+'/'+id:path,id?'PUT':'POST',data)
+    showRemoved(false)
     edit(null)
     await run(reload)
     setNotice(data.make+' '+data.model+(data.hidden?' saved as a private draft.':' published with all six photos. Open catalogue pages refresh within a minute.'))
@@ -138,6 +144,7 @@ function Workspace({session,changed}) {
       <label>Password<input required name="password" type="password" autoComplete="current-password"/></label>
       <label>Authenticator code<input required name="otp" inputMode="numeric" pattern="[0-9]{6}" autoComplete="one-time-code"/></label>
       <button disabled={busy} className="save-listing">Sign in</button>
+      <button type="button" disabled={busy} onClick={accept}>Accept handover</button>
     </form> : <>
       <label className="jump">Go to section<select value={section} onChange={e=>select(e.target.value)}>
         {groups.map(([name,keys])=><optgroup key={name} label={name}>{keys.map(key=><option key={key} value={key}>{sections[key]}</option>)}</optgroup>)}
@@ -146,7 +153,7 @@ function Workspace({session,changed}) {
         {section==='overview' && <button className="save-listing" onClick={()=>select('inventory')}><CarFront size={18}/>Manage stock</button>}
       </div>
       {error && <p role="alert">{error}</p>}
-      {section==='business' ? <BusinessSettings api={api}/> :
+      {section==='business' ? <><BusinessSettings api={api}/><Invite api={api}/></> :
        ['activity','support'].includes(section) ? <SupportInbox key={section} owner api={api} activity={section==='activity'}/> :
        section==='overview' ? <BusinessOverview api={api} select={select}/> : ['orders','reservations'].includes(section) ? <SalesQueue key={section} kind={section} api={api} owner/> : section==='customers' ? <Customers api={api}/> : section!=='inventory' ? <WorkQueue key={section} path={section} cars={rows} api={api} owner/> : <>
       {notice && <p role="status">{notice}</p>}
@@ -154,24 +161,13 @@ function Workspace({session,changed}) {
         <button className="save-listing" disabled={busy || !rows} onClick={()=>{setNotice('');edit(blank())}}><Plus size={16}/>Add vehicle</button>
         <button disabled={busy} onClick={()=>run(reload)}>Refresh</button>
         <a href="https://dennisautomobiles.vercel.app/" target="_blank" rel="noopener noreferrer">View customer website ↗</a>
+        {rows && <button disabled={busy} aria-pressed={removed} onClick={()=>showRemoved(!removed)}>{removed?'Back to inventory':'Removed ('+hiddenSamples.length+')'}</button>}
+        {rows && (removed ? <button disabled={busy || !hiddenSamples.length} onClick={()=>manageSample('all',false)}>Restore all illustrations</button> :
+          hiddenSamples.length<listings.length && <button disabled={busy} onClick={()=>manageSample('all',true)}>Remove all illustrations</button>)}
       </div>
-      {rows && <details className="sample-panel">
-        <summary>Sample vehicles · {listings.length-hiddenSamples.length} of {listings.length} shown</summary>
-        <p>These examples are separate from your stock. Remove them at any time, even before your first upload.</p>
-        <div className="sample-actions">
-          <button disabled={busy || hiddenSamples.length===listings.length} onClick={()=>manageSample('all',true)}>Remove all samples</button>
-          <button disabled={busy || !hiddenSamples.length} onClick={()=>manageSample('all',false)}>Restore all samples</button>
-        </div>
-        {listings.map(car=>{
-          const hidden=hiddenSamples.includes(car.id)
-          return <div className="sample-row" key={car.id}>
-            <span>{car.year} {car.name}<small>{hidden?'Removed':'Shown'} · {formatPrice(car.price)}</small></span>
-            <button disabled={busy} onClick={()=>manageSample(car.id,!hidden)}>{hidden?'Restore':'Remove'}</button>
-          </div>
-        })}
-      </details>}
-      {rows?.length===0 && <div className="vacant"><Icon/><h2>No uploaded vehicles yet</h2><p>Add a vehicle to start building your catalogue.</p></div>}
-      <div className="managed-grid">{rows?.map(car=><article key={car.id}>
+      {rows && (removed ? !hiddenSamples.length : !rows.length && hiddenSamples.length===listings.length) &&
+        <div className="vacant"><Icon/><h2>{removed?'No removed illustrations':'No vehicles yet'}</h2></div>}
+      <div className="managed-grid">{!removed && rows?.map(car=><article key={car.id}>
         {car.image && <img className="stock-photo" alt={car.name} src={car.image}/>}
         <h3>{car.year} {car.name}</h3>
         <p>{formatPrice(car.price)} · {car.town}, {car.location}</p>
@@ -185,7 +181,9 @@ function Workspace({session,changed}) {
             })
           }}>Remove</button>
         </div>
-      </article>)}</div>
+      </article>)}
+      {rows && listings.filter(car=>hiddenSamples.includes(car.id)===removed).map(car=>
+        <ReferenceCard key={car.id} car={car} hidden={removed} busy={busy} manage={manageSample}/>)}</div>
       {editing && <ListingEditor managed car={editing} save={save} close={()=>edit(null)}/>}
       </>}
     </>}

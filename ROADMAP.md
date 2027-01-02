@@ -299,4 +299,9 @@ Compare two sample vehicles side by side, including the naira price difference. 
 - [x] Group owner navigation by task. Separate viewing the latest five completed orders from manual verification of offline purchases and undo.
 
 ### Sample inventory handover
-- [x] In Vehicle inventory, expand Sample vehicles to remove or restore individual examples or all nine together. Visibility is saved in Turso. The control affects only built-in examples and works with zero or one published vehicle. No code changes or redeployment required in accounts mode.
+- [x] Vehicle inventory displays reference and uploaded cars in one grid. Remove examples individually or all nine together and use Removed to restore them. Visibility is saved in Turso. The control affects only built-in examples and works with zero or one published vehicle. No code changes or redeployment required in accounts mode.
+
+### Handover and policies
+- [x] Display six selectable views and specifications in the main inventory. Use Business settings to manage the public contact email and authorise a client handover. See [handover instructions](backend/OPERATIONS.md).
+- [x] Publish privacy and service information at /privacy and /terms with the configured contact email.
+- [ ] Review notices with the dealership, confirm retention and service arrangements, and check real inventory before launch. Perform the transfer only at final handover.

@@ -124,10 +124,10 @@ export function Services({ section, change, panel=false, notifications }) {
 
 export function Support() {
   const phone = whatsapp()
-  const email = business?.email || import.meta.env.VITE_DEALERSHIP_EMAIL || 'paulexdavid15@gmail.com'
+  const email = business?.email
   return <>
     <div className="business-contact">
-      <a href={'mailto:'+email}>{email}</a>
+      {email && <a href={'mailto:'+email}>{email}</a>}
       {business?.phone && <a href={'tel:'+business.phone}>{business.phone}</a>}
       {phone && <a href={'https://wa.me/'+phone}>WhatsApp</a>}
       {business?.address && <span>{business.address}</span>}

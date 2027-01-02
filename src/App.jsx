@@ -229,6 +229,7 @@ export default function App() {
           {business.address && <span>{business.address}</span>}
           {business.hours && <span>{business.hours} (WAT)</span>}
         </div>}
+        <nav className="policy-links" aria-label="Customer information"><a href="/privacy">Privacy notice</a><a href="/terms">Terms of use</a></nav>
         <div className="footer-bottom" id="contact"><span>© {new Date().getFullYear()} Dennis Automobiles. All rights reserved.</span><span>Serving Oyo · Lagos · Ogun</span></div>
       </footer>
       <VehicleModal vehicle={selected} onClose={() => setSelected(null)} onEnquire={openEnquiry} />

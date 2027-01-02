@@ -22,10 +22,10 @@ export default function BusinessSettings({api}) {
   }
   useEffect(()=>{run()},[])
   return <section className="work">
-    <p>Your owner sign-in email stays private unless you enter it as the support address.</p>
+    <p>This email appears on the website and in customer support. Changing it leaves the sign-in address and email sender unchanged.</p>
     {data && <form key={data.version} onSubmit={e=>{e.preventDefault();run(e.currentTarget)}}>
       <div className="listing-fields">
-        <label>Support email<input required type="email" name="email" maxLength={254} defaultValue={data.email}/></label>
+        <label>Public contact email<input required type="email" name="email" maxLength={254} defaultValue={data.email}/></label>
         {['phone','whatsapp'].map(key=><label key={key}>{key==='phone'?'Business phone':'WhatsApp'}
           <input type="tel" name={key} pattern="(0|[+]?234)[789][0-9]{9}" placeholder="08012345678" defaultValue={data[key]}/></label>)}
         <label>Opening hours (WAT)<input name="hours" maxLength={160} defaultValue={data.hours}/></label>

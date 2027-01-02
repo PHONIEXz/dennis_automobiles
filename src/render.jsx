@@ -1,3 +1,4 @@
+import Policies from './pages/Policies'
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import App from './App.jsx'
@@ -31,12 +32,13 @@ if (signedIn && authPage) location.replace(next)
 window.addEventListener('pageshow', event => {
   if (event.persisted && customer()?.email !== signedIn?.email) location.reload()
 })
-if (needsAccess) document.title = path === '/signup' ? 'Sign up | Dennis Automobiles' : 'Log in | Dennis Automobiles'
+if (path==='/privacy' || path==='/terms') document.title=(path==='/privacy'?'Privacy notice':'Terms of use')+' | Dennis Automobiles'
+else if (needsAccess) document.title = path === '/signup' ? 'Sign up | Dennis Automobiles' : 'Log in | Dennis Automobiles'
 else if (title) document.title = `${title} | Dennis Automobiles`
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
-    {needsAccess ? <Access signup={path === '/signup'} destination={destination} />
+    {path==='/privacy' || path==='/terms' ? <Policies isPrivacy={path==='/privacy'}/> : needsAccess ? <Access signup={path === '/signup'} destination={destination} />
       : <Page />}
   </React.StrictMode>,
 )

@@ -1,6 +1,6 @@
 import { featuredCars } from '../featured'
 import GoogleLogin from './GoogleLogin'
-import { live,profile,request } from '../inventory'
+import { live,profile,request,business } from '../inventory'
 import { useState } from 'react'
 import { ArrowLeft, ArrowRight, ArrowUpRight, CarFront, LayoutDashboard, Mail, UserRound, KeyRound } from 'lucide-react'
 import { vehicles } from '../data/vehicles'
@@ -73,7 +73,8 @@ export function Access({ signup = false, destination = '/home' }) {
           <button disabled={busy}>{(signup || reset) && live && !sent ? 'Email me a code' : reset ? 'Reset and sign in' : signup ? 'Create account' : 'Log in'} <ArrowRight size={18} /></button>
         </form>
         {live && !signup && <footer><a href={'/login?'+(reset?'':'reset=1&')+'next='+encodeURIComponent(destination)}>{reset?'Back to login':'Forgot password?'}</a></footer>}
-        {live && <small>We use your name and email for account access and your requests. Google sign-in and email passwords are separate. Use the same method each time. To delete your account, open Security in your dashboard. For privacy questions, contact <a href="mailto:paulexdavid15@gmail.com">paulexdavid15@gmail.com</a>.</small>}
+        {live && <small>We use your name and email for account access and your requests. Google sign-in and email passwords are separate. Use the same method each time. To delete your account, open Security in your dashboard. For privacy questions, {business?.email ? <a href={'mailto:'+business.email}>{business.email}</a> : 'use dashboard support'}.</small>}
+        <small><a href="/privacy">Privacy notice</a> · <a href="/terms">Terms of use</a></small>
         <footer>{signup ? 'Already have an account?' : 'New to Dennis Automobiles?'} <a href={other}>{signup ? 'Log in' : 'Sign up'}</a></footer>
       </section>
     </div>

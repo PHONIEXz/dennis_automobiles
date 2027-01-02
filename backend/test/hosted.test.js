@@ -36,6 +36,10 @@ async function prepare(config, initialise) {
       const script=await readFile(new URL("../prisma/migrations/0008_operations/migration.sql",import.meta.url),"utf8")
       await sql.executeMultiple("BEGIN IMMEDIATE;"+script+"COMMIT;")
     }
+    if (initialise && !tables.rows.some(row=>row.name==="OwnerIdentity")) {
+      const script=await readFile(new URL("../prisma/migrations/0013_handover/migration.sql",import.meta.url),"utf8")
+      await sql.executeMultiple("BEGIN IMMEDIATE;"+script+"COMMIT;")
+    }
     for (const name of ['Vehicle','VehicleMedia','Customer','Enquiry','VehicleRequest','RequestEvent','Proposal','Inspection']) {
       assert.ok(tables.rows.some(row => row.name === name), 'Missing table ' + name)
     }

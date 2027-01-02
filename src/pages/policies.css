@@ -1,0 +1,9 @@
+.policies{max-width:800px;margin:auto;padding:clamp(20px,5vw,60px) 22px;color:#163731;overflow-wrap:anywhere}
+.policies a,.policy-links a{color:inherit;text-decoration:underline;text-underline-offset:4px;font-weight:650}
+.policies h1{font-size:clamp(34px,6vw,54px);letter-spacing:-.04em;margin:36px 0 22px}
+.policies h2{font-size:22px;letter-spacing:-.02em;margin:0 0 10px}
+.policies p{line-height:1.75;font-size:16px;color:#405351;margin:8px 0}
+.policies section{padding:22px 0;border-bottom:1px solid #dae6df}
+.policies nav,.policy-links{display:flex;gap:16px;flex-wrap:wrap;padding:16px 0}
+.policies nav a{padding:10px 14px;border-radius:12px;text-decoration:none;background:#eff5ee}
+.policies nav [aria-current]{background:#126444;color:white}

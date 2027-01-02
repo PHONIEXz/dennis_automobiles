@@ -123,11 +123,15 @@ body:has(.staff){background:#f4f6f8}
 .console .workspace .work>p:has(+.staff-grid:empty):not(:empty):not([role])::after{content:var(--empty);display:block;font-size:14px;font-weight:400;color:#566974;margin:6px auto;max-width:380px}
 .console .rail svg{flex-shrink:0}
 .console .workspace .listing-editor .view-main{padding:0}
-.sample-panel{background:white;border:1px solid var(--line);border-radius:16px;margin:16px 0;padding:14px 18px}
-.sample-panel summary{cursor:pointer;color:#10593d;font-weight:700}
-.sample-panel[open] summary{margin-bottom:12px}
-.sample-actions,.sample-row{display:flex;gap:10px;align-items:center}
-.sample-actions{margin:15px 0;flex-wrap:wrap}
-.sample-row{justify-content:space-between;border-top:1px solid var(--line);padding:12px 0;font-weight:600}
-.sample-row small{display:block;font-weight:400;color:#536778}
-.console .workspace .sample-actions button:first-child{color:#922938;background:#fff2f1;border-color:#f4cacc}
+.console .reference .angles{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin:7px 0}
+.console .workspace .angles button{border:2px solid transparent;padding:1px;margin:0;min-height:0;background:white;border-radius:7px}
+.console .workspace .angles button[aria-pressed=true]{border-color:#087459}
+.console .angles img{width:100%;height:auto;aspect-ratio:1.14;object-fit:cover;display:block;border-radius:4px}
+.console .workspace .reference .owner-shortcuts button{margin:0}
+.console .workspace .owner-shortcuts button[aria-pressed=true]{background:var(--tint)}
+.handover{margin-top:22px;background:white;padding:20px;border-radius:16px;border:1px solid var(--line)}
+.handover summary{font-weight:700;cursor:pointer;color:#823e2a}
+.handover p{margin:14px 0}
+.handover form,.handover label{display:grid;max-width:480px}
+.handover button{margin-top:14px}
+.owner-login code{overflow-wrap:anywhere;user-select:all;color:#125338;font:600 16px/1.6 monospace}

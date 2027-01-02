@@ -1,3 +1,4 @@
+import {activeOwner,claimRoute,inviteRoutes} from './handover.js'
 import {deletion} from './delete-account.js'
 import {audit} from './activity.js'
 import { createHash, randomBytes } from 'node:crypto'
@@ -33,6 +34,8 @@ export function ownerConfig(env) {
 
 export function authentication(db,{owner,ownerOnly,deliver,google,customerHost,reservedEmail=owner?.id}) {
   const api = Router()
+  const reserved=async (client,address)=>address===reservedEmail ||
+    (await client.ownerIdentity.findUnique({where:{id:1},select:{email:true}}))?.email===address
   const ownerCookie='__Host-dennis-owner'
   const idle=12*60*minute
   const browser=req=>ownerOnly && req.get('X-Owner-UI')==='browser'
@@ -40,7 +43,7 @@ export function authentication(db,{owner,ownerOnly,deliver,google,customerHost,r
     const row = await db.loginSession.findUnique({where:{digest:digest(raw)}})
     if (!row || row.expiresAt<=new Date()) return
     if (row.customerId && !row.ownerVersion) return {role:'customer',customerId:row.customerId,digest:row.digest}
-    if (!row.customerId && owner && row.ownerVersion===owner.version) return {role:'owner',digest:row.digest,expiresAt:row.expiresAt}
+    if (!row.customerId && owner && row.ownerVersion===(await activeOwner(db,owner)).version) return {role:'owner',digest:row.digest,expiresAt:row.expiresAt}
   }
   api.use((_req,res,next)=>{res.set('Cache-Control','private, no-store'); next()})
   const throttle = limit=>rateLimit({windowMs:15*minute,limit,standardHeaders:'draft-7',legacyHeaders:false,
@@ -61,12 +64,13 @@ export function authentication(db,{owner,ownerOnly,deliver,google,customerHost,r
     try { identity = await google.verify(req.body.credential,digest(raw)) }
     catch { return denied(res) }
     // Only disclose the restriction after verifying the signed identity and nonce.
-    if (identity.email===reservedEmail) return res.status(403).json({
+    if (await reserved(db,identity.email)) return res.status(403).json({
       code:'OWNER_ACCOUNT',error:'This Google account is reserved for the owner dashboard. Choose another Google account to continue as a customer.'
     })
     const session = token()
     const expiresAt = new Date(Date.now()+480*minute)
     const issued = await db.$transaction(async tx=>{
+      if (await reserved(tx,identity.email)) return false
       // Bind to the verified Google subject. Never merge by email alone.
       const existing = await tx.customer.findUnique({where:{id:identity.id}})
       if (existing && existing.email!==identity.email) return false
@@ -92,7 +96,7 @@ export function authentication(db,{owner,ownerOnly,deliver,google,customerHost,r
     const data = parsed.data
     const existing = await db.customer.findUnique({where:{email:data.email}})
     await db.emailCode.deleteMany({where:{expiresAt:{lte:new Date()}}})
-    if (data.email===reservedEmail || (data.purpose==='register' ? existing : !existing?.passwordHash)) return res.sendStatus(202)
+    if (await reserved(db,data.email) || (data.purpose==='register' ? existing : !existing?.passwordHash)) return res.sendStatus(202)
     const raw = token()
     try {
       await db.emailCode.create({data:{...data,digest:digest(raw),expiresAt:new Date(Date.now()+15*minute)}})
@@ -112,10 +116,11 @@ export function authentication(db,{owner,ownerOnly,deliver,google,customerHost,r
       if (!input.success) return invalid(res)
       const key = digest(input.data.code)
       const challenge = await db.emailCode.findUnique({where:{digest:key}})
-      if (!challenge || challenge.purpose!==purpose || challenge.email===reservedEmail) return invalid(res)
+      if (!challenge || challenge.purpose!==purpose || await reserved(db,challenge.email)) return invalid(res)
       const passwordHash = await hashPassword(input.data.password)
       const email = challenge.email
       const ok = await db.$transaction(async tx=>{
+        if (await reserved(tx,email)) return false
         const used = await tx.emailCode.deleteMany({where:{digest:key,expiresAt:{gt:new Date()}}})
         if (!used.count) return false
         await tx.emailCode.deleteMany({where:{email}})
@@ -139,26 +144,27 @@ export function authentication(db,{owner,ownerOnly,deliver,google,customerHost,r
       const parsed = schema.safeParse(req.body)
       if (!parsed.success) return denied(res)
       const data = parsed.data
-      const account = isOwner ? owner : await db.customer.findUnique({where:{email:data.email}})
+      const account = isOwner ? await activeOwner(db,owner) : await db.customer.findUnique({where:{email:data.email}})
       const valid = await verify(account?.passwordHash ?? await dummy,data.password)
-      if (!valid || !account?.passwordHash || (isOwner ? data.email!==owner.id : data.email===reservedEmail))
+      if (!valid || !account?.passwordHash || (isOwner ? data.email!==account.id : await reserved(db,data.email)))
         return denied(res)
       const raw = token()
       const expiresAt = new Date(Date.now()+(isOwner && browser(req)?idle:(isOwner ? 15 : 480)*minute))
       const issued = await db.$transaction(async tx=>{
         await tx.loginSession.deleteMany({where:{expiresAt:{lte:new Date()}}})
         if (isOwner) {
+          if ((await activeOwner(tx,owner)).version!==account.version) return false
           const timestamp = Date.now()
-          if (owner.otp.validate({token:data.otp,timestamp,window:0})!==0) return false
+          if (account.otp.validate({token:data.otp,timestamp,window:0})!==0) return false
           const step = Math.floor(timestamp/30000)
-          const version = owner.factor
+          const version = account.factor
           await tx.ownerStep.upsert({where:{version},create:{version,step:0},update:{}})
           const taken = await tx.ownerStep.updateMany({where:{version,step:{lt:step}},data:{step}})
           if (!taken.count) return false
           await audit(tx,'Security','Signed in with MFA')
         } else if (!await tx.customer.findFirst({where:{id:account.id,passwordHash:account.passwordHash}})) return false
         await tx.loginSession.create({data:{digest:digest(raw),expiresAt,
-          ...(isOwner ? {ownerVersion:owner.version} : {customerId:account.id})}})
+          ...(isOwner ? {ownerVersion:account.version} : {customerId:account.id})}})
         return true
       })
       if (!issued) return denied(res)
@@ -174,7 +180,9 @@ export function authentication(db,{owner,ownerOnly,deliver,google,customerHost,r
     })
   }
   const flags = {httpOnly:true,secure:true,sameSite:'strict',path:'/'}
+  if (ownerOnly && owner) claimRoute(api,db,owner,throttle(8),hashPassword)
   api.use(requireSession(sessions))
+  if (ownerOnly && owner) inviteRoutes(api,db,owner,throttle(5))
   if (!ownerOnly) deletion(api,db,deliver,throttle)
   api.get('/owner/session',async (req,res)=>{
     const {role,digest}=res.locals.session
@@ -184,7 +192,7 @@ export function authentication(db,{owner,ownerOnly,deliver,google,customerHost,r
       return res.json({role,expiresAt,remainingMs:Math.max(0,+expiresAt-Date.now())})
     }
     const expiresAt=new Date(Date.now()+idle)
-    const renewed=await db.loginSession.updateMany({where:{digest,ownerVersion:owner.version,expiresAt:{gt:new Date()}},data:{expiresAt}})
+    const renewed=await db.loginSession.updateMany({where:{digest,ownerVersion:(await activeOwner(db,owner)).version,expiresAt:{gt:new Date()}},data:{expiresAt}})
     if (!renewed.count) return denied(res)
     res.json({role,expiresAt,remainingMs:idle})
   })

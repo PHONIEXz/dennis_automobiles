@@ -342,3 +342,17 @@ model EnquiryReply {
 model HiddenSample {
   id Int @id
 }
+
+model OwnerIdentity {
+  id Int @id
+  email String
+  sealed String
+}
+
+model OwnerInvite {
+  id Int @id
+  email String
+  digest String
+  session String
+  expiresAt DateTime
+}
