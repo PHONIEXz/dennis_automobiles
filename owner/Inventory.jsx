@@ -108,6 +108,14 @@ function Workspace({session,changed,accept}) {
   useEffect(()=>{
     if (session && ['inventory','inspections','enquiries','vehicle-requests'].includes(section)) run(reload)
   },[session,section])
+  function editReference(car) {
+    const draft=rows.find(row=>row.replaceSample===car.id)
+    if (draft) return edit(draft)
+    const {year,price,condition,type,transmission,fuel,location,featured,description}=car
+    const make=car.name.startsWith('Range Rover ')?'Range Rover':car.name.split(' ')[0]
+    edit({...blank(),replaceSample:car.id,make,model:car.name.slice(make.length+1),
+      year,price,condition,type,transmission,fuel,location,featured,description})
+  }
   async function save(item) {
     const {id,image,managed,availability,name,...data} = item
     data.views = data.views.map(view=>view.startsWith('data:')?view:view?'keep':'')
@@ -183,7 +191,7 @@ function Workspace({session,changed,accept}) {
         </div>
       </article>)}
       {rows && listings.filter(car=>hiddenSamples.includes(car.id)===removed).map(car=>
-        <ReferenceCard key={car.id} car={car} hidden={removed} busy={busy} manage={manageSample}/>)}</div>
+        <ReferenceCard key={car.id} car={car} hidden={removed} busy={busy} manage={manageSample} edit={editReference}/>)}</div>
       {editing && <ListingEditor car={editing} save={save} close={()=>edit(null)}/>}
       </>}
     </>}

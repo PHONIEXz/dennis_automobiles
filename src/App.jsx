@@ -2,21 +2,15 @@ import Showroom from './components/Showroom'
 import { featuredCars } from './featured'
 import { photos } from './data/photos'
 import {business,whatsapp} from './inventory'
-import Filters from './components/Filters'
 import { customer, Featured, MemberWelcome } from './pages/Access'
-import { Fragment, useMemo, useState } from 'react'
-import { ArrowDown, ArrowRight, ArrowUpRight, MapPin, CarFront, Headset, SlidersHorizontal, CheckCircle2 } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { ArrowRight, ArrowUpRight, MapPin, CarFront, Headset, CheckCircle2 } from 'lucide-react'
 import Header from './components/Header'
 import VehicleCard from './components/VehicleCard'
 import VehicleModal from './components/VehicleModal'
 import EnquiryModal from './components/EnquiryModal'
 import { useSavedVehicles } from './data/savedVehicles'
 import { stock as vehicles } from './data/catalogue'
-import { formatPrice } from './data/vehicles'
-
-const states = ['Lagos', 'Oyo', 'Ogun']
-const budgetLimits = [10_000_000, 20_000_000, 40_000_000, 50_000_000, 100_000_000, 150_000_000]
-
 const buyerQuestions = [
   ['What is the difference between the vehicle conditions?', 'Brand New means the vehicle is listed as new. Foreign Used (Tokunbo) means it was previously used abroad. Locally Used (Nigerian Used) means it was previously used in Nigeria. Ask for the mileage, ownership and service history before deciding.'],
   ['What should I check before buying?', 'Ask for the chassis number (VIN), service history and applicable ownership, registration and customs documents. Request a viewing or independent inspection and confirm the final price and any additional fees before paying.'],
@@ -24,63 +18,14 @@ const buyerQuestions = [
   ['What if I cannot find the car I want?', 'Send an enquiry with your preferred make or body type, budget in naira, preferred condition and state. Mention any must-haves such as automatic transmission or room for a family.'],
 ]
 
-const collections = ['All vehicles', 'Brand New', 'Foreign Used', 'Locally Used']
-
 export default function App() {
   const member = customer()
   const highlights = useMemo(()=>featuredCars(vehicles, photos),[])
   const [menuOpen, setMenuOpen] = useState(false)
-  const [search, setSearch] = useState('')
-  const [condition, setCondition] = useState('All vehicles')
-  const [type, setType] = useState('All types')
-  const [location, setLocation] = useState('')
-  const [budget, setBudget] = useState('')
-  const [expanded, setExpanded] = useState(true)
-  const [sort, setSort] = useState('featured')
   const [favourites, toggleFavourite] = useSavedVehicles()
   const [selected, setSelected] = useState(null)
   const [enquiry, setEnquiry] = useState(false)
   const [enquiryVehicle, setEnquiryVehicle] = useState(null)
-
-  const filtered = useMemo(() => {
-    const terms = search.toLowerCase().trim().split(/\s+/).filter(Boolean)
-    const ordered = sort==='featured' ? [...highlights,...vehicles.filter(car=>!highlights.includes(car))] : vehicles
-    let result = ordered.filter(v => {
-      const aliases = {
-        'Foreign Used': 'Tokunbo',
-        'Locally Used': 'Nigerian Used',
-      }
-      const searchable = `${v.year} ${v.name} ${v.location} ${v.town || ''} ${v.type} ${v.condition} ${aliases[v.condition] ?? ''} ${v.transmission} ${v.fuel}`.toLowerCase()
-      const matchesSearch = terms.every(term => searchable.includes(term))
-      const matchesCondition = condition === 'All vehicles' || v.condition === condition
-      const matchesType = type === 'All types' || v.type === type
-      const matchesLocation = !location || v.location === location
-      const matchesBudget = !budget || v.price <= Number(budget)
-      return matchesSearch && matchesCondition && matchesType && matchesLocation && matchesBudget
-    })
-    if (sort === 'price-low') result = [...result].sort((a,b) => a.price-b.price)
-    if (sort === 'price-high') result = [...result].sort((a,b) => b.price-a.price)
-    if (sort === 'newest') result = [...result].sort((a,b) => b.year-a.year)
-    return result
-  }, [search, condition, type, location, budget, sort, highlights])
-
-  const previewSize = condition === 'All vehicles' ? 3 : 2
-  const browseParams = new URLSearchParams({
-    q: search, state: location, budget, type: type === 'All types' ? '' : type,
-    condition: condition === 'All vehicles' ? '' : condition,
-    sort: {'price-low':'Lowest price','price-high':'Highest price',newest:'Newest model'}[sort] || ''
-  })
-  const showFeatured = highlights.length>0 && filtered.length===vehicles.length && sort==="featured"
-  const visibleVehicles = expanded ? filtered : filtered.slice(0, previewSize)
-
-  function resetFilters() {
-    setSearch('')
-    setCondition('All vehicles')
-    setType('All types')
-    setLocation('')
-    setBudget('')
-    setExpanded(false)
-  }
 
   const openEnquiry = vehicle => {
     if (!member) return window.location.assign('/login?next=/request-vehicle')
@@ -93,59 +38,20 @@ export default function App() {
         {member ? <MemberWelcome name={member.name} /> : <Showroom />}
         {member ? <section className="inventory section-pad" id="inventory">
           <div className="collection-intro">
-            <div><div className="eyebrow">THE COLLECTION</div><h2>{showFeatured?'Featured vehicles': 'Browse vehicles'}</h2></div>
-          <Filters value={search} onSearch={value => { setSearch(value); setExpanded(false) }}
-            count={[condition !== 'All vehicles', type !== 'All types', location, budget, sort !== 'featured'].filter(Boolean).length}
-            reset={() => { resetFilters(); setSearch(search); setSort('featured') }}>
-              <select value={condition} onChange={e => { setCondition(e.target.value); setExpanded(false) }} aria-label="Condition">
-                {collections.map(item => <option key={item}>{item}</option>)}
-              </select>
-              <select value={type} onChange={e => { setType(e.target.value); setExpanded(false) }} aria-label="Filter by vehicle type">
-                <option>All types</option><option>SUV</option><option>Sedan</option>
-              </select>
-              <select value={location} onChange={e => { setLocation(e.target.value); setExpanded(false) }} aria-label="Filter by state">
-                <option value="">All states</option>
-                {states.map(state => <option key={state}>{state}</option>)}
-              </select>
-              <select value={budget} onChange={e => { setBudget(e.target.value); setExpanded(false) }} aria-label="Maximum budget">
-                <option value="">Any budget</option>
-                {budgetLimits.map(limit => <option key={limit} value={limit}>Up to {formatPrice(limit)}</option>)}
-              </select>
-              <select value={sort} onChange={e => { setSort(e.target.value); setExpanded(false) }} aria-label="Sort vehicles">
-                <option value="featured">Featured</option><option value="newest">Newest first</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option>
-              </select>
-              <a className="text-link" href={'/catalogue?browse=1&' + browseParams}>Collections &amp; advanced filters →</a>
-          </Filters>
+            <div><div className="eyebrow">THE COLLECTION</div><h2>Featured vehicles</h2></div>
+            <a className="primary-btn" href="/catalogue">View full catalogue <ArrowUpRight size={18}/></a>
           </div>
-          <div className="inventory-count" role="status">Showing {visibleVehicles.length} of {filtered.length} vehicles</div>
-          {filtered.length ? <div className="vehicle-grid" id="vehicle-results">
-            {visibleVehicles.map((vehicle,index) => <Fragment key={vehicle.id}>
-              {showFeatured && index===highlights.length && <h3 className="more-heading">More vehicles</h3>}
-              <VehicleCard vehicle={vehicle} favourite={favourites.includes(vehicle.id)} onFavourite={toggleFavourite} onView={car => window.location.assign('/vehicles/' + car.id)} /></Fragment>)}
-          </div> : <div className="empty-state"><SlidersHorizontal size={26} />{vehicles.length ? <><h3>No matching vehicles</h3><p>Try changing your search or filters.</p><button className="text-link" onClick={resetFilters}>Clear filters <ArrowRight size={16}/></button></> : <><h3>No vehicles listed yet</h3><p>Request a vehicle below and we’ll help you find one.</p></>}</div>}
-          {filtered.length > previewSize && (
-            <div className="inventory-more">
-              <button
-                type="button"
-                className="primary-btn"
-                aria-expanded={expanded}
-                aria-controls="vehicle-results"
-                onClick={() => setExpanded(current => !current)}
-              >
-                {expanded ? 'See fewer vehicles' : 'See more vehicles'} {expanded ? null : <ArrowDown size={17} />}
-              </button>
-            </div>
-          )}
+          <div className="vehicle-grid" id="vehicle-results">
+            {highlights.map(vehicle => <VehicleCard key={vehicle.id} vehicle={vehicle}
+              favourite={favourites.includes(vehicle.id)} onFavourite={toggleFavourite}
+              onView={car => window.location.assign('/vehicles/' + car.id)}/>)}
+          </div>
+          {!highlights.length && <p>No featured vehicles right now.</p>}
           <div className="shop-row">
-            <a className="primary-btn" href={'/catalogue?' + browseParams}>Full catalogue</a>
-            <a className="text-link" href={'/request-vehicle?' + new URLSearchParams({
-              q: search, state: location, budget, type: type === 'All types' ? '' : type,
-              condition: condition === 'All vehicles' ? '' : condition
-            })}>Request a Vehicle <ArrowUpRight size={16} /></a>
+            <a className="text-link" href="/catalogue">Browse all vehicles <ArrowRight size={16}/></a>
+            <a className="text-link" href="/request-vehicle">Request a vehicle <ArrowUpRight size={16}/></a>
           </div>
-          {vehicles.some(car=>!car.managed) && <div className="inventory-note">Sample vehicles are for comparison only. Contact us to source a similar vehicle.</div>}
         </section>
-
         : <Featured />}
         <section className="about-section" id="about">
           <div className="about-image"><img src="/porsche.jpg" loading="lazy" alt="Sleek vehicle detail" /><span>THE DETAILS MATTER.</span></div>

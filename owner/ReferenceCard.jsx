@@ -6,7 +6,7 @@ import {photos} from '../src/data/photos'
 const covers=import.meta.glob('../public/featured/*.jpg',{eager:true,query:'?url',import:'default'})
 const images=import.meta.glob('../public/cars/*.webp',{eager:true,query:'?url',import:'default'})
 
-export default function ReferenceCard({car,hidden,busy,manage}) {
+export default function ReferenceCard({car,hidden,busy,manage,edit}) {
   const [angle,select]=useState(0)
   const name=car.year+' '+car.name
   const cover=photos[car.id]
@@ -25,6 +25,7 @@ export default function ReferenceCard({car,hidden,busy,manage}) {
     <p>{car.type} · {car.transmission} · {car.fuel}</p>
     <small>{hidden?'Removed from website':'Shown on website'} · {cover?'Reference photo':'Illustration only'}</small>
     <div className="owner-shortcuts">
+      {!hidden && <button disabled={busy} onClick={()=>edit(car)}>Edit vehicle</button>}
       <button disabled={busy} onClick={()=>manage(car.id,!hidden)}>{hidden?'Restore':'Remove'}</button>
     </div>
   </article>

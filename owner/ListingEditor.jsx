@@ -147,10 +147,11 @@ export default function ListingEditor({car,save,close}) {
       <VehicleDetails details={preview.details}/>
     </section>}
     <form hidden={!!preview} noValidate onSubmit={submit} onChange={()=>{dirty.current=true;setError('')}}>
-      <header><strong>{car.id?'Edit vehicle':'Add vehicle'}</strong><span>Step {step+1} of {pages.length}</span></header>
+      <header><strong>{car.id || car.replaceSample?'Edit vehicle':'Add vehicle'}</strong><span>Step {step+1} of {pages.length}</span></header>
       <ol>{pages.map(([name],index)=><li key={name} aria-current={index===step?'step':undefined} data-done={index<step}>{name}</li>)}</ol>
       <h2 id="editor-title" ref={heading} tabIndex={-1}>{pages[step][1]}</h2>
       <p>{pages[step][2]}</p>
+      {car.replaceSample && (step===0 || last) && <p>Check the example details and enter the actual town and mileage. Saving a draft keeps the original visible. Publishing with six new photos moves the original to Removed and enables orders on available stock.</p>}
       <div hidden={step!==0} data-panel="0">
         {controls(['make','model','year','price','location','town','condition'])}
       </div>

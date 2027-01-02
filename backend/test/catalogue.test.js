@@ -80,15 +80,19 @@ test('managed inventory and private photo access',async t=>{
       await call(path,owner,400,{...data,details:invalid})
     assert.equal(objects.size,0)
   })
-  const {id} = await call(path,owner,201,{...data,details,hidden:true})
+  const {id} = await call(path,owner,201,{...data,details,hidden:true,replaceSample:12})
   const edit = path+'/'+id
   const draft = await row()
+  assert.equal(draft.replaceSample,12)
+  assert.deepEqual((await call(root,buyer,200)).hiddenSamples,[])
   assert.deepEqual(draft.details,details)
   const update = {...data,views:Array(6).fill('keep'),version:draft.version}
   await t.test('draft isolation and publication',async ()=>{
     assert.equal((await call(root,buyer,200)).items.length,0)
     assert.equal((await call(root+'/preview',null,200)).items.length,0)
     await call(edit,owner,200,update,'PUT')
+    assert.deepEqual((await call(root,buyer,200)).hiddenSamples,[12])
+    await call(path+'/samples',owner,200,{id:12,hidden:false},'PATCH')
     await call(edit,owner,409,update,'PUT')
     await db.$disconnect()
     const preview = (await call(root+'/preview',null,200)).items[0]

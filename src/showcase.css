@@ -176,3 +176,6 @@
   .site-header .nav a {padding:12px}
   .site-header .menu-toggle {display:grid}
 }
+.showcase .collection-intro {align-items:center;margin-bottom:24px}
+.showcase .collection-intro a {display:inline-flex}
+@media(max-width:768px){.showcase .collection-intro a {margin-top:16px}}

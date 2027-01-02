@@ -35,6 +35,7 @@ const schema = z.strictObject({
   status:z.enum(['Available','Reserved','Sold']),hidden:z.boolean(),featured:z.boolean(),
   details:listingDetails.optional(),description:z.string().max(1500),groups:z.array(text).max(6),
   views:z.array(z.union([z.literal('keep'),z.literal(''),z.string().max(2000000).regex(/^data:image\/webp;base64,[A-Za-z0-9+/]+=*$/)])).length(6),
+  replaceSample:z.int().min(1).max(12).optional(),
   version:z.iso.datetime().optional()
 })
 const title = value=>value.toLowerCase().split('_').map(s=>s[0].toUpperCase()+s.slice(1)).join(' ')
@@ -69,9 +70,9 @@ export function catalogue(db,sessions,store) {
       const basic = {id:v.id,name:v.make+' '+v.model,make:v.make,model:v.model,year:v.year,
         condition:title(v.condition),location:title(v.state),featured:v.featured,views,image:views[0],managed:true}
       if (guest) return {...basic,groups:[]}
-      const {groups,status:draftStatus,details={}} = JSON.parse(v.collections)
+      const {groups,status:draftStatus,details={},replaceSample} = JSON.parse(v.collections)
       const status = v.status==='DRAFT'?draftStatus:title(v.status)
-      return {...basic,version:v.updatedAt,price:Number(v.priceNaira),hidden:v.status==='DRAFT',
+      return {...basic,replaceSample:owner?replaceSample:undefined,version:v.updatedAt,price:Number(v.priceNaira),hidden:v.status==='DRAFT',
         town:v.town,type:v.bodyType,description:v.description,groups,details,
         mileage:owner?v.mileageKm??'':v.mileageKm===null?'On request':v.mileageKm.toLocaleString('en-NG')+' km',
         fuel:v.fuel,transmission:v.transmission,status,availability:status}
@@ -131,6 +132,7 @@ export function catalogue(db,sessions,store) {
     const id = req.params.id || randomUUID()
     const old = await db.vehicle.findFirst({where:{id,collections:{not:null},status:{not:'ARCHIVED'}},include:{media:true}})
     if (req.params.id && (!old || old.updatedAt.toISOString()!==d.version)) return conflict(res)
+    const replacement=old?JSON.parse(old.collections).replaceSample:d.replaceSample
     const media = [], uploads = []
     for (const [position,value] of d.views.entries()) {
       if (!value) continue
@@ -147,7 +149,7 @@ export function catalogue(db,sessions,store) {
     const data = {make:d.make,model:d.model,year:d.year,priceNaira:BigInt(d.price),town:d.town,state:d.location.toUpperCase(),
       bodyType:d.type,condition:d.condition.toUpperCase().replaceAll(' ','_'),mileageKm:d.mileage,
       fuel:d.fuel,transmission:d.transmission,description:d.description,featured:d.featured,
-      collections:JSON.stringify({groups:d.groups,status:d.status,details:d.details ?? (old ? JSON.parse(old.collections).details : undefined)}),status:d.hidden?'DRAFT':d.status.toUpperCase()}
+      collections:JSON.stringify({replaceSample:d.hidden?replacement:undefined,groups:d.groups,status:d.status,details:d.details ?? (old ? JSON.parse(old.collections).details : undefined)}),status:d.hidden?'DRAFT':d.status.toUpperCase()}
     const discard = async keys=>{
       const results = await Promise.allSettled(keys.map(key=>store.remove(key)))
       if (results.some(r=>r.status==='rejected')) console.error('Photo cleanup required')
@@ -167,6 +169,8 @@ export function catalogue(db,sessions,store) {
         const retained = media.filter(m=>d.views[m.position]==='keep').map(m=>m.objectKey)
         await tx.vehicleMedia.deleteMany({where:{vehicleId:id,objectKey:{notIn:retained}}})
       }
+      if (replacement && !d.hidden)
+        await tx.hiddenSample.upsert({where:{id:replacement},create:{id:replacement},update:{}})
       await audit(tx,'Inventory',(old?'Updated':'Added')+' · '+data.status,id)
       if (uploads.length) await tx.vehicleMedia.createMany({data:media.filter(m=>d.views[m.position]!=='keep').map(m=>({...m,vehicleId:id}))})
       return true

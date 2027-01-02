@@ -320,3 +320,4 @@ Compare two sample vehicles side by side, including the naira price difference. 
 - [x] Orders require a purchase note, phone, handover method and versioned terms and privacy acceptance. Only the buyer and dealership can exchange messages on a pending or approved order. Conversations become read-only on closure.
 - [x] Use the saved business WhatsApp number for direct vehicle questions and order follow-up. Only offer the dealership an outgoing WhatsApp link if the buyer opted in. External messages and calls remain outside the website.
 - [ ] Client to confirm the policies, official business number, response owner and handover procedure. Check a real WhatsApp handoff before accepting live requests. Opt-in group links remain deferred.
+- [x] Limit home to three highlights and move browsing to the catalogue. Editing a built-in car creates a replacement draft. Publishing six owner photos retires the original in the same database transaction.
