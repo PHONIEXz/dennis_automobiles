@@ -1,3 +1,4 @@
+import {Bubble,Composer} from './components/Messages'
 import {useEffect,useState} from 'react'
 import {customerApi,useSubmission} from './workflows'
 import {wat} from './fulfilment'
@@ -69,17 +70,13 @@ export default function SupportInbox({api=customerApi,owner=false,activity=false
         {owner && <p>{row.customer.name} · {row.customer.email}</p>}
         <details>
           <summary>Conversation ({row.messages.length})</summary>
-          {row.messages.map(m=><section key={m.id}>
-            <small>{m.author} · {wat(m.createdAt)}</small>
-            <p>{m.body}</p>
-          </section>)}
+          <div className="chat-history">{row.messages.map(m=><Bubble key={m.id} item={m} owner={owner}/>)}</div>
           {row.status==='RESOLVED'?<button disabled={busy} onClick={()=>load(page,filter,row,'reopen')}>Reopen request</button>:
           <form key={row.version} onSubmit={e=>{
             e.preventDefault()
             load(page,filter,row,'reply',new FormData(e.currentTarget).get('message'))
           }}>
-            <label>Reply<textarea name="message" rows={3} maxLength={2000} required/></label>
-            <button disabled={busy}>Send reply</button>
+            <Composer busy={busy}/>
             <button type="button" disabled={busy} onClick={()=>load(page,filter,row,'resolve')}>Resolve request</button>
           </form>}
         </details>

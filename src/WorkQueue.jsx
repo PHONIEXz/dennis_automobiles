@@ -1,3 +1,4 @@
+import {Bubble,Composer} from './components/Messages'
 import { useEffect, useState } from 'react'
 import { formatPrice } from './data/vehicles'
 import './work.css'
@@ -80,16 +81,15 @@ function Record({row,path,owner,cars,booking,api,busy,run,load,setNotice}) {
     <header><small>{date(row.createdAt)}</small><span>{status.toLowerCase()}</span></header>
     <h3>{row.vehicle || (car ? car.year+' '+car.name : row.vehicleId || 'General enquiry')}</h3>
     {path==='enquiries' && <>
-      <strong>{row.senderName}</strong><p>{row.contact}</p><p>{row.message}</p>
-      {row.replies?.map(reply=><div key={reply.id}>
-        <small>{reply.author} · {date(reply.createdAt)}</small><p>{reply.body}</p>
-      </div>)}
+      <strong>{row.senderName}</strong><p>{row.contact}</p><div className="chat-history">
+        <Bubble owner={owner} item={{body:row.message,author:'Customer',createdAt:row.createdAt}}/>
+        {row.replies?.map(reply=><Bubble key={reply.id} owner={owner} item={reply}/>)}
+      </div>
       {!row.resolvedAt && <form onSubmit={e=>{
         e.preventDefault()
         update({action:'reply',message:e.currentTarget.elements.message.value,version:row.version})
       }}>
-        <label>Reply<textarea name="message" required maxLength={2000} rows={2} disabled={busy}/></label>
-        <button disabled={busy}>Send reply</button>
+        <Composer busy={busy}/>
       </form>}
       {owner && <button disabled={busy} onClick={()=>update({version:row.version,status:row.resolvedAt?'open':'resolved'})}>{row.resolvedAt?'Reopen':'Mark resolved'}</button>}
     </>}

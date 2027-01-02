@@ -1,3 +1,5 @@
+import {MessagesSquare,RefreshCw,ChevronDown,LockKeyhole} from 'lucide-react'
+import {Bubble,Composer} from './Messages'
 import {useEffect,useRef,useState} from 'react'
 import {wat} from '../fulfilment'
 import WhatsAppLink from './WhatsAppLink'
@@ -73,25 +75,21 @@ export default function OrderConversation({row,owner,api}) {
       <small>Terms and privacy policy accepted · {row.policyVersion} · {wat(row.acceptedAt)}</small>
     </div>}
     <details onToggle={e=>setOpen(e.currentTarget.open)}>
-      <summary>Order messages {last && <small>· Last reply from {last.author===mine?'you':last.author.toLowerCase()}</small>}</summary>
-      <p>Only you and the {owner?'buyer':'dealership'} can see this conversation. Keep it about this order. Never share passwords, codes or payment details.</p>
+      <summary><MessagesSquare size={20}/><div>Order messages<small>{last?'Last reply from '+(last.author===mine?'you':last.author.toLowerCase()):'Private conversation'}</small></div><ChevronDown size={18}/></summary>
       <div className="thread-actions">
-        <button type="button" disabled={busy} onClick={()=>sync()}>Refresh messages</button>
+        <LockKeyhole size={14}/> Private · Only you and the {owner?'buyer':'dealership'}
+        <button type="button" disabled={busy} aria-label="Refresh messages" title="Refresh messages" onClick={()=>sync()}><RefreshCw size={16}/></button>
         {more && <button type="button" disabled={busy} onClick={()=>sync('older')}>Earlier messages</button>}
       </div>
       {offline && <p role="alert">Could not load the latest messages. Refresh to reconnect.</p>}
       <div className="thread-log" ref={log} role="log" aria-label="Order messages">
-        {items.map(item=><div key={item.id} data-mine={item.author===mine}>
-          <small>{item.author===mine?'You':item.author} · {wat(item.createdAt)}</small>
-          <p>{item.body}</p>
-        </div>)}
+        {items.map(item=><Bubble key={item.id} item={item} owner={owner}/>)}
+        {status && !items.length && <p className="chat-empty">No replies yet</p>}
       </div>
       {canSend && <form onSubmit={e=>{e.preventDefault();sync('send')}}>
-        <label>Message to the {owner?'buyer':'dealership'}
-          <textarea rows={3} value={draft} required maxLength={1000} disabled={busy}
-            placeholder="Confirm a detail or propose a time to talk." onChange={e=>setDraft(e.target.value)}/>
-        </label>
-        <button className="thread-send" type="submit" disabled={busy || offline || !draft.trim()}>Send message</button>
+        <Composer label={'Message to the '+(owner?'buyer':'dealership')} sendLabel="Send message" limit={1000}
+          value={draft} busy={busy || offline} onChange={e=>setDraft(e.target.value)}/>
+        <small>Never share passwords, codes or payment details.</small>
       </form>}
       {error && <p role="alert">{error}</p>}
       {(!active(row.status) || (status && !active(status))) && <p>This conversation is closed.</p>}

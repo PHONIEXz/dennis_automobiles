@@ -26,19 +26,5 @@
 .business-contact a{color:inherit;text-decoration:underline}
 .customer-space .work textarea{width:100%;display:block;font:inherit;padding:10px;border-radius:10px;border:1px solid #abc6c9;margin:6px 0}
 .business-contact .delivery-note{flex-basis:100%;white-space:pre-line;line-height:1.5}.delivery-note strong{display:block}
-.work .order-thread {width:100%;min-width:0;margin:14px 0;color:#183449}
-.work .order-intent {background:#ecf4fc;padding:14px;border-radius:14px}
-.work .order-thread p {font-size:14px;line-height:1.55;margin:8px 0;white-space:pre-wrap;overflow-wrap:anywhere}
-.work .order-thread small {font-size:12px;line-height:1.5;color:#425e70}
-.work .order-thread details {border:1px solid #c6dad9;border-radius:14px;padding:12px;margin:12px 0;background:#fff}
-.work .order-thread summary {cursor:pointer;color:#075943;font-weight:700}
-.work .order-thread .thread-log {max-height:330px;overflow-y:auto;overscroll-behavior:contain;overflow-anchor:none}
-.work .thread-log>div {width:fit-content;max-width:90%;padding:9px 12px;border-radius:4px 15px 15px;background:#edf3fa;margin:8px 0}
-.work .thread-log>div[data-mine=true] {margin-left:auto;background:#dbf7e9;border-radius:15px 4px 15px 15px}
-.work .thread-log p {margin:4px 0}
-.work .order-thread form,.work .order-thread label {display:grid;gap:8px;width:100%;min-width:0;margin-top:8px}
-.work .order-thread textarea {min-width:0;width:100%;resize:vertical;padding:12px;border-radius:10px;border:1px solid #adc6cd;background:white;font:inherit;color:#102f3b}
-.work .order-thread .thread-send {background:#09624b;color:white;border-radius:10px;padding:12px}
-.work .thread-actions {display:flex;flex-wrap:wrap;gap:6px}
 body .wa-contact {display:flex;align-items:center;justify-content:center;gap:7px;border-radius:10px;min-height:44px;margin:12px 0;background:#d4f8e3;color:#07553d;font-weight:700;font-size:14px;text-align:center}
 .wa-contact:hover {background:#baf2d1}
